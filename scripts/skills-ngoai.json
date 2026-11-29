@@ -77,6 +77,11 @@
         "nguon": "https://github.com/danghungtan0188-dot/planning-with-files",
         "dung_cho": "ke hoach viec nhieu buoc luu ra file (task_plan.md, findings.md, progress.md), khong mat khi /clear; hook chi chay khi skill dang dung (MIT, ban fork da quet 2026-11-25)",
         "skill": ["planning-with-files"]
+      },
+      {
+        "nguon": "https://github.com/danghungtan0188-dot/motion-graphics-skills",
+        "dung_cho": "motion graphics bang code HyperFrames: phim giai thich kieu Vox, moc thanh tich (so tu hat), bieu do dong lap, tach video mau thanh prompt tung canh (MIT, ban fork charlie947 da quet 2026-11-29). Bo title-sequence-3d (WebGL nang, may de nong), apple-launch-film/launch-video/newsletter-promo/model-showdown (phim ra mat san pham, khong hop dai)",
+        "skill": ["vox-explainer", "milestone-reveal", "reference-to-motion", "animated-chart"]
       }
     ]
   },
