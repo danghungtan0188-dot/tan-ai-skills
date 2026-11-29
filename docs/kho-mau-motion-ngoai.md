@@ -9,6 +9,15 @@ Soát ngày 26/11/2026. **Chỉ ghi link và chỗ để bản tải trên máy,
 | [reactvideoeditor/remotion-templates](https://github.com/reactvideoeditor/remotion-templates) | 81 mẫu Remotion (mỗi mẫu 1 file `.tsx`): chữ động (glitch, bounce, typewriter), biểu đồ (cột, đường, tròn, so sánh), chuyển cảnh (iris, blinds, clock-wipe, film-burn), logo reveal, đếm ngược, end card, Ken Burns, carousel ảnh | MIT (README) | `D:\GitHub\mau-ngoai\remotion-templates` | Remotion (`do-hoa/`, `remotion-studio/`) |
 | [Battlesquid/Animated-Lower-Thirds](https://github.com/Battlesquid/Animated-Lower-Thirds) | Lower-third động cho OBS kèm bảng điều khiển | MIT (file LICENSE) | `D:\GitHub\mau-ngoai\Animated-Lower-Thirds` | Phát trực tiếp OBS |
 
+## Skill motion graphics bên ngoài (cài 29/11/2026)
+
+| Nguồn | Skill đã cài | Giấy phép | Ghi chú |
+|---|---|---|---|
+| [charlie947/motion-graphics-skills](https://github.com/charlie947/motion-graphics-skills) (fork `danghungtan0188-dot`) | `vox-explainer`, `milestone-reveal`, `reference-to-motion`, `animated-chart` | MIT | Khai báo trong `scripts/skills-ngoai.json`. Bỏ `title-sequence-3d` (WebGL nặng) và các skill phim ra mắt sản phẩm |
+| heygen-com/hyperframes `style-sampling` | **Không cài** | | Mẫu phong cách chỉ có ở gói HyperFrames Pro trả phí, tạo media tốn credits |
+| cth9191/animate, onewave-ai animate, secondsky motion | Không cài | MIT | Trùng HyperFrames hoặc chỉ làm hiệu ứng web React |
+| OpenMontage | Không cài | AGPL-3.0 | Chỉ học, không đưa mã vào repo |
+
 ## Xem để học, không tải
 
 | Nguồn | Học gì |
