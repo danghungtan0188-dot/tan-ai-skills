@@ -51,6 +51,19 @@ màu ATT. Nền xám chỉ để xem thử: xuất `--trong-suot` rồi đắp l
 - Thẻ thông tin bay ra cạnh công trình (mặt tiền, hẻm xe hơi, kết cấu, pháp lý) vào lần lượt 0,4 s, khung xanh viền sáng.
 - Họ dùng ảnh 3D/flycam thật của dự án; mình không có thì dùng ảnh vệ tinh Esri + thẻ đồ họa, **không chép ảnh dự án của họ**.
 
+## Video marketing (học 02/12/2026, dùng với skill `marketing-studio`)
+
+Học từ quảng cáo app Mibi (100 s, chỉ nhạc + chữ, gần như không cắt cảnh). Khung dọc 1080×1920; màu là biến CSS
+`--mau` / `--mau-nhat` / `--do` — đổi theo `thuong-hieu.md`. Ngôi sao xanh là linh vật mẫu, thay bằng chữ ký của thương hiệu.
+
+| Thẻ | Dùng khi | Thời lượng | Biến |
+|---|---|---|---|
+| `mk-hoi-dap` | Cặp hỏi nỗi đau → đáp bằng sản phẩm: dòng hỏi trồi lên, dòng đáp màu thương hiệu gõ dần, linh vật bật ra | 4,5 s | `hoi` `dap` |
+| `mk-vat-the-gia` | Ba vật bay vào quanh điện thoại kèm giá, tổng trên app cộng dồn (thay ô tròn bằng ảnh vật thật tách nền) | 6 s, vật ở 0,4 / 1,9 / 3,4 s | `vat-1..3` `gia-1..3` |
+| `mk-ong-han-muc` | Ống thủy tinh đầy tới vạch hạn mức rồi tràn đỏ: dự báo, tiến độ, so sánh | 5 s | `nhan` `han-muc` `vuot` |
+| `mk-dien-thoai-ui` | Điện thoại hiện giao diện, số lớn đếm lên, cột mọc, rồi máy phóng vào con số | 5 s, phóng ở 2,4 s | `chu-dan` `tieu-de` `so-cuoi` |
+| `mk-ket-vong` | Kết vòng: vật thể cảnh mở bay về vòng quanh, logo + khẩu hiệu + nơi mua/tải, đứng yên cho chụp màn hình | 5 s | `thuong-hieu` `khau-hieu` `kenh-1` `kenh-2` |
+
 ## Nhịp chuẩn đo từ 86 video (đặt thẻ cho khớp)
 
 - Mỗi cảnh **1,5–2,5 giây**. Khoảng 2/3 số lần cắt là cắt thẳng. Chuyển mềm **dưới 0,4 giây**.
