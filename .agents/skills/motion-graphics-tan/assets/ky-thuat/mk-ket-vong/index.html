@@ -22,6 +22,7 @@
       .mk-tai { position: absolute; left: 50%; top: 18px; width: 150px; height: 38px; margin-left: -75px; border-radius: 20px; background: #0f1220; }
       #kv-vong { position: absolute; left: 540px; top: 860px; width: 0; height: 0; }
       .kv-o { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; box-shadow: 0 18px 36px rgba(0,0,0,.22); }
+      #kv-nen { position: absolute; left: 70px; top: 700px; width: 940px; height: 600px; border-radius: 44px; background: rgba(255,255,255,.95); box-shadow: 0 30px 70px rgba(20,23,42,.2); }
       #kv-logo { position: absolute; left: 0; right: 0; top: 760px; display: flex; justify-content: center; align-items: center; gap: 26px; }
       #kv-icon { width: 160px; height: 160px; border-radius: 40px; background: linear-gradient(135deg, #8d75ff, var(--mau)); box-shadow: 0 18px 40px rgba(108,77,246,.45); position: relative; }
       #kv-icon::after { content: ""; position: absolute; left: 44px; top: 40px; width: 72px; height: 80px; border-radius: 16px; border: 12px solid #fff; border-left-color: transparent; }
@@ -37,6 +38,7 @@
       <div id="mk-ket-vong-k" class="clip" data-start="0" data-duration="5" data-track-index="1" data-layout-allow-overlap data-layout-allow-occlusion>
         <div id="kv-vong"><div class="kv-o" style="background:#8a5a3c"></div><div class="kv-o" style="background:#d9822b"></div><div class="kv-o" style="background:#2f7d5b"></div>
           <div class="kv-o" style="background:#c94f7c"></div><div class="kv-o" style="background:#3a6fd8"></div><div class="kv-o" style="background:#e0b23a"></div></div>
+        <div id="kv-nen"></div>
         <div id="kv-logo"><div id="kv-icon"></div><div id="kv-ten" data-var-text="thuong-hieu">Mibi</div></div>
         <div id="kv-kh" data-var-text="khau-hieu">Lười ghi từng khoản? Để Mibi lo.</div>
         <div id="kv-kenh"><div class="kv-k" data-var-text="kenh-1">App Store</div><div class="kv-k" data-var-text="kenh-2">Google Play</div></div>
@@ -49,6 +51,7 @@
       // 0-0,8 vat the bay vao vong tron ban kinh 430 (vi tri co dinh, khong ngau nhien) va xoay cham; 0,7 logo; 1,1 khau hieu; 1,5 noi mua; giu > 2,5 s.
       $$(".kv-o").forEach((o, i) => { const g = (i / 6) * Math.PI * 2 - Math.PI / 2;
         tl.fromTo(o, { x: Math.cos(g) * 1100, y: Math.sin(g) * 1100, scale: 0.4, opacity: 0 }, { x: Math.cos(g) * 430, y: Math.sin(g) * 300, scale: 1, opacity: 1, duration: 0.8, ease: "expo.out" }, i * 0.05); });
+      tl.fromTo("#kv-nen", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.6)" }, 0.55);
       tl.fromTo("#kv-vong", { rotation: 0 }, { rotation: 14, duration: 5, ease: "none" }, 0)
         .fromTo("#kv-icon", { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.5, ease: "back.out(2)" }, 0.7)
         .fromTo("#kv-ten", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.45, ease: "expo.out" }, 0.8)
