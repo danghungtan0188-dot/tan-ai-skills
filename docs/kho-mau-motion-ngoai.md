@@ -17,6 +17,7 @@ Soát ngày 26/11/2026. **Chỉ ghi link và chỗ để bản tải trên máy,
 | heygen-com/hyperframes `style-sampling` | **Không cài** | | Mẫu phong cách chỉ có ở gói HyperFrames Pro trả phí, tạo media tốn credits |
 | cth9191/animate, onewave-ai animate, secondsky motion | Không cài | MIT | Trùng HyperFrames hoặc chỉ làm hiệu ứng web React |
 | OpenMontage | Không cài | AGPL-3.0 | Chỉ học, không đưa mã vào repo |
+| [bangtutorial/bang-motion](https://github.com/bangtutorial/bang-motion) (fork `danghungtan0188-dot`, cài 02/12/2026) | `bang-motion` | MIT | Luật "video chứ không phải slide": máy quay đi tới chủ thể, một thế giới liền mạch, chữ sống trong cảnh, phong cách sinh từ thương hiệu. Tài liệu tiếng Indonesia. Font mẫu lấy Google Fonts — video tiếng Việt thay bằng font VN của repo. Bỏ script phụ cần puppeteer/OpenCV (render bằng HyperFrames). Dùng chung với `marketing-studio` (bước dựng) |
 
 ## Xem để học, không tải
 
