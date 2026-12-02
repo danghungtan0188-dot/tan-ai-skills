@@ -41,3 +41,5 @@ Một đường cong chữ ký cho ~80% chuyển động, 3 mức thời lượn
 Theo skill `hyperframes`: `check` trước `render`, `snapshot` soi khung, render `--workers 1`.
 Clip video đặt ngoài `section` có mốc thời gian (lỗi `video_nested_in_timed_element`); clip AI có logo/watermark thì phóng/cắt khung cho ra ngoài.
 Thẻ dựng sẵn: `mk-hoi-dap`, `mk-vat-the-gia`, `mk-ong-han-muc`, `mk-dien-thoai-ui`, `mk-ket-vong` (+ `so-dem-chay`, `bds-*`).
+Cảnh cần liền mạch kiểu Mibi (không cắt, vật thể biến hình sang cảnh sau): đọc luật của skill `bang-motion` — "video chứ không phải slide",
+mỗi cảnh một câu ngắn + một vật chính, thông tin mới = phản hồi hình ảnh mới trong cùng thế giới, "zoom" là cỡ cảnh (máy tiến tới chủ thể) chứ không phải thở nhẹ.
