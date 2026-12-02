@@ -44,6 +44,7 @@ Tạo khung dự án: `python skills/marketing-studio/scripts/mk_du_an.py "<tên
 | Cắt video người nói theo lời, phụ đề | `video-use` |
 | Motion graphics, thẻ, chữ động | `hyperframes`, `motion-graphics-tan` (thẻ `mk-*` ở mục "Video marketing" trong `references/ky-thuat.md`) |
 | Cảnh điện ảnh liền mạch (máy quay đi tới chủ thể, một thế giới xuyên suốt, chống "kiểu PPT") ở bước 5 | `bang-motion` (skill ngoài, MIT; font VN của repo thay Google Fonts) — `marketing-studio` vẫn điều phối 8 bước |
+| Làm lại đúng một chuyển động trong video/web mẫu và **đo lệch tới khi khớp** | `reanimate` (skill ngoài, MIT; cần Bun + tải ~250 MB lần đầu — hỏi trước) |
 | Bản đồ, vị trí nhà đất | `ban-do-video` (thẻ `bds-*`) |
 | Giọng đọc tiếng Việt | `tan-giong-doc-ban-tin` (Docker khi Smart App Control chặn) |
 | Video sản phẩm quay thật | `video-san-pham` |
