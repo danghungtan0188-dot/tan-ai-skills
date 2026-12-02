@@ -87,6 +87,11 @@
         "nguon": "https://github.com/danghungtan0188-dot/bang-motion",
         "dung_cho": "motion graphic dien anh bang HTML/GSAP (opener, promo, explainer 16:9/9:16): luat chong 'kieu PPT', may quay di chuyen that, chu song trong canh, phong cach sinh tu thuong hieu, tat dinh theo tl.time() (MIT, ban fork bangtutorial v1.19.0 da quet 2026-12-02: script chi chay may chu 127.0.0.1, khong khoa API; tai lieu tieng Indonesia). Render bang HyperFrames cua repo, khong cai puppeteer/OpenCV cua script phu",
         "skill": ["bang-motion"]
+      },
+      {
+        "nguon": "https://github.com/danghungtan0188-dot/reanimate",
+        "dung_cho": "dich nguoc chuyen dong tu web/mp4/gif/Lottie roi dung lai va do lech tung khung den khi khop (vong quay goc -> bang thong so -> dung -> quay ban dung -> so). MIT, ban fork NiazMorshed2007 da quet 2026-12-02: chi goi ffmpeg, khong khoa API; goi npm playwright 1.64.1, ffmpeg-static, pixelmatch, pngjs. CAN Bun (chua cai) + lan chay dau tai ~250 MB (ffmpeg + Chromium): hoi nguoi dung truoc. Windows tac gia chua thu. Ban day du de hoc o D:/GitHub/reanimate",
+        "skill": ["reanimate"]
       }
     ]
   },
