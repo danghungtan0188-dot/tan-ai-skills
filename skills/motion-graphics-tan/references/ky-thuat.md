@@ -29,6 +29,41 @@ Nguồn: 81 reel Facebook (Quizzy Social Media, Hong Phuong) + 5 video YouTube N
 
 Ba thẻ cuối học từ 703 prompt video Opus 5.5, xem [hoc-tu-prompt-opus.md](hoc-tu-prompt-opus.md).
 
+## Hiệu ứng bản đồ bất động sản (học 30/11/2026)
+
+Học từ 7 reel "Seri 100 hiệu ứng BĐS" của Đình Văn Media (làm bằng Claude Code), xem hết khung và đo nhịp.
+Tư liệu học để ở `D:/hoc-marketing/reel-mau/` (chỉ để phân tích, không dùng hình hay nhạc của họ). Thẻ khung dọc 1080×1920,
+eel-mau\` (chỉ để phân tích, không dùng hình hay nhạc của họ). Thẻ khung dọc 1080×1920,
+màu ATT. Nền xám chỉ để xem thử: xuất `--trong-suot` rồi đắp lên ảnh vệ tinh (`ban-do-video/scripts/tai_ve_tinh.py`) hoặc flycam.
+
+| Hiệu ứng trong reel | Dùng thẻ / mẫu | Dùng khi | Thời lượng | Biến |
+|---|---|---|---|---|
+| Radar quét + vòng bán kính có nhãn km | `bds-radar-ban-kinh` | Vị trí một điểm và vùng ảnh hưởng: dự án, trạm bơm, cống, vùng nhiễm mặn quanh một điểm đo | 6 s; quạt 0,3–2,7 s; vòng ở 2,5 / 2,95 / 3,4 s | `ten-tam` `vong-1..3` |
+| Luồng sáng chạy về tâm | `bds-luong-sang` | Kết nối giao thông; đổi `--luong` sang xanh/đỏ để vẽ dòng nước, **dòng mặn từ biển vào kênh** | 6 s; đường vẽ 0–1 s, vệt sáng 0,9–5,4 s | `nhan` `phu` |
+| Tòa nhà mọc lên từ lô đất | `bds-toa-nha-moc` | Công trình sắp/đang xây: trường, trạm y tế, nhà văn hóa; số tầng đếm lên | 6 s; nhà mọc 1,4–3,6 s | `ten` `so-tang` `don-vi` |
+| Số đếm chạy (Animated Counter) | `so-dem-chay` (đã có) | Một con số: diện tích, giá, số tiện ích | 3,5 s | `nhan` `so-cuoi` `don-vi` |
+| Ghim nhà, đường lớn phát sáng, bay tới tiện ích, thẻ giá | `ViTriNha` (Remotion, skill `ban-do-video`, đã có) | Video vị trí nhà/lô đất 9:16 từ một tọa độ | theo props | `props_vi_tri.py` |
+
+**Cách họ dựng (áp được cho kênh):**
+- **Mỗi reel chỉ khoe 1 hiệu ứng**, 15 s, nền là một ảnh vệ tinh/3D cố định, hầu như không cắt cảnh (0–1 lần). Hiệu ứng tự kể chuyện.
+- Nhãn series cố định góc trên ("#3 Seri 100 hiệu ứng BĐS") + tên hiệu ứng gõ chữ dưới khung: **chữ ký kênh lặp mọi video**.
+- Reel dự án dài (64–71 s) xếp theo nhịp: vị trí trên vệ tinh → đường lớn phát sáng → khối công trình → **một con số to mỗi cảnh** (7,9 ha; 42+ tiện ích; 66 triệu/m²) → mặt bằng căn nổi lên → chính sách thanh toán dạng mốc dọc → câu hỏi mồi bình luận.
+- Thẻ thông tin bay ra cạnh công trình (mặt tiền, hẻm xe hơi, kết cấu, pháp lý) vào lần lượt 0,4 s, khung xanh viền sáng.
+- Họ dùng ảnh 3D/flycam thật của dự án; mình không có thì dùng ảnh vệ tinh Esri + thẻ đồ họa, **không chép ảnh dự án của họ**.
+
+## Video marketing (học 02/12/2026, dùng với skill `marketing-studio`)
+
+Học từ quảng cáo app Mibi (100 s, chỉ nhạc + chữ, gần như không cắt cảnh). Khung dọc 1080×1920; màu là biến CSS
+`--mau` / `--mau-nhat` / `--do` — đổi theo `thuong-hieu.md`. Ngôi sao xanh là linh vật mẫu, thay bằng chữ ký của thương hiệu.
+
+| Thẻ | Dùng khi | Thời lượng | Biến |
+|---|---|---|---|
+| `mk-hoi-dap` | Cặp hỏi nỗi đau → đáp bằng sản phẩm: dòng hỏi trồi lên, dòng đáp màu thương hiệu gõ dần, linh vật bật ra | 4,5 s | `hoi` `dap` |
+| `mk-vat-the-gia` | Ba vật bay vào quanh điện thoại kèm giá, tổng trên app cộng dồn (thay ô tròn bằng ảnh vật thật tách nền) | 6 s, vật ở 0,4 / 1,9 / 3,4 s | `vat-1..3` `gia-1..3` |
+| `mk-ong-han-muc` | Ống thủy tinh đầy tới vạch hạn mức rồi tràn đỏ: dự báo, tiến độ, so sánh | 5 s | `nhan` `han-muc` `vuot` |
+| `mk-dien-thoai-ui` | Điện thoại hiện giao diện, số lớn đếm lên, cột mọc, rồi máy phóng vào con số | 5 s, phóng ở 2,4 s | `chu-dan` `tieu-de` `so-cuoi` |
+| `mk-ket-vong` | Kết vòng: vật thể cảnh mở bay về vòng quanh, logo + khẩu hiệu + nơi mua/tải, đứng yên cho chụp màn hình | 5 s | `thuong-hieu` `khau-hieu` `kenh-1` `kenh-2` |
+
 ## Nhịp chuẩn đo từ 86 video (đặt thẻ cho khớp)
 
 - Mỗi cảnh **1,5–2,5 giây**. Khoảng 2/3 số lần cắt là cắt thẳng. Chuyển mềm **dưới 0,4 giây**.

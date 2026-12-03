@@ -54,3 +54,4 @@ Mẫu `ViTriNha` hiện **chưa có giọng đọc**: chữ chạy theo thời g
 - `BanDoXa` — ranh giới xã phẳng kiểu clip TikTok (dò theo ảnh bản đồ chính thức).
 - `ViTriNha` — ảnh vệ tinh tràn khung 9:16; ghim nhà + vòng bán kính → đường lớn phát sáng → bay tới từng tiện ích, vẽ đường đi kèm km → thẻ giá → thẻ liên hệ. Props sinh bằng `props_vi_tri.py`.
 - `SoDeFlycam` — số liệu đè flycam theo lời bình (dùng chung với cảnh flycam sau bản đồ).
+- **Thẻ HyperFrames đắp lên bản đồ** (skill `motion-graphics-tan`, xuất `--trong-suot`): `bds-radar-ban-kinh` (radar quét + vòng 1/3/5 km có nhãn), `bds-luong-sang` (luồng sáng chạy về tâm; đổi màu để vẽ dòng nước, dòng mặn), `bds-toa-nha-moc` (công trình mọc lên từ lô đất, đếm số tầng). Render: `python skills/motion-graphics-tan/scripts/render_mau.py <ten> --trong-suot`.

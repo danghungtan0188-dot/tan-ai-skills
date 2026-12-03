@@ -46,7 +46,12 @@ Ngoài phong cách, có 12 thẻ kỹ thuật học từ 86 video marketing, n�
 - chữ mờ phía sau, con trỏ chuột giả, số đếm chạy, ô bình luận gõ từ khóa;
 - thêm 3 thẻ học từ 703 prompt video Opus 5.5: giải thích 5 cảnh, công thức từng bước, hình biến giao diện. Khung viết prompt motion: [hoc-tu-prompt-opus.md](references/hoc-tu-prompt-opus.md).
 
-Kèm theo là nhịp chuẩn đo được (mỗi cảnh 1,5–2,5 s, chuyển mềm dưới 0,4 s). Xem [ky-thuat.md](references/ky-thuat.md). Render giống thẻ phong cách: `python scripts/render_mau.py <ten-ky-thuat>`.
+Kèm theo là nhịp chuẩn đo được (mỗi cảnh 1,5–2,5 s, chuyển mềm dưới 0,4 s). Xem [ky-thuat.md](references/ky-thuat.md).
+Thẻ bản đồ bất động sản `bds-radar-ban-kinh`, `bds-luong-sang`, `bds-toa-nha-moc` (radar + vòng bán kính, luồng sáng về tâm, tòa nhà mọc lên): xem mục "Hiệu ứng bản đồ bất động sản" trong ky-thuat.md. Render giống thẻ phong cách: `python scripts/render_mau.py <ten-ky-thuat>`.
+
+## Tiêu đề kiểu "title preset" (12 kiểu)
+
+Chữ viết tay đè chữ in đậm, chuyển màu, viền, neon, nổi khối… cho tiêu đề video và thumbnail: `assets/tieu-de-preset/`, xuất bằng `python scripts/render_tieu_de.py <kieu>` (`--bang` xem trước cả 12, `--png` ảnh thumbnail). Xem [tieu-de-preset.md](references/tieu-de-preset.md).
 
 ## Tiếng động và kiểm chất lượng
 
