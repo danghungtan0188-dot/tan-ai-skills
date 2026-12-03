@@ -106,3 +106,30 @@ Học được 5 kiểu mở, đều làm được chỉ bằng ảnh:
 | Phóng sự 10 phút | 2,5 s | 23/190 | có, nhỏ hơn giọng 15,7 dB |
 
 Trailer cắt cực nhanh vì đồ họa và bộ đếm chiếm gần hết thời lượng. Phóng sự giữ 2,5 s/cảnh, nhạc rất nhỏ dưới giọng.
+
+## Mẫu học được: intro "Nhịp sống đồng bằng" (THVL2, xem 04/12/2026)
+
+Xem qua trình duyệt (không tải file), khung cách 0,5 s; đoạn chuyển cảnh cách 0,1 s. Intro dài ~23 s, phong cách "sổ ảnh miền Tây" sáng, xanh lá – vàng.
+
+| Giây | Việc xảy ra | Kỹ thuật |
+|---|---|---|
+| 0–0,5 | Mở bằng mảng sáng xanh mờ (light leak) | Không mở bằng màn đen hay logo chay |
+| 0,5–3,4 | 3–4 khung ảnh polaroid viền trắng, nghiêng, đổ bóng, rải trên nền xanh; lá dừa và bông lục bình ở lớp trước | **Video chạy bên trong khung** (không phải ảnh tĩnh); máy quay trôi chậm; lớp tiền cảnh tạo chiều sâu |
+| 3,5–4,4 | Chuyển cảnh xoáy + nhòe chuyển động, viền tách màu RGB | Chuyển cảnh ~0,8–1 s có motion blur, không phải lau phẳng |
+| 4,5–8,5 | Một khung lớn (chợ nổi → nấu hủ tiếu) + 2 khung nhỏ ở góc | **Khung đứng yên, cảnh bên trong cắt mỗi 1,5–2 s** |
+| 9,5–13,3 | Bố cục khác: khung lớn giữa + khung nhỏ trên trái/phải | Đổi bố cục mỗi ~4–5 s (0,5 → 4,5 → 9,5 → 14,5) |
+| 13,4–14,2 | Xoáy tròn nhòe mạnh, khung mới bay vào xoay, hơi vượt rồi dừng | Overshoot nhỏ khi thẻ đáp xuống (~0,2 s) |
+| 14,5–16,4 | Bộ khung cận mặt người dân cười | Đưa yếu tố con người ngay trước tên chương trình |
+| 16,5–17,2 | Chớp sáng trắng – vàng, bokeh | "Nhịp thở" sáng trước khi ra tên |
+| 17,3–18,0 | Chữ 3D "Nhịp sống" lao từ rất gần ra; "đồng bằng" chữ viết tay cam quét vào từ phải, nhòe chuyển động | Tên ra trong 0,7 s, 2 kiểu chữ tương phản (khối 3D + viết tay) |
+| 18,0–22,9 | Tên giữ ~5 s trên nền sống: nước gợn, cối xay gió, chim bay, tia nắng; tên co nhẹ rồi đứng | Nền luôn chuyển động khi giữ tên |
+| 23,0 | Cắt thẳng vào nội dung | Không có hiệu ứng chuyển ở cuối intro |
+
+**Áp dụng cho video sau (HyperFrames + GSAP):**
+- Một "thế giới màu" thống nhất cho cả intro: chỉnh màu mọi ảnh/clip về cùng tông trước khi dựng.
+- Thẻ ảnh chứa **video** (thẻ `<video>` trong `.the-anh`), đổi cảnh bên trong mỗi 1,5–2 s; đổi bố cục mỗi 4–5 s.
+- Lớp tiền cảnh (lá, hoa, khung) ở mép khung, di chuyển chậm hơn/nhanh hơn lớp sau → thị sai.
+- Chuyển cảnh xoáy: xoay 20–40° + `filter: blur()` tăng giảm trong 0,8 s + 3 lớp lệch màu (đỏ/xanh lá/xanh dương, `mix-blend-mode: screen`) chỉ trong lúc chuyển.
+- Thẻ đáp xuống có overshoot nhẹ (`back.out(1.4)`), không dừng cứng.
+- Trước tên chương trình: chớp sáng 0,5–0,7 s; tên ra bằng camera lao ra (scale 6 → 1) + chữ phụ quét vào có nhòe.
+- Chưa đo: âm thanh (đã tắt tiếng khi xem), nên chưa biết chuyển cảnh có khớp nhịp nhạc hay không.
