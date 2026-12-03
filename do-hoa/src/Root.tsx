@@ -37,6 +37,7 @@ import { AnhBayVao, anhBayVaoSchema } from "./mau/AnhBayVao";
 import { NguoiNoiPip, nguoiNoiPipSchema } from "./mau/NguoiNoiPip";
 import { TieuDeNhan, tieuDeNhanSchema } from "./mau/TieuDeNhan";
 import { SoLieuChienCong, soLieuChienCongSchema } from "./mau/SoLieuChienCong";
+import { ThoiTiet, thoiTietSchema } from "./mau/ThoiTiet";
 import { MocLichSu, mocLichSuSchema } from "./mau/MocLichSu";
 import { MoDauBanTin, moDauBanTinSchema } from "./mau/MoDauBanTin";
 
@@ -476,6 +477,24 @@ export const RemotionRoot: React.FC = () => (
         taiChu: 1.0,
         nenTrongSuot: false,
         tru: [],
+      }}
+      {...chung}
+    />
+    <Composition
+      id="ThoiTiet"
+      component={ThoiTiet}
+      schema={thoiTietSchema}
+      calculateMetadata={metadata(false)}
+      defaultProps={{
+        tiLe: "16:9",
+        thoiLuong: 15,
+        noi: "An Thạnh Thủy",
+        ngay: [
+          { nhan: "Hôm nay", troi: "Mưa phùn nhẹ", bieuTuong: "mua", cao: 32, thap: 25, mua: 24, gio: 12 },
+          { nhan: "Chủ Nhật 22/11", troi: "Mưa rào", bieuTuong: "mua", cao: 32, thap: 25, mua: 57, gio: 16 },
+          { nhan: "Thứ Hai 23/11", troi: "Có mây, nắng gián đoạn", bieuTuong: "may-nang", cao: 32, thap: 26, mua: 20, gio: 10 },
+        ],
+        nguon: "Nguồn: Open-Meteo (dự báo mô hình) · dữ liệu mẫu",
       }}
       {...chung}
     />

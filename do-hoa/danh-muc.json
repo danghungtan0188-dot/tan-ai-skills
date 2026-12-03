@@ -72,6 +72,10 @@
       "nhom": "Số liệu",
       "dungKhi": "Thẻ số liệu: con số lớn đếm lên, kèm biểu đồ cột ngang tuỳ chọn."
     },
+    "ThoiTiet": {
+      "nhom": "Số liệu",
+      "dungKhi": "Mục thời tiết cuối bản tin: dự báo 3 ngày (nắng/mưa, nhiệt độ, % mưa, gió) lấy thật bằng scripts/lay_thoi_tiet.py."
+    },
     "SoLieuTran": {
       "nhom": "Số liệu",
       "dungKhi": "Vài con số trận đánh / thành tích trên dải tối, đắp lên tư liệu."

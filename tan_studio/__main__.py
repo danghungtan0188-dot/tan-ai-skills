@@ -397,7 +397,7 @@ def main(argv=None) -> int:
     s.set_defaults(fn=cmd_tim_canh)
 
     s = sub.add_parser("do-hoa", help="đồ hoạ động Remotion: intro, so-lieu, lower-third, chu-dong")
-    s.add_argument("mau", help="intro | so-lieu | lower-third | chu-dong")
+    s.add_argument("mau", help="intro | so-lieu | lower-third | chu-dong | thoi-tiet")
     s.add_argument("--props", help="file JSON props (snake_case hoặc camelCase)")
     s.add_argument("--dat", action="append", metavar="KHOA=GIA_TRI", help="đặt từng props, vd --dat tieu_de=\"...\"")
     s.add_argument("--ti-le", default="16:9", choices=["16:9", "9:16"])
