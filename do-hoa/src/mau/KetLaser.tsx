@@ -18,7 +18,7 @@ export const ketLaserSchema = coBan.extend({
   qrPhai: z.string().default(""),
   tieuDe: z.string().default(""), // "dong 1|dong 2" (xuong dong bang ky tu xuong dong): tieu de lon tia laser ve sau logo (dung lam intro); trong = outro thuong
   coTieuDe: z.number().default(104), // co chu tieu de (px o 1080p); tieu de dai nhieu dong thi ha xuong ~70
-  nen: z.enum(["navy", "xanh-la"]).default("navy"), // xanh-la: nen xanh la sang + chum sang cheo troi ngang (kieu ket dai truyen hinh)
+  nen: z.enum(["navy", "xanh-la", "tuoi"]).default("navy"), // xanh-la: nen xanh la sang + chum sang cheo troi ngang (kieu ket dai truyen hinh); tuoi: xanh ngoc -> xanh bien, chu tieu de vang nang
 });
 
 const kep = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -80,7 +80,8 @@ export const KetLaser: React.FC<z.infer<typeof ketLaserSchema>> = ({ font, donVi
   const het = durationInFrames / FPS;
   const s = W / 1920;
   const ff = useFont(font);
-  const neon = nen === "xanh-la" ? "#F4FFF6" : NEON; // vien neon tren nen xanh la: trang cho ro
+  const neon = nen === "xanh-la" ? "#F4FFF6" : nen === "tuoi" ? "#FFFFFF" : NEON; // vien neon tren nen sang: trang cho ro
+  const chuTD = nen === "tuoi" ? "#FFE066" : "#FFFFFF";
 
   // logo ATT NEWS vẽ lại bằng vector theo tỉ lệ file gốc 268×78 (ô ATT nền sáng + ô NEWS navy)
   const coTD = tieuDe.trim() !== "";
@@ -115,7 +116,14 @@ export const KetLaser: React.FC<z.infer<typeof ketLaserSchema>> = ({ font, donVi
 
   return (
     <AbsoluteFill style={{ fontFamily: ff, opacity: tat, backgroundColor: "#000" }}>
-      {nen === "xanh-la" ? (
+      {nen === "tuoi" ? (
+        <>
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 36%, #7CF7E8 0%, #19C2C9 34%, #0B7FB0 68%, #07386A 100%)" }} />
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse at 85% 0%, rgba(255,214,102,0.55) 0%, rgba(255,140,90,0.18) 30%, transparent 55%)" }} />
+          <ChumSang W={W} H={H} t={t} />
+          <LuoiDiem W={W} H={H} t={t} mau="#F2FFFD" />
+        </>
+      ) : nen === "xanh-la" ? (
         <>
           <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #8AF59A 0%, #34C95A 45%, #0E7A32 78%, #04381A 100%)" }} />
           <ChumSang W={W} H={H} t={t} />
@@ -182,7 +190,7 @@ export const KetLaser: React.FC<z.infer<typeof ketLaserSchema>> = ({ font, donVi
         <svg width={W} height={H} style={{ position: "absolute", filter: `drop-shadow(0 0 ${8 * s}px ${neon}) drop-shadow(0 ${5 * s}px ${12 * s}px rgba(0,40,12,0.85))` }}>
           {dongTD.map((d, i) => (
             <text key={i} x={W / 2} y={yTD + i * cachTD} textAnchor="middle" fontSize={fsTD} fontWeight={900} fontFamily={ff}
-              fill="#FFFFFF" fillOpacity={chuMau} stroke={neon} strokeWidth={3 * s} strokeOpacity={1 - chuMau * 0.7}
+              fill={chuTD} fillOpacity={chuMau} stroke={neon} strokeWidth={3 * s} strokeOpacity={1 - chuMau * 0.7}
               strokeDasharray={6000 * s} strokeDashoffset={6000 * s * (1 - veChu)}>{d}</text>
           ))}
         </svg>

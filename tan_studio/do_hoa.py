@@ -17,7 +17,8 @@ from pathlib import Path
 from . import REPO_ROOT, write_json
 
 DIR = REPO_ROOT / "do-hoa"
-MAU = {"intro": "Intro", "so-lieu": "SoLieu", "lower-third": "LowerThird", "chu-dong": "ChuDong"}
+MAU = {"intro": "Intro", "so-lieu": "SoLieu", "lower-third": "LowerThird", "chu-dong": "ChuDong",
+       "thoi-tiet": "ThoiTiet"}
 TRONG_SUOT = {"Intro", "SoLieu", "LowerThird"}  # xuất .mov có kênh alpha để đắp lên video
 GIAY_MAC_DINH = {"Intro": 4.0, "SoLieu": 5.0, "LowerThird": 5.0}
 KHOA_DU_AN = {"intro": "Intro", "so_lieu": "SoLieu", "lower_third": "LowerThird"}  # mục `do_hoa` trong dự án
@@ -25,7 +26,8 @@ KHOA_DU_AN = {"intro": "Intro", "so_lieu": "SoLieu", "lower_third": "LowerThird"
 RONG = {"Intro": {"phuDe": "", "ngay": ""},
         "SoLieu": {"soLe": 0, "tienTo": "", "donVi": "", "moTa": "", "cot": []},
         "LowerThird": {"chucVu": ""},
-        "ChuDong": {"amThanh": "", "tieuDe": ""}}
+        "ChuDong": {"amThanh": "", "tieuDe": ""},
+        "ThoiTiet": {}}  # mọi trường bắt buộc — scripts/lay_thoi_tiet.py ghi đủ
 
 
 class DoHoaError(RuntimeError):
