@@ -82,13 +82,14 @@ Giải thích đầy đủ: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ```text
 .claude/agents/     9 agent   — Claude Code chỉ đọc agent ở đây
-.claude/commands/  14 command — slash command
+.claude/commands/  15 command — slash command
 .claude/hooks/      9 hook    — wiring trong .claude/settings.json (và ~/.claude/settings.json cho mọi dự án)
 skills/             36 skill  — NGUỒN CHUẨN, mirror sang .claude/skills/ + .agents/skills/
 rules/              4 rule bắt buộc
 data-contracts/     JSON Schema truyền dữ liệu giữa agent
 scripts/            script dùng chung (sync_skills.py, video_qa.py, kiem_font_viet.py, check_citations.py, harness_eval.py, cai_skill_ngoai.py,
-                    kiem_ten_tts.py — kiểm tên trong bản đọc TTS bằng 3 lần nghe, va_doan_video.py — vá một đoạn video đã giao)
+                    kiem_ten_tts.py — kiểm tên trong bản đọc TTS bằng 3 lần nghe, va_doan_video.py — vá một đoạn video đã giao,
+                    soi_video_mau.py — đo nhịp cắt, độ to, ảnh ghép, lời của video mẫu để học phong cách; xem docs/hoc-phong-cach.md)
 tan_studio/         CLI script→giọng→phụ đề→MP4 (python -m tan_studio), gọi lại code trong skills/
 do-hoa/             Remotion: intro, số liệu, lower-third, chữ chạy — tan_studio gọi qua `do-hoa` / mục "do_hoa"
 remotion-studio/    Engine Remotion React nhận audio/SRT/media qua props JSON; chạy song song HyperFrames
