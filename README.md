@@ -69,7 +69,7 @@ COMMAND → AGENT → SKILL → RULES → IMPLEMENTATION → HOOK → TEST/REVIE
 | Thành phần | Vị trí | Số lượng |
 |---|---|---|
 | Agents | `.claude/agents/` | 9 |
-| Commands | `.claude/commands/` | 14 |
+| Commands | `.claude/commands/` | 15 |
 | Hooks | `.claude/hooks/` + `.claude/settings.json` | 9 |
 | Skills | `skills/` (nguồn chuẩn) | 33 |
 | Rules | `rules/` | 4 |
