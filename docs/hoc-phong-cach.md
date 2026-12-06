@@ -35,7 +35,26 @@ Cần soi kỹ một đoạn chuyển động (intro, hiệu ứng) → skill `r
 
 Mỗi ô ghi **mốc giây** làm bằng chứng. Cột "Áp vào kênh thế nào" nói rõ giữ, đổi hay bỏ.
 
+### Bảng loại cảnh
+
+Phong cách hay thường chỉ là **một số ít kiểu cảnh lặp lại** (reel học ngày 06/12/2026: 17 kiểu cảnh, 72% đồ họa toàn khung).
+Xem nhiều video mẫu (tốt nhất 5–20), mỗi kiểu cảnh gom **mọi lần** nó xuất hiện rồi ghi một dòng:
+
+| Loại cảnh | Thiết kế | Chuyển động | Khi nào dùng |
+|---|---|---|---|
+| ví dụ: phễu 3 tầng | nền tối, nét mảnh, chữ tầng quan trọng gạch chân màu nhấn | tầng hiện lần lượt, tầng chọn sáng lên | lời nói chia nhóm/giai đoạn |
+
+Cột "Khi nào dùng" là phần quan trọng nhất: nó cho máy chọn cảnh theo nội dung câu nói, thay vì chèn hiệu ứng ngẫu nhiên.
+Bảng đã chốt của dự án lưu cạnh thẻ phong cách (att-news: `kenh/phong-cach/bang-loai-canh.md`).
+
 ## 3. Dựng thử và vòng góp ý V1 → Vn
+
+**Kế hoạch theo từng câu** trước khi dựng: mỗi câu thoại một dòng, người dùng dặn thêm ở cột "Dặn dựng", duyệt xong mới dựng
+(~15 phút, nhưng tránh dựng lại cả bản). Cảnh chọn từ bảng loại cảnh; tiếng động gắn theo **sự kiện hình** (cái gì hiện ra thì tiếng gì), không rải đều.
+
+| Câu thoại | Cảnh | Dặn dựng | Tiếng động |
+|---|---|---|---|
+| "Kinh doanh chỉ có ba thứ…" | phễu 3 tầng | chữ tầng 3 gạch chân | whoosh khi phễu hiện, ting mỗi tầng |
 
 - Dựng bản demo ngắn (15–30 s) theo thẻ phong cách bằng máy dựng sẵn có của dự án (HyperFrames; ở att-news là `kenh/may_dung`).
 - Mỗi lần người dùng góp ý: thêm **một dòng** vào bảng "Nhật ký góp ý" (bản, góp ý nguyên văn, đã sửa gì), sửa, xuất bản kế.
