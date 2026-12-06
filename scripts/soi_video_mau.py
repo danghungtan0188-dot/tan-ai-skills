@@ -131,6 +131,12 @@ Cách điền: [docs/hoc-phong-cach.md](docs/hoc-phong-cach.md). Chỉ để h�
 | 5. Chuyển cảnh | … | … |
 | 6. Âm thanh | giọng, tiếng động, nhạc, độ to đo được ở trên | Chuẩn kênh: −23 LUFS phát sóng, −14 LUFS mạng xã hội |
 
+## Bảng loại cảnh (kiểu cảnh lặp lại — gom mọi lần xuất hiện)
+
+| Loại cảnh | Thiết kế | Chuyển động | Khi nào dùng |
+|---|---|---|---|
+| … | … | … | … |
+
 ## Nhật ký góp ý (V1 → Vn)
 
 | Bản | Người dùng góp ý | Đã sửa | Thành luật/test? |

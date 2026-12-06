@@ -76,6 +76,7 @@ class TestVideoThat(unittest.TestCase):
         self.assertIn("Nhật ký góp ý", md)
         for yt in ("Nhịp cắt", "Chữ & font", "Màu", "Bố cục", "Chuyển cảnh", "Âm thanh"):
             self.assertIn(yt, md)
+        self.assertIn("| Loại cảnh | Thiết kế | Chuyển động | Khi nào dùng |", md)
 
     def test_khong_ghi_de_phong_cach_da_dien(self):
         ra = self.tmp / "ra2"
@@ -139,6 +140,13 @@ class TestTaiLieuVaLenh(unittest.TestCase):
         doc = (REPO / "docs" / "hoc-phong-cach.md").read_text(encoding="utf-8")
         self.assertIn("chỉ để học", doc)
         self.assertIn("soi_video_mau.py", doc)
+
+    def test_tai_lieu_co_bang_loai_canh_ke_hoach_cau_va_tieng_dong(self):
+        doc = (REPO / "docs" / "hoc-phong-cach.md").read_text(encoding="utf-8")
+        for y in ("Bảng loại cảnh", "| Loại cảnh | Thiết kế | Chuyển động | Khi nào dùng |", "Kế hoạch theo từng câu",
+                  "| Câu thoại | Cảnh | Dặn dựng | Tiếng động |"):
+            with self.subTest(y):
+                self.assertIn(y, doc)
 
 
 if __name__ == "__main__":
