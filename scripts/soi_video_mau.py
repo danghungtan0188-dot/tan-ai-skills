@@ -4,6 +4,10 @@ roi viet ban nhap phong-cach.md theo 6 yeu to (docs/hoc-phong-cach.md). Chi doc 
   python scripts/soi_video_mau.py <video> --ra <thu muc> --xem     # chay kho: in se lam gi
   python scripts/soi_video_mau.py <video> --ra <thu muc>           # thong so + nhip cat + do to + anh ghep + phong-cach.md
   python scripts/soi_video_mau.py <video> --ra <thu muc> --loi     # them whisper (nang: medium int8, 1 luong CPU)
+  python scripts/soi_video_mau.py <video> --ra <thu muc> --vung 0.1,0.3,0.8,0.4   # chi do cat trong 1 vung
+
+--vung x,y,rong,cao tinh theo ti le khung (0..1), goc tren trai. Dung cho video dang lai co khung tieu de dung yen
+chiem gan het man hinh: do ca khung thi thay doi o o nho bi "pha loang", may dem thieu cat. Xem anh ghep de chon vung.
 
 Anh ghep khong in gio len hinh (drawtext lam ffmpeg sap tren Windows): o thu k (dem tu 0, trai->phai, tren->duoi)
 cua to n la giay (n-1)*so_o*2 + k*2 — ghi san trong anh-ghep.txt.
@@ -40,10 +44,23 @@ def ti_le(w: int, h: int) -> str:
     return f"{w}:{h}"
 
 
-def diem_cat(f: Path, nguong: float = 0.3) -> list[float]:
-    """Moc doi canh (giay) bang bo loc scene cua ffmpeg. Nguong 0.3: bat cat cung, bo qua chuyen dong thuong."""
+def doc_vung(s: str) -> tuple[float, float, float, float]:
+    """'x,y,rong,cao' theo ti le khung (0..1) -> tuple; sai thi ValueError."""
+    p = s.split(",")
+    if len(p) != 4:
+        raise ValueError(f"--vung can 4 so x,y,rong,cao: {s!r}")
+    x, y, w, h = (float(v) for v in p)
+    if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > 1 + 1e-9 or y + h > 1 + 1e-9:
+        raise ValueError(f"--vung phai nam trong khung (0..1): {s!r}")
+    return x, y, w, h
+
+
+def diem_cat(f: Path, nguong: float = 0.3, vung: tuple[float, float, float, float] | None = None) -> list[float]:
+    """Moc doi canh (giay) bang bo loc scene cua ffmpeg. Nguong 0.3: bat cat cung, bo qua chuyen dong thuong.
+    vung: chi so khung trong vung do (cat truoc khi thu nho)."""
+    cat = f"crop=trunc(iw*{vung[2]}/2)*2:trunc(ih*{vung[3]}/2)*2:iw*{vung[0]}:ih*{vung[1]}," if vung else ""
     e = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-threads", "2", "-i", str(f), "-an", "-vf",
-                        f"scale=320:-2,select='gt(scene,{nguong})',showinfo", "-f", "null", "-"], capture_output=True, text=True, check=False).stderr
+                        f"{cat}scale=320:-2,select='gt(scene,{nguong})',showinfo", "-f", "null", "-"], capture_output=True, text=True, check=False).stderr
     return [round(float(t), 2) for t in re.findall(r"pts_time:([\d.]+)", e)]
 
 
@@ -90,7 +107,7 @@ def nghe(f: Path, ra: Path) -> Path:
     return p
 
 
-def viet_phong_cach(f: Path, ts: dict, nh: dict, dt: dict, to: list[Path], co_loi: bool) -> str:
+def viet_phong_cach(f: Path, ts: dict, nh: dict, dt: dict, to: list[Path], co_loi: bool, vung=None) -> str:
     return f"""# Phong cách học từ: {f.name}
 
 Bản nháp do `scripts/soi_video_mau.py` viết. Số đo là thật; các ô `…` điền sau khi xem ảnh ghép{' và đọc `loi.txt`' if co_loi else ''}.
@@ -99,7 +116,7 @@ Cách điền: [docs/hoc-phong-cach.md](docs/hoc-phong-cach.md). Chỉ để h�
 | | Số đo |
 |---|---|
 | Khung | {ts['rong']}×{ts['cao']} ({ti_le(ts['rong'], ts['cao'])}), {ts['fps']:g} hình/giây, dài {ts['dai']:g} s |
-| Nhịp cắt | {nh['so_canh']} cảnh; trung bình {nh['tb']:g} s, trung vị {nh['trung_vi']:g} s, ngắn nhất {nh['ngan_nhat']:g} s, dài nhất {nh['dai_nhat']:g} s |
+| Nhịp cắt | {nh['so_canh']} cảnh; trung bình {nh['tb']:g} s, trung vị {nh['trung_vi']:g} s, ngắn nhất {nh['ngan_nhat']:g} s, dài nhất {nh['dai_nhat']:g} s{f" (chỉ đo trong vùng x,y,rộng,cao = {','.join(f'{v:g}' for v in vung)})" if vung else ''} |
 | Độ to | {dt['lufs'] if dt['lufs'] is not None else 'không có tiếng'} LUFS, dải động {dt['lra'] if dt['lra'] is not None else '–'} LU |
 | Ảnh ghép | {len(to)} tờ, mỗi ô {BUOC:g} s (`anh-ghep.txt` ghi ô nào là giây nào) |
 
@@ -133,28 +150,34 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ra", type=Path, required=True, help="thu muc ket qua")
     ap.add_argument("--loi", action="store_true", help="nghe loi bang whisper (nang)")
     ap.add_argument("--nguong", type=float, default=0.3, help="nguong doi canh (0..1), mac dinh 0.3")
+    ap.add_argument("--vung", help="chi do cat trong vung x,y,rong,cao theo ti le khung 0..1 (video dang lai)")
     ap.add_argument("--xem", action="store_true", help="chay kho: chi in se lam gi")
     a = ap.parse_args(argv)
     if not a.video.is_file():
         print(f"LOI: khong thay video {a.video}")
         return 2
+    try:
+        vung = doc_vung(a.vung) if a.vung else None
+    except ValueError as loi:
+        print(f"LOI: {loi}")
+        return 2
     ts = thong_so(a.video)
     if a.xem:
-        print(f"SE LAM (chua chay): {a.video.name} {ts['rong']}x{ts['cao']} {ts['dai']}s -> {a.ra}: do nhip cat (nguong {a.nguong}), "
+        print(f"SE LAM (chua chay): {a.video.name} {ts['rong']}x{ts['cao']} {ts['dai']}s -> {a.ra}: do nhip cat (nguong {a.nguong}{', vung ' + a.vung if vung else ''}), "
               f"do to, anh ghep {BUOC:g}s/o, phong-cach.md" + (", whisper loi.txt" if a.loi else ""))
         return 0
     a.ra.mkdir(parents=True, exist_ok=True)
-    nh = nhip(diem_cat(a.video, a.nguong), ts["dai"])
+    nh = nhip(diem_cat(a.video, a.nguong, vung), ts["dai"])
     dt = do_to(a.video) if ts["co_tieng"] else {"lufs": None, "lra": None}
     to = anh_ghep(a.video, ts, a.ra)
-    (a.ra / "so-do.json").write_text(json.dumps({"thong_so": ts, "nhip": nh, "do_to": dt}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (a.ra / "so-do.json").write_text(json.dumps({"thong_so": ts, "nhip": nh, "do_to": dt, "vung": list(vung) if vung else None}, ensure_ascii=False, indent=1), encoding="utf-8")
     if a.loi and ts["co_tieng"]:
         print("loi:", nghe(a.video, a.ra))
     md = a.ra / "phong-cach.md"
     if md.exists():
         print(f"giu nguyen {md} (da co, co the da dien tay)")
     else:
-        md.write_text(viet_phong_cach(a.video, ts, nh, dt, to, a.loi), encoding="utf-8")
+        md.write_text(viet_phong_cach(a.video, ts, nh, dt, to, a.loi, vung), encoding="utf-8")
     print(f"{ts['rong']}x{ts['cao']} {ti_le(ts['rong'], ts['cao'])}, {ts['dai']}s | {nh['so_canh']} canh, TB {nh['tb']}s | "
           f"{dt['lufs']} LUFS | {len(to)} to anh ghep -> {a.ra}")
     return 0

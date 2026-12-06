@@ -15,9 +15,11 @@ Lệnh: [.claude/commands/hoc-phong-cach.md](.claude/commands/hoc-phong-cach.md)
 ```bash
 python scripts/soi_video_mau.py <video> --ra <thu-muc> --xem   # chạy khô
 python scripts/soi_video_mau.py <video> --ra <thu-muc> --loi   # đo + ảnh ghép + whisper lời + phong-cach.md nháp
+python scripts/soi_video_mau.py <video> --ra <thu-muc> --vung 0.08,0.21,0.84,0.26   # chỉ đo cắt trong một vùng
 ```
 
 Ra: `so-do.json` (khung, fps, độ dài từng cảnh, LUFS), `anh-ghep-XX.jpg` (2 giây/ô, `anh-ghep.txt` ghi ô nào là giây nào), `loi.txt`, `phong-cach.md`.
+**Số cảnh đo được ít bất thường** so với ảnh ghép (thường gặp ở video đăng lại: khung tiêu đề đứng yên chiếm gần hết màn hình, chỉ ô hình nhỏ đổi) → đo lại với `--vung x,y,rộng,cao` (tỉ lệ khung 0..1, góc trên trái) bao đúng ô hình. Ví dụ reel đăng lại: cả khung đo ra 2 cảnh, theo vùng ra 45 cảnh.
 Cần soi kỹ một đoạn chuyển động (intro, hiệu ứng) → skill `reanimate` (so từng khung).
 
 ## 2. Nhìn và nghe: điền 6 yếu tố vào `phong-cach.md`
