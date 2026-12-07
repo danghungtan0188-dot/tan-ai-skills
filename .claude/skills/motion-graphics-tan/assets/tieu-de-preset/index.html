@@ -1,8 +1,8 @@
 <!doctype html>
-<!-- Tieu de kieu "title preset": chu nhan viet tay de len chu chinh in dam + dong phu. 12 kieu, chon bang bien "kieu".
+<!-- Tieu de kieu "title preset": chu nhan viet tay de len chu chinh in dam + dong phu + nhan vien thuoc. 15 kieu, chon bang bien "kieu".
      Thiet ke rieng (hoc the loai, khong chep mau cua goi ban). Chu chinh ve bang SVG de co chuyen mau, vien, phat sang, noi khoi. -->
 <html lang="vi" data-resolution="landscape"
-  data-composition-variables='[{"id":"kieu","type":"string","label":"Kiểu (vang-kim, neon, bang-do, noi-khoi, vien-doi, sang-trong, sale-nong, xanh-tuoi, bang-mau, chu-rong, go-chu, toc-do)","default":"vang-kim"},{"id":"nhan","type":"string","label":"Chữ nhấn (viết tay)","default":"Bản tin"},{"id":"chinh","type":"string","label":"Chữ chính","default":"AN THẠNH THỦY"},{"id":"phu","type":"string","label":"Dòng phụ","default":"Thứ Năm, 27/11/2026"}]'>
+  data-composition-variables='[{"id":"kieu","type":"string","label":"Kiểu (vang-kim, neon, bang-do, noi-khoi, vien-doi, sang-trong, sale-nong, xanh-tuoi, bang-mau, chu-rong, go-chu, toc-do, tit-tin, con-so, tin-vui)","default":"vang-kim"},{"id":"nhan","type":"string","label":"Chữ nhấn (viết tay)","default":"Bản tin"},{"id":"chinh","type":"string","label":"Chữ chính","default":"AN THẠNH THỦY"},{"id":"phu","type":"string","label":"Dòng phụ","default":"Thứ Năm, 27/11/2026"},{"id":"vien","type":"string","label":"Nhãn viên thuốc (ngày, nguồn; để trống = không có)","default":""}]'>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
@@ -21,6 +21,9 @@
       #td-phu { position: relative; z-index: 3; margin-top: 6px; white-space: nowrap; line-height: 1.1; align-self: flex-end; margin-right: 4%; }
       #td-tro { position: absolute; width: 6px; background: currentColor; opacity: 0; }
       .td-sao { position: absolute; width: 14px; height: 14px; opacity: 0; }
+      #td-vien { position: relative; z-index: 3; margin-top: 18px; white-space: nowrap; line-height: 1; border-radius: 999px;
+                 padding: 0.32em 0.95em; font-weight: 700; letter-spacing: 0.04em; opacity: 0; }
+      #td-vien:empty { display: none; }
     </style>
   </head>
   <body>
@@ -31,10 +34,13 @@
           <svg id="td-svg" xmlns="http://www.w3.org/2000/svg"></svg>
           <div id="td-nhan">Bản tin</div>
           <div id="td-phu">Thứ Năm, 27/11/2026</div>
+          <div id="td-vien"></div>
         </div>
       </div>
     </div>
     <script>
+      // Nhip (giay): MOT nguon cho ca hinh va tieng dong (render_tieu_de.py doc dong nay de dat moc tieng). Viet tren mot dong JSON.
+      const NHIP = {"T": 0.05, "vao": {"bat": 0.55, "dap": 0.32, "quet": 0.72, "troi": 0.8, "nhay": 0.45, "ve": 0.9, "truot": 0.45, "dem": 1.1}, "goMoiChu": 0.07, "goToiDa": 1.2, "nhan": 0.4, "nhanVe": 0.9, "phuSau": 0.25, "vienSau": 0.5, "ra": 0.45};
       // Cac kieu: font, mau, vien, hieu ung (loc CSS tinh, khong tween filter) va kieu vao.
       const DAM = (c, n) => Array.from({ length: n }, () => `drop-shadow(1.2px 1.6px 0 ${c})`).join(" ");  // n lop bong sat nhau = noi khoi
       const SANG = (c) => `drop-shadow(0 0 4px ${c}) drop-shadow(0 0 14px ${c}) drop-shadow(0 0 34px ${c})`;
@@ -75,6 +81,20 @@
         "toc-do":     { font: "'Bungee VN'", co: 180, to: ["#ffffff", "#ffe14a"], vien: "#111111", nv: 10, nghieng: -12,
                         loc: `drop-shadow(10px 0 0 rgba(255,225,74,.55)) drop-shadow(22px 0 0 rgba(255,225,74,.25)) ${BONG}`,
                         nFont: "'Pacifico VN'", nCo: 0.4, nMau: "#ffffff", nBong: "0 3px 0 #111", pFont: "'Oswald VN'", pMau: "#ffe14a", vao: "truot" },
+        // Kieu cua kenh (ATT NEWS, so tay thuong hieu: navy #00164E, navy2 #0A3C92, vang #FFCD2D, do #CE2027).
+        // tit-tin: tit ban tin — dong tren la chuyen muc/dia diem (o vang, khong nghieng, khong viet tay), chu chinh in ro tren bang navy.
+        "tit-tin":    { font: "'Anton VN'", co: 170, to: "#ffffff", vien: "none", nv: 0, loc: BONG, bang: "#00164E", bangNghieng: 0, bangTren: "-2%",
+                        nFont: "'Oswald VN'", nCo: 0.3, nMau: "#00164E", nNen: "#FFCD2D", nBong: "none", nThang: true,
+                        pFont: "'Oswald VN'", pMau: "#ffffff", vMau: "#ffffff", vNen: "#0A3C92", vao: "quet" },
+        // con-so: so rat to dem len, don vi o dong phu, nguon/ngay o vien thuoc.
+        "con-so":     { font: "'Anton VN'", co: 260, to: ["#ffffff", "#FFCD2D"], vien: "#00164E", nv: 10, loc: `drop-shadow(0 8px 0 #00164E) ${BONG}`,
+                        nFont: "'Oswald VN'", nCo: 0.2, nMau: "#ffffff", nNen: "#CE2027", nBong: "none", nThang: true,
+                        pFont: "'Oswald VN'", pMau: "#FFCD2D", vMau: "#00164E", vNen: "#ffffff", vao: "dem" },
+        // tin-vui: khen thuong, ky niem, thanh tich — anh kim + chu viet tay + lap lanh. KHONG dung cho tin buon.
+        "tin-vui":    { font: "'Anton VN'", co: 200, to: ["#fffbe6", "#FFCD2D", "#d98a00"], vien: "#5a3500", nv: 10,
+                        loc: `drop-shadow(0 0 10px rgba(255,205,45,.75)) drop-shadow(0 8px 0 #3b2200) ${BONG}`,
+                        nFont: "'Great Vibes VN'", nCo: 0.6, nMau: "#ffffff", nBong: "0 0 14px rgba(255,205,45,.95), 0 3px 0 #5a3500",
+                        pFont: "'Oswald VN'", pMau: "#fff3c4", vMau: "#5a3500", vNen: "#FFCD2D", sao: true, saoMau: ["#fff3c4", "#FFCD2D"], vao: "bat" },
       };
 
       async function dung() {
@@ -131,7 +151,8 @@
         if (K.nghieng) gsap.set(svg, { skewX: K.nghieng });  // GSAP giu do nghieng khi tween x/scale (khong dung CSS transform)
 
         const nhan = document.getElementById("td-nhan"), phu = document.getElementById("td-phu"), bang = document.getElementById("td-bang");
-        nhan.textContent = B.nhan || ""; phu.textContent = B.phu || "";
+        const vien = document.getElementById("td-vien");
+        nhan.textContent = B.nhan || ""; phu.textContent = B.phu || ""; vien.textContent = String(B.vien || "").trim();
         Object.assign(nhan.style, { fontFamily: K.nFont, fontSize: `${Math.round(co * K.nCo * (K.nFont.includes("Oswald") ? 1 : 1.25))}px`,
           color: K.nMau, top: `${-co * K.nCo * 0.62}px`,
           // quang toi mem duoi moi chu nhan: doc duoc tren nen sang (va qua kiem tuong phan)
@@ -140,15 +161,19 @@
         Object.assign(phu.style, { fontFamily: K.pFont, fontSize: `${Math.round(Math.max(34, co * 0.2))}px`, color: K.pMau,
           fontWeight: 700, letterSpacing: "0.04em", textShadow: K.pNen ? "none" : "0 3px 10px rgba(0,0,0,.6)" });
         if (K.pNen) Object.assign(phu.style, { background: K.pNen, padding: "0.15em 0.55em", marginTop: "0px" });
+        Object.assign(vien.style, { fontFamily: "'Oswald VN'", fontSize: `${Math.round(Math.max(36, co * 0.2))}px`,
+          color: K.vMau || "#ffffff", background: K.vNen || "rgba(0,0,0,.55)", alignSelf: K.gach ? "center" : "flex-end", marginRight: K.gach ? 0 : "4%" });
         if (K.gach) Object.assign(phu.style, { borderTop: `3px solid ${K.gach}`, paddingTop: "10px", alignSelf: "center", marginRight: 0 });
         if (K.bang) { bang.style.background = K.bang; gsap.set(bang, { skewX: K.bangNghieng || 0 }); }
+        if (K.bangTren) bang.style.top = K.bangTren;  // dau chu hoa tieng Viet (Ọ, Ờ) nam tron trong bang
         if (K.bangPhu) Object.assign(bang.style, { top: "-42%", bottom: "-34%", left: "-6%", right: "-6%", borderRadius: "28px",
           boxShadow: "inset 0 0 0 3px rgba(0,217,255,.35)" });
         if (!K.bang) bang.style.display = "none";
         const sao = [];
         if (K.sao) for (let i = 0; i < 6; i++) {  // tia nho bung quanh chu (sale)
           const s = document.createElement("div"); s.className = "td-sao";
-          s.style.background = i % 2 ? "#fff26b" : "#ffffff"; s.style.clipPath = "polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)";
+          const sm = K.saoMau || ["#ffffff", "#fff26b"];
+          s.style.background = sm[i % 2]; s.style.clipPath = "polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)";
           const goc = (i / 6) * Math.PI * 2;
           s.style.left = `${50 + Math.cos(goc) * 52}%`; s.style.top = `${45 + Math.sin(goc) * 60}%`;
           document.getElementById("td-khoi").appendChild(s); sao.push(s);
@@ -157,18 +182,18 @@
         const tl = gsap.timeline({ paused: true });
         const khoi = "#td-khoi";
         tl.fromTo(khoi, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: "none" }, 0);
-        const T = 0.05;
+        const T = NHIP.T, V = NHIP.vao;
         switch (K.vao) {
           case "bat":
-            tl.fromTo(svg, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: "back.out(2.2)" }, T); break;
+            tl.fromTo(svg, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: V.bat, ease: "back.out(2.2)" }, T); break;
           case "dap":
-            tl.fromTo(svg, { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.32, ease: "power4.in" }, T)
-              .fromTo(khoi, { x: 0 }, { x: 10, duration: 0.05, yoyo: true, repeat: 3, ease: "none" }, T + 0.32); break;
+            tl.fromTo(svg, { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1, duration: V.dap, ease: "power4.in" }, T)
+              .fromTo(khoi, { x: 0 }, { x: 10, duration: 0.05, yoyo: true, repeat: 3, ease: "none" }, T + V.dap); break;
           case "quet":
             if (K.bang) tl.fromTo(bang, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "expo.out" }, T);
-            tl.fromTo(svg, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "expo.inOut" }, T + 0.12); break;
+            tl.fromTo(svg, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: V.quet - 0.12, ease: "expo.inOut" }, T + 0.12); break;
           case "troi":
-            tl.fromTo(svg, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "expo.out" }, T); break;
+            tl.fromTo(svg, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: V.troi, ease: "expo.out" }, T); break;
           case "nhay":  // neon bat len: chop vai lan roi sang han
             tl.fromTo(svg, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "steps(1)" }, T)
               .to(svg, { opacity: 0.2, duration: 0.06, ease: "steps(1)" }, T + 0.12)
@@ -177,28 +202,41 @@
               .to(svg, { opacity: 1, duration: 0.05, ease: "steps(1)" }, T + 0.4); break;
           case "ve": {
             const net = svg.querySelectorAll("text");
-            net.forEach((t) => { const L = 2400; tl.fromTo(t, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut" }, T); });
+            net.forEach((t) => { const L = 2400; tl.fromTo(t, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, duration: V.ve, ease: "power2.inOut" }, T); });
             if (lop) tl.fromTo(lop, { attr: { y: h } }, { attr: { y: 0 }, duration: 0.6, ease: "power2.out" }, T + 0.8);
             else tl.fromTo(text, { fillOpacity: 0 }, { fillOpacity: 1, duration: 0.4, ease: "none" }, T + 0.6);
             break;
           }
           case "go": {
             const n = Math.max(chuChinh.length, 1);
-            tl.fromTo(svg, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: Math.min(1.2, 0.07 * n), ease: `steps(${n})` }, T);
+            tl.fromTo(svg, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: Math.min(NHIP.goToiDa, NHIP.goMoiChu * n), ease: `steps(${n})` }, T);
             break;
           }
           case "truot":
-            tl.fromTo(svg, { x: -W * 0.6, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, T); break;
+            tl.fromTo(svg, { x: -W * 0.6, opacity: 0 }, { x: 0, opacity: 1, duration: V.truot, ease: "expo.out" }, T); break;
+          case "dem": {  // so dem len tu 0; giu tien to/hau to ("50%", "10 tỷ"), dau cham ngan cach hang nghin kieu Viet
+            tl.fromTo(svg, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2)" }, T);
+            const m = chuChinh.match(/^(\D*?)(\d[\d.]*(?:,\d+)?)(.*)$/);
+            if (m) {
+              const thap = (m[2].split(",")[1] || "").length;
+              const dich = parseFloat(m[2].replace(/\./g, "").replace(",", "."));
+              const viet = (v) => { const [a, b] = v.toFixed(thap).split("."); return m[1] + a.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (b ? "," + b : "") + m[3]; };
+              const dem = { v: 0 };
+              tl.fromTo(dem, { v: 0 }, { v: dich, duration: V.dem, ease: "power3.out", onUpdate: () => { text.textContent = viet(dem.v); } }, T);
+            }
+            break;
+          }
         }
-        const tN = K.vao === "ve" ? 0.9 : 0.4;
-        tl.fromTo(nhan, { opacity: 0, scale: 0.6, rotation: -14 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.5, ease: "back.out(2)" }, tN)
-          .fromTo(phu, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, tN + 0.25);
+        const tN = K.vao === "ve" ? NHIP.nhanVe : NHIP.nhan;
+        tl.fromTo(nhan, { opacity: 0, scale: 0.6, rotation: K.nThang ? 0 : -14 }, { opacity: 1, scale: 1, rotation: K.nThang ? 0 : -6, duration: 0.5, ease: "back.out(2)" }, tN)
+          .fromTo(phu, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, tN + NHIP.phuSau);
+        if (vien.textContent) tl.fromTo(vien, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, tN + NHIP.vienSau);
         sao.forEach((s, i) => tl.fromTo(s, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1.6, duration: 0.3, ease: "back.out(3)" }, 0.42 + i * 0.03)
           .to(s, { opacity: 0, duration: 0.3 }, 1.0 + i * 0.03));
         // Giu: troi rat nhe cho khong chet hinh
         tl.fromTo("#td-khoi", { y: 0 }, { y: -8, duration: Math.max(0.5, D - 2.2), ease: "sine.inOut" }, 1.4);
         // Ra
-        tl.to("#td-khoi", { opacity: 0, scale: 0.92, duration: 0.35, ease: "power2.in" }, D - 0.45);
+        tl.to("#td-khoi", { opacity: 0, scale: 0.92, duration: 0.35, ease: "power2.in" }, D - NHIP.ra);
         window.__timelines["main"] = tl;
         tl.seek(0);
       }
