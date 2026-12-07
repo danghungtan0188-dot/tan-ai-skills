@@ -171,6 +171,10 @@ def main() -> int:
     goc = Path(payload.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd())
     if "--toan-cuc" in sys.argv and goc.resolve().is_relative_to(REPO):
         return 0
+    # Du an dung bo senior-dev-harness co cong "xong" rieng (cong-xong.py): nhuong, khong chan hai lan.
+    if "--toan-cuc" in sys.argv and any((p / ".claude/hooks/cong-xong.py").is_file()
+                                        for p in (goc.resolve(), *goc.resolve().parents)):
+        return 0
 
     try:
         da_sua, lenh_dat = doc_luot(Path(payload.get("transcript_path") or ""))

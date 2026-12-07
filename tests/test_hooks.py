@@ -599,6 +599,21 @@ class TestNhacTest(unittest.TestCase):
         du_an_khac = run_hook("nhac_test.py", {**payload, "cwd": self.tmp.name}, "--toan-cuc")
         self.assertEqual(json.loads(du_an_khac.stdout)["decision"], "block")
 
+    def test_toan_cuc_nhuong_cong_xong_cua_du_an(self):
+        # Du an dung bo senior-dev-harness da co cong-xong.py: khong chan hai lan cung mot luot.
+        goc = Path(self.tmp.name) / "co-harness"
+        (goc / ".claude/hooks").mkdir(parents=True)
+        (goc / ".claude/hooks/cong-xong.py").write_text("", encoding="utf-8")
+        transcript = Path(self.tmp.name) / "phien.jsonl"
+        transcript.write_text("\n".join(json.dumps(e) for e in [
+            _loi_nguoi_dung("sua loi"), _goi_cong_cu("Edit", file_path="a.py")]), encoding="utf-8")
+        payload = {"transcript_path": str(transcript)}
+        self.assertEqual(run_hook("nhac_test.py", {**payload, "cwd": str(goc / ".claude")}, "--toan-cuc").stdout.strip(), "")
+        self.assertEqual(run_hook("nhac_test.py", {**payload, "cwd": str(goc)}, "--toan-cuc").stdout.strip(), "")
+        (goc / ".claude/hooks/cong-xong.py").unlink()
+        self.assertEqual(json.loads(run_hook("nhac_test.py", {**payload, "cwd": str(goc)},
+                                             "--toan-cuc").stdout)["decision"], "block")
+
     def du_an(self, claude_md=None, package_json=None):
         goc = Path(self.tmp.name) / "du-an"
         (goc / ".git").mkdir(parents=True, exist_ok=True)
