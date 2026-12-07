@@ -138,7 +138,7 @@ Chưa rõ thuộc nhánh nào → gọi agent `orchestrator`.
 | `ghi_su_dung.py` | trước Skill/Agent và khi gõ lệnh `/...` | ghi nhật ký skill/agent/lệnh được dùng, **không bao giờ chặn**; mọi hook khác cũng ghi mỗi lần chặn/hỏi/nhắc (chỉ nhãn lý do, không ghi nội dung lệnh) |
 | `check_render.py` | sau Bash có `ffmpeg` | tự probe file đầu ra, chặn nếu render hỏng |
 | `session_start.py` | đầu phiên, `/clear`, sau tóm tắt | nạp phần đầu `PROGRESS.md` (hoặc `docs/PROGRESS.md`) vào ngữ cảnh |
-| `nhac_test.py` | cuối lượt | cổng "xong": đã sửa file code thì phải chạy **thành công đủ** lệnh trong mục `## Lệnh kiểm tra` của `CLAUDE.md` dự án (không có thì script lint/typecheck/test/build trong `package.json`, không có nữa thì một lệnh test bất kỳ) → thiếu thì chặn một lần, nêu đúng lệnh còn thiếu |
+| `nhac_test.py` | cuối lượt | cổng "xong": đã sửa file code thì phải chạy **thành công đủ** lệnh trong mục `## Lệnh kiểm tra` của `CLAUDE.md` dự án (không có thì script lint/typecheck/test/build trong `package.json`, không có nữa thì một lệnh test bất kỳ) → thiếu thì chặn một lần, nêu đúng lệnh còn thiếu; dự án có `.claude/hooks/cong-xong.py` (bộ senior-dev-harness) thì nhường cổng đó |
 
 Bài học nào đã thành chốt chặn, bài nào còn để người phán đoán: [docs/bai-hoc-va-chot-chan.md](docs/bai-hoc-va-chot-chan.md).
 
