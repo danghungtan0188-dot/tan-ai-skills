@@ -32,6 +32,20 @@ class TestDanhSach(unittest.TestCase):
         for goi in DS["npm"]:
             self.assertRegex(goi["phien_ban"], r"^\d+\.\d+\.\d+$", goi["goi"])
 
+    def test_clone_rieng_du_truong_va_khong_trung(self):
+        cr = DS["clone_rieng"]["skill"]
+        ten = [c["ten"] for c in cr]
+        self.assertIn("rea-video", ten)
+        self.assertIn("video-shotcraft", ten)
+        self.assertEqual(len(ten), len(set(ten)))
+        cli = {t for g in DS["skills_cli"]["goi"] for t in g["skill"]}
+        self.assertEqual(set(ten) & (cli | TRONG_REPO), set())
+        for c in cr:
+            with self.subTest(c["ten"]):
+                self.assertRegex(c["nguon"], r"^https://github\.com/[\w.-]+/[\w.-]+$")
+                self.assertTrue(c["thu_muc"] and c["dung_cho"])
+                self.assertFalse(Path(c["duong_skill"]).is_absolute())
+
     def test_video_editor_tro_toi_danh_sach(self):
         agent = (REPO_ROOT / ".claude" / "agents" / "video-editor.md").read_text(encoding="utf-8")
         self.assertIn("scripts/skills-ngoai.json", agent)
@@ -77,6 +91,57 @@ class TestKiemVaCai(unittest.TestCase):
         self.assertEqual(da_chay, [["npx", "-y", "skills@" + DS["skills_cli"]["phien_ban"], "add",
                                     "https://github.com/greensock/gsap-skills", "--skill", "gsap-timeline",
                                     "-g", "-y"]])
+
+
+class TestCloneRieng(unittest.TestCase):
+    """Skill la mot phan cua ca repo clone rieng (co Python/Node ben trong): junction ve ban clone."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name) / "home"
+        (self.home / ".claude" / "skills").mkdir(parents=True)
+        self.goc = Path(tmp.name) / "GitHub"
+        self.ds = {"skills_cli": {"phien_ban": "1.0.0", "goi": []}, "npm": [], "lien_ket_repo": {"skill": []},
+                   "ban_cai_rieng": {"skill": []},
+                   "clone_rieng": {"goc": str(self.goc), "skill": [
+                       {"ten": "rea-video", "nguon": "https://github.com/JuneYaooo/rea-video", "thu_muc": "rea-video",
+                        "duong_skill": "skills/rea-video", "dung_cho": "x", "sau_khi_clone": "pip install -e .[ocr]"}]}}
+
+    def _kq(self):
+        return {m["ten"]: m for m in csn.kiem(self.ds, self.home, REPO_ROOT) if m["loai"] == "clone"}["rea-video"]
+
+    def test_thieu_clone(self):
+        m = self._kq()
+        self.assertFalse(m["dat"])
+        self.assertEqual(m["ghi_chu"], "chua clone")
+
+    def test_co_clone_chua_lien_ket(self):
+        (self.goc / "rea-video" / "skills" / "rea-video").mkdir(parents=True)
+        (self.goc / "rea-video" / "skills" / "rea-video" / "SKILL.md").write_text("x", encoding="utf-8")
+        m = self._kq()
+        self.assertFalse(m["dat"])
+        self.assertEqual(m["ghi_chu"], "chua lien ket")
+
+    def test_ban_chep_rieng_khong_tinh_la_dat(self):
+        (self.goc / "rea-video" / "skills" / "rea-video").mkdir(parents=True)
+        d = self.home / ".claude" / "skills" / "rea-video"
+        d.mkdir()
+        (d / "SKILL.md").write_text("x", encoding="utf-8")
+        self.assertEqual(self._kq()["ghi_chu"], "ban chep rieng")
+
+    def test_cai_clone_roi_lien_ket_va_nhac_buoc_tay(self):
+        da_chay = []
+        cu = csn._chay
+        csn._chay = lambda cmd, cwd: da_chay.append(cmd) or True
+        try:
+            csn.cai(self.ds, [self._kq()], False, self.home, REPO_ROOT)
+        finally:
+            csn._chay = cu
+        self.assertEqual(da_chay[0], ["git", "clone", "https://github.com/JuneYaooo/rea-video", str(self.goc / "rea-video")])
+        if sys.platform == "win32":
+            self.assertEqual(da_chay[1][:4], ["cmd", "/c", "mklink", "/J"])
+            self.assertTrue(da_chay[1][-1].endswith(str(Path("rea-video") / "skills" / "rea-video")))
 
 
 if __name__ == "__main__":
