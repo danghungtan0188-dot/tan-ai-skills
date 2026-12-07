@@ -116,5 +116,27 @@
   "ban_cai_rieng": {
     "_ghi_chu": "Ban cai rieng co moi truong Python ben trong: KHONG tao junction (sync --force se xoa .venv). Cai tay theo install.md cua skill.",
     "skill": ["video-use"]
+  },
+  "clone_rieng": {
+    "_ghi_chu": "Skill nam trong ca mot repo clone rieng (co Python/Node ben trong): clone vao <goc>/<thu_muc>, ~/.claude/skills/<ten> la junction ve <thu_muc>/<duong_skill>. --cai chi git clone + junction; buoc 'sau_khi_clone' (cai goi nang) lam tay khi nguoi dung dong y.",
+    "goc": "D:/GitHub",
+    "skill": [
+      {
+        "ten": "rea-video",
+        "nguon": "https://github.com/JuneYaooo/rea-video",
+        "thu_muc": "rea-video",
+        "duong_skill": "skills/rea-video",
+        "dung_cho": "mo xe tung canh cua video mau (quay that / AI / dung bang code / quay man hinh), tieng dong gan su kien hinh, phuong an lam lai. Apache-2.0. Che do chi cong cu: offline, mien phi; Gemini/Doubao va 'remake' goi model tra phi -> hoi nguoi dung truoc. Ban 12/2026 phan biet chu quay tren man hinh voi phu de, giong thuyet minh voi nguoi noi truoc may.",
+        "sau_khi_clone": "py -3.12 -m venv .venv && .venv\\Scripts\\python -m pip install -e \".[ocr]\" (Python >= 3.10, can ffmpeg)"
+      },
+      {
+        "ten": "video-shotcraft",
+        "nguon": "https://github.com/danghungtan0188-dot/video-shotcraft",
+        "thu_muc": "video-shotcraft",
+        "duong_skill": ".",
+        "dung_cho": "~106 cong thuc canh quay quang cao san pham bang Remotion (ban fork Vincentwei1021/video-shotcraft, Apache-2.0). Kho mau cho bang loai canh.",
+        "sau_khi_clone": "npm ci (chi khi dung template Remotion)"
+      }
+    ]
   }
 }

@@ -2,7 +2,7 @@
 """Kiem / cai lai cac skill harness can ma khong nam trong skills/ cua repo (scripts/skills-ngoai.json).
 
   python scripts/cai_skill_ngoai.py --kiem       # chi doc, bao thieu gi. Exit 1 neu thieu.
-  python scripts/cai_skill_ngoai.py --cai        # cai phan thieu (npx skills, npm, junction)
+  python scripts/cai_skill_ngoai.py --cai        # cai phan thieu (npx skills, npm, junction, git clone)
   python scripts/cai_skill_ngoai.py --cap-nhat   # cap nhat skill qua CLI skills + cai lai Playwright CLI dung phien ban
 
 --cai / --cap-nhat tai goi tu npm va GitHub: chi chay khi nguoi dung dong y (guard_app se hoi).
@@ -55,6 +55,17 @@ def kiem(ds: dict, home: Path, repo: Path, co_lenh=shutil.which) -> list[dict]:
         muc("lien-ket", ten, dung, "junction ve repo" if dung else ("ban chep rieng" if p.exists() else "thieu"))
     for ten in ds["ban_cai_rieng"]["skill"]:
         muc("cai-rieng", ten, (skills / ten / "SKILL.md").is_file(), "cai tay theo install.md")
+    cr = ds.get("clone_rieng", {})
+    for c in cr.get("skill", []):
+        nguon = Path(cr["goc"]) / c["thu_muc"] / c["duong_skill"]
+        p = skills / c["ten"]
+        if not nguon.parent.exists() and not nguon.exists():
+            ghi = "chua clone"
+        elif p.exists() and Path(os.path.realpath(p)) == Path(os.path.realpath(nguon)):
+            ghi = "junction ve clone"
+        else:
+            ghi = "ban chep rieng" if p.exists() else "chua lien ket"
+        muc("clone", c["ten"], ghi == "junction ve clone", ghi)
     return ra
 
 
@@ -84,6 +95,24 @@ def cai(ds: dict, thieu: list[dict], cap_nhat: bool, home: Path, repo: Path) -> 
             loi += not _chay(["cmd", "/c", "mklink", "/J", str(dich), str(repo / ".claude" / "skills" / m["ten"])], home)
         elif m["loai"] in ("lien-ket", "cai-rieng"):
             print(f"  ! {m['ten']}: {m['ghi_chu']} — xu ly tay (xem memory project_skill_toan_cuc_junction).")
+    cr = ds.get("clone_rieng", {})
+    for c in cr.get("skill", []):
+        m = next((x for x in thieu if x["loai"] == "clone" and x["ten"] == c["ten"]), None)
+        if not m:
+            continue
+        thu_muc = Path(cr["goc"]) / c["thu_muc"]
+        if m["ghi_chu"] == "chua clone":
+            ok = _chay(["git", "clone", c["nguon"], str(thu_muc)], home)
+            loi += not ok
+            if not ok:
+                continue
+        if m["ghi_chu"] in ("chua clone", "chua lien ket") and os.name == "nt":
+            dich = home / ".claude" / "skills" / c["ten"]
+            loi += not _chay(["cmd", "/c", "mklink", "/J", str(dich), str(thu_muc / c["duong_skill"])], home)
+        elif m["ghi_chu"] == "ban chep rieng":
+            print(f"  ! {c['ten']}: ban chep rieng o ~/.claude/skills — doi thanh junction ve {thu_muc} bang tay.")
+        if c.get("sau_khi_clone"):
+            print(f"  ! {c['ten']}: buoc tay trong {thu_muc}: {c['sau_khi_clone']}")
     return loi
 
 
