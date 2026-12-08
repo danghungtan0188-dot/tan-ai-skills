@@ -10,7 +10,7 @@ Cập nhật 15/11/2026. Ba repo ngoài đã tải bản nông về `D:\GitHub\n
 
 | Mục CapCut | Trong repo đã có | Lấy thêm (nguồn mở) | Dùng cái nào |
 |---|---|---|---|
-| **Text** (chữ, chữ động) | [chu-va-hoat-hinh.md](chu-va-hoat-hinh.md). Skill `motion-graphics-tan`: 20 phong cách (Swiss, Kinetic Type, Neon…) và 16 thẻ kỹ thuật (`tieu-de-mo-dau`, `so-dem-chay`, `so-muc-to`, `chu-ma-nen`…). Font Việt: Montserrat VN, Inter VN, Playfair VN | Bộ GSAP (`gsap-*`, đã cài toàn cục): SplitText tách chữ từng ký tự | Tiêu đề, số liệu → thẻ `motion-graphics-tan`. Chữ bám theo câu nói → `video-marketing` |
+| **Text** (chữ, chữ động) | [chu-va-hoat-hinh.md](chu-va-hoat-hinh.md). Skill `motion-graphics-tan`: 20 phong cách (Swiss, Kinetic Type, Neon…) và 16 thẻ kỹ thuật (`tieu-de-mo-dau`, `so-dem-chay`, `so-muc-to`, `chu-ma-nen`…). **Chữ động vào/ra/lặp 24 kiểu** (`render_chu_dong.py`, [chu-dong.md](../../motion-graphics-tan/references/chu-dong.md)); 15 kiểu tiêu đề nhiều lớp (`render_tieu_de.py`). Font Việt: Montserrat VN, Inter VN, Playfair VN | Bộ GSAP (`gsap-*`, đã cài toàn cục): SplitText tách chữ từng ký tự | Tiêu đề, số liệu → thẻ `motion-graphics-tan`. Chữ bám theo câu nói → `video-marketing` |
 | **Stickers** (icon, nhãn) | [nhan-dan-sticker.md](nhan-dan-sticker.md). Thẻ `khoanh-tay` (vòng đỏ vẽ tay), `o-binh-luan`, `con-tro-gia` | Icon tự vẽ bằng SVG. Không tải logo của người khác | Tự dựng bằng hình + chữ, như luật của skill này |
 | **Effects** (hiệu ứng hình) | [ky-thuat-tu-video-mau.md](ky-thuat-tu-video-mau.md) (glitch, bloom, vạn hoa, mây mở cảnh). Mẫu Remotion `HudDemSo`, `AnhBayVao`. Skill `video-marketing`: hiệu ứng nằm **sau** người nói (`tach_nguoi` + `ghep_lop`) | 455 mẫu registry HyperFrames ([hoc-tu-hyperframes.md](hoc-tu-hyperframes.md)) | Hiệu ứng sau người nói là thứ CapCut khó làm. Đây là điểm mạnh riêng của repo |
 | **Transitions** (chuyển cảnh) | [chuyen-canh.md](chuyen-canh.md) (ffmpeg `xfade`: fade, wipe, slide, circle, zoom). Mẫu Remotion `GhepCanh` | **gl-transitions** (MIT, 2.252 sao): 248 chuyển cảnh GLSL ở `D:\GitHub\ngoai\gl-transitions`. **FFmpegGpuFilter-packages-capcut** (MIT): 155 chuyển cảnh mang tên CapCut, viết lại từ đầu, không chứa đồ CapCut, ở `D:\GitHub\ngoai\FFmpegGpuFilter-packages-capcut`. Danh mục cũ: [chuyen-canh-gpufx.md](chuyen-canh-gpufx.md) | Mặc định dùng `xfade` (nhẹ, chạy ngay). gl-transitions và gpufx cần bản FFmpeg riêng hoặc trình chạy GLSL: **hỏi người dùng trước**, thử 1 chuyển cảnh giữa 2 clip ngắn |
@@ -45,6 +45,7 @@ Luôn kèm `-threads 2`, x264 `-preset faster`. Mỗi file chỉ `-i` một lầ
 
 ## Âm thanh (CapCut để trong mục Audio)
 
+- 12 tiếng thêm (ding, tiền, chụp ảnh, nhịp tim, bùm trầm, glitch…): `motion-graphics-tan/scripts/tieng_them.py`, nghe thử bằng `bo_tieng.py`.
 - Tiếng động tự tạo: `motion-graphics-tan/scripts/sfx` (MIT), cách dùng trong [tieng-dong.md](../../motion-graphics-tan/references/tieng-dong.md). Đã master −14 LUFS, đỉnh ≤ −2 dBFS.
 - Chỉ đặt tiếng "vút" ở chỗ đổi phần hoặc khi hiện số, không đặt ở mọi thẻ.
 

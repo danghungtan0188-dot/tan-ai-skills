@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Chu dong vao / ra / lap: mot dong chu, chon kieu bang bien. Thu vien chuyen dong o chu-dong.js (render_chu_dong.py chen vao cho danh dau trong the script). -->
+<html lang="vi" data-resolution="landscape"
+  data-composition-variables='[{"id":"chu","type":"string","label":"Chữ","default":"AN THẠNH THỦY"},{"id":"vao","type":"string","label":"Kiểu vào","default":"truot-len"},{"id":"ra","type":"string","label":"Kiểu ra","default":"mo-dan-ra"},{"id":"lap","type":"string","label":"Kiểu lặp (khong = đứng yên)","default":"khong"},{"id":"font","type":"string","label":"Font","default":"Anton VN"},{"id":"mau","type":"string","label":"Màu chữ","default":"#ffffff"},{"id":"vien","type":"string","label":"Màu viền (none = không)","default":"#00164E"},{"id":"co","type":"number","label":"Cỡ chữ (px, khung 1080 cao)","default":150}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /*FONTS*/
+      :root { --nen: #8a8f96; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: var(--nen); }
+      #root { position: relative; width: 100%; height: 100%; }
+      #cd-the { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; perspective: 900px; }
+      #cd-chu { white-space: nowrap; line-height: 1.15; text-align: center; padding: 0.1em 0.2em; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+      <div id="cd-the" class="clip" data-start="0" data-duration="3" data-track-index="1">
+        <div id="cd-chu" data-layout-allow-overflow>AN THẠNH THỦY</div>
+      </div>
+    </div>
+    <script>
+      /*CHU_DONG*/
+      async function dungMau() {
+        const D = Number(document.getElementById("root").dataset.duration);
+        const bien = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
+        const mac = Object.fromEntries(JSON.parse(document.documentElement.dataset.compositionVariables).map((b) => [b.id, b.default]));
+        const B = Object.assign(mac, bien);
+        const el = document.getElementById("cd-chu");
+        const W = window.innerWidth, H = window.innerHeight;
+        let co = Number(B.co) * (H / 1080);
+        el.style.fontFamily = `'${B.font}'`;
+        el.style.color = B.mau;
+        if (B.vien && B.vien !== "none") {
+          el.style.webkitTextStroke = `${Math.max(2, co * 0.045)}px ${B.vien}`;
+          el.style.paintOrder = "stroke fill";
+          el.style.textShadow = `0 ${co * 0.05}px ${co * 0.12}px rgba(0,0,0,.45)`;
+        }
+        await document.fonts.ready;
+        await document.fonts.load(`400 80px '${B.font}'`).catch(() => null);
+        el.style.fontSize = `${co}px`;
+        el.textContent = B.chu;
+        while (el.scrollWidth > W * 0.86 && co > 24) { co *= 0.94; el.style.fontSize = `${co}px`; }  // vua khung, khong tran
+        const tl = gsap.timeline({ paused: true });
+        CHU_DONG.dung(tl, el, B.chu, co, B.vao, B.ra, B.lap, D);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      }
+      dungMau();
+    </script>
+  </body>
+</html>

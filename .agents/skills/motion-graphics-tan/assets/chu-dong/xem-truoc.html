@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Trang xem truoc 24 kieu chu dong, moi o tu chay lap. Mo bang trinh duyet: render_chu_dong.py --trang <thu muc> (chen thu vien + font). -->
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chữ động vào / ra / lặp</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /*FONTS*/
+      body { margin: 0; padding: 20px; background: #20242b; color: #dfe3ea; font: 14px system-ui, sans-serif; }
+      h2 { margin: 18px 0 10px; font-weight: 600; }
+      .luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+      .o { background: #8a8f96; border-radius: 8px; height: 150px; position: relative; overflow: hidden; perspective: 600px; }
+      .o b { position: absolute; left: 8px; top: 6px; font: 600 12px system-ui; color: #111; background: #ffffffcc; padding: 2px 6px; border-radius: 4px; }
+      .o div { position: absolute; inset: 22px 0 0; display: flex; align-items: center; justify-content: center; }
+      .c { font-family: 'Anton VN'; font-size: 46px; color: #fff; -webkit-text-stroke: 2px #00164E; paint-order: stroke fill; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <p>Mỗi ô chạy lặp: <b>vào</b> → giữ → <b>ra</b>. Ô "lặp" giữ chữ lâu hơn để thấy chuyển động lặp. Lệnh xuất: <code>render_chu_dong.py --vao &lt;kiểu&gt; --ra &lt;kiểu&gt; --lap &lt;kiểu&gt;</code></p>
+    <h2>Vào</h2><div class="luoi" id="vao"></div>
+    <h2>Ra</h2><div class="luoi" id="ra"></div>
+    <h2>Lặp</h2><div class="luoi" id="lap"></div>
+    <script>
+      /*CHU_DONG*/
+      document.fonts.ready.then(() => {
+        const o = (nhom, ten, vao, ra, lap, D) => {
+          const box = document.createElement("div");
+          box.className = "o";
+          box.innerHTML = `<b>${ten}</b><div><span class="c"></span></div>`;
+          document.getElementById(nhom).appendChild(box);
+          const el = box.querySelector(".c");
+          const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.4 });
+          CHU_DONG.dung(tl, el, "AN THẠNH THỦY", 46, vao, ra, lap, D);
+        };
+        Object.keys(CHU_DONG.VAO).forEach((k) => o("vao", k, k, "mo-dan-ra", "khong", 2.4));
+        Object.keys(CHU_DONG.RA).forEach((k) => o("ra", k, "mo-dan", k, "khong", 2.4));
+        Object.keys(CHU_DONG.LAP).filter((k) => k !== "khong").forEach((k) => o("lap", k, "mo-dan", "mo-dan-ra", k, 4.5));
+      });
+    </script>
+  </body>
+</html>
