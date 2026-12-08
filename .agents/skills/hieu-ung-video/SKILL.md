@@ -17,7 +17,7 @@ Không làm: không tự bịa hiệu ứng không có thật trong CapCut/công
 |---|---|---|
 | **Intro, kết, chuyển cảnh zoom kiểu truyền hình** | [references/intro-truyen-hinh.md](references/intro-truyen-hinh.md) | công thức intro trailer 18 s (con số → tường ảnh → bộ đếm → đỉnh), intro ẩn dụ phóng sự, logo tài trợ + ident đài 8 s, bố cục vuông 1:1, 6 kiểu chuyển cảnh zoom + công thức ffmpeg zoom xuyên đã chạy thử |
 | **Bảng 8 mục CapCut** — tra nhanh đã có gì, lấy thêm ở đâu | [references/lam-nhu-capcut.md](references/lam-nhu-capcut.md) | Text, Stickers, Effects, Transitions, Captions, Filters, Adjustment, Templates; 248 chuyển cảnh gl-transitions; khi nào phải dựng trong CapCut |
-| **Transitions** — chuyển cảnh | [references/chuyen-canh.md](references/chuyen-canh.md) | fade, dissolve, wipe, slide, circle open/close, zoom |
+| **Transitions** — chuyển cảnh | [references/chuyen-canh.md](references/chuyen-canh.md) | lệnh `scripts/chuyen_canh.py`: 27 kiểu tên Việt (mờ, trượt, quét, tròn, phóng, vỡ hạt…), nối nhiều clip một lần render, kèm tiếng động lúc chuyển, `--bang` xem trước |
 | **Transitions GPU kiểu CapCut** (chưa chạy trên máy này) | [references/chuyen-canh-gpufx.md](references/chuyen-canh-gpufx.md) | 154 chuyển cảnh cùng tên CapCut: Film Wipe, TV Glitch, Snap Zoom, Heart Wipe… cần bản FFmpeg có `gpufx` |
 | **Text** — chữ & hoạt hình chữ | [references/chu-va-hoat-hinh.md](references/chu-va-hoat-hinh.md) | tiêu đề tĩnh, banner/lower-third, typewriter, pop-in, fade-in chữ |
 | **Filters** — bộ lọc màu | [references/bo-loc-mau.md](references/bo-loc-mau.md) | vintage/retro, đen-trắng, ấm/lạnh, teal-orange điện ảnh, vignette |
