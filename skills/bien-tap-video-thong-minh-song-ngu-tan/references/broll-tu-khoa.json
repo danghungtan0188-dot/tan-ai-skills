@@ -1,0 +1,26 @@
+{
+  "_ghi_chu": "Nhan canh quay -> tu khoa trong loi doc. Tu khoa co dau khop dung dau (hop khac hợp); viet khong dau thi khop ca ban bo dau. Moi tu khoa chi thuoc mot nhan. Them nhan moi o day truoc khi dung trong nhan.json.",
+  "nhan": {
+    "hoi-nghi": ["hội nghị", "cuộc họp", "họp", "phiên họp", "tổng kết", "sơ kết", "triển khai"],
+    "phat-bieu": ["phát biểu", "chỉ đạo", "nhấn mạnh", "đề nghị", "ý kiến"],
+    "khen-thuong": ["khen thưởng", "trao tặng", "giấy khen", "bằng khen", "tuyên dương", "biểu dương"],
+    "trao-qua": ["trao quà", "tặng quà", "phần quà", "hỗ trợ", "an sinh", "hộ nghèo", "hộ cận nghèo"],
+    "bau-cu": ["bầu cử", "bỏ phiếu", "cử tri", "hòm phiếu", "trưởng ấp"],
+    "le-hoi": ["lễ hội", "lễ kỷ niệm", "kỷ niệm", "khai mạc", "bế mạc", "mít tinh"],
+    "van-nghe": ["văn nghệ", "biểu diễn", "đờn ca tài tử", "câu lạc bộ", "ca hát", "tiết mục", "lời ca", "giai điệu", "sân khấu"],
+    "the-thao": ["thể thao", "bóng đá", "giải đấu", "thi đấu", "chạy bộ", "kéo co"],
+    "nong-nghiep": ["lúa", "nông dân", "cánh đồng", "ruộng", "thu hoạch", "vụ mùa", "gieo sạ", "nông nghiệp"],
+    "trai-cay": ["trái cây", "vườn cây", "khóm", "dứa", "mít", "chanh"],
+    "chan-nuoi": ["chăn nuôi", "heo", "gà", "vịt", "bò", "nuôi cá", "thủy sản"],
+    "giao-thong": ["giao thông", "con đường", "tuyến đường", "cây cầu", "lộ", "nông thôn mới"],
+    "xay-dung": ["xây dựng", "công trình", "khởi công", "khánh thành", "thi công", "nhà đại đoàn kết"],
+    "truong-hoc": ["trường học", "học sinh", "giáo viên", "lớp học", "khai giảng", "năm học"],
+    "y-te": ["y tế", "trạm y tế", "khám bệnh", "tiêm chủng", "bác sĩ", "sức khỏe"],
+    "an-ninh": ["an ninh", "công an", "trật tự", "tuần tra", "phòng cháy", "dân quân"],
+    "thien-tai": ["hạn mặn", "xâm nhập mặn", "nước mặn", "sạt lở", "triều cường", "mưa bão", "thiên tai"],
+    "song-nuoc": ["dòng sông", "kênh rạch", "con kênh", "ghe", "xuồng", "bến đò", "đường thủy"],
+    "cho-buon-ban": ["chợ", "buôn bán", "tiểu thương", "giá cả", "mua bán"],
+    "dong-nguoi": ["người dân", "bà con", "đông đảo", "đông người", "quần chúng"],
+    "toan-canh-xa": ["toàn cảnh", "quê hương", "làng quê", "trụ sở", "miền quê", "vùng đất"]
+  }
+}

@@ -53,6 +53,8 @@ Cảnh dưới 1,2 giây bị bỏ (thường là nháy sáng, lia ngang, lỡ t
 
 ## Bước 2 — chọn cảnh
 
+> Có kịch bản đọc và kho đã gắn nhãn: chạy `broll_nhap.py` trước để máy đề xuất cảnh minh họa cho từng câu và ra danh sách cảnh thiếu ([broll-ban-nhap.md](broll-ban-nhap.md)), rồi mới viết `chon-canh.json`.
+
 Viết `chon-canh.json`. Cấu trúc theo **mục nội dung**, không theo thứ tự file:
 
 ```json
