@@ -41,6 +41,29 @@ Kết quả đã đo (08/11/2026): −14,0 LUFS, đỉnh −2,0 dBFS, LRA 2,3. T
 **Nhấn, không kể lể:** không phải chuyển động nào cũng cần tiếng. Chuyển động liên tục (trôi, xoay chậm) để im.
 Số đo 86 reel cũng cho thấy hai kênh Facebook gần như không đặt tiếng ở mọi cú cắt.
 
+## 12 tiếng thêm (`scripts/tieng_them.py`, viết riêng, không sửa `sfx/`)
+
+Nghe thử cả bộ: `python scripts/bo_tieng.py --ra <thư mục>` (thêm `--xem` để chạy khô, `--chi ding sai` để xuất vài tiếng) → mở `nghe-thu.html`.
+Dùng trong cue sheet: `import tieng_them` rồi `mix.put(t, tieng_them.tao("ding"), 0.3)`.
+
+| Tiếng | Hàm | Khi dùng |
+|---|---|---|
+| Chuông nhỏ | `ding` | đáp án đúng, điểm nhấn, hiện kết quả |
+| Tiền vào (ka-ching) | `tien` | giá, doanh thu, tiết kiệm |
+| Màn trập máy ảnh | `chup_anh` | hiện ảnh tư liệu, chụp màn hình |
+| Nhịp tim | `nhip_tim` | hồi hộp, chờ kết quả, sức khỏe |
+| Bùm trầm (bass drop) | `bum_tram` | lộ con số lớn, mở màn — tối đa 1 lần mỗi video |
+| Nhiễu số | `glitch` | chữ glitch, lỗi màn hình, cảnh báo giả mạo |
+| Bong bóng | `bong_bong` | tin vui, nhiều mục nhỏ bật lên |
+| Thông báo | `thong_bao` | tin mới, lịch, nhắc việc |
+| Lật trang | `lat_trang` | sang mục mới, văn bản, báo chí |
+| Búng tay | `bung_tay` | đổi cảnh nhanh, hiện đáp án |
+| Đồng hồ | `tich_tac` | đếm ngược, hạn chót |
+| Báo sai | `sai` | sai, lừa đảo, điều cần tránh |
+
+Tiếng rất ngắn (`chup_anh`, `bung_tay`, `tich_tac`) xuất ra chỉ khoảng −20 đến −25 LUFS khi đỉnh đã chạm −2 dB: tiếng gõ ngắn không to hơn được mà không vỡ.
+Đặt trong phim thì chỉnh bằng mức `gain` như tiếng khác. Bản tin trang trọng: tránh `glitch`, `bong_bong`, `sai`.
+
 ## Độ to và vị trí
 
 - Tiếng chính: 0,25–0,35. Tiếng phụ: 0,08–0,2. Nền `pad`: khoảng 0,03.

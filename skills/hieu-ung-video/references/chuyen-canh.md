@@ -19,8 +19,8 @@ ffmpeg -i clip1.mp4 -i clip2.mp4 \
 
 | Tên CapCut (gần đúng) | Giá trị `transition=` | Cảm giác |
 |---|---|---|
-| Dissolve/Cross Dissolve | `dissolve` | Mượt, 2 cảnh chồng lẫn nhau — dùng cho nội dung trang trọng |
-| Fade (qua đen) | `fade` | Dip to black, cổ điển |
+| Dissolve/Cross Dissolve | `fade` (mượt) — `dissolve` là hòa tan **kiểu hạt lốm đốm** | Trang trọng dùng `fade`; `dissolve` không mượt (soát ảnh 09/12) |
+| Fade (qua đen) | `fadeblack` | Dip to black, cổ điển |
 | Fade trắng | `fadewhite` | Dip to white — dùng cho nội dung sáng/tích cực |
 | Wipe trái→phải | `wipeleft` / `wiperight` | Quét ngang, dứt khoát |
 | Wipe lên/xuống | `wipeup` / `wipedown` | Quét dọc |
@@ -37,3 +37,26 @@ Danh sách đầy đủ (~50 kiểu): `ffmpeg -h filter=xfade` để xem tất c
 
 - Chỉ dùng transition có hiệu ứng mạnh (wipe, slide, circle) tại điểm chuyển **phân đoạn lớn**; giữa các cảnh nhỏ cùng phân đoạn nên dùng `dissolve` nhẹ hoặc cắt cứng — theo đúng nguyên tắc "hiệu ứng dùng đúng chỗ" đã đúc kết trong `bien-tap-video/references/nguyen-tac-chat-luong.md`.
 - Nối nhiều hơn 2 clip: chain nhiều `xfade` liên tiếp trong cùng 1 filter_complex (mỗi cặp 1 xfade, output của xfade trước làm input cho xfade sau), không tách thành nhiều lần render riêng — tránh double-encode.
+
+## Lệnh một bước: `scripts/chuyen_canh.py` (27 kiểu tên tiếng Việt)
+
+Nối 2 clip trở lên, tự chuẩn hóa theo clip đầu (khung, fps, tiếng 48 kHz; clip không tiếng thì bù im lặng), một lần render, có thể kèm tiếng động đúng lúc chuyển.
+
+```bash
+python skills/hieu-ung-video/scripts/chuyen_canh.py --ds                                        # liệt kê theo nhóm
+python skills/hieu-ung-video/scripts/chuyen_canh.py ra.mp4 a.mp4 b.mp4 c.mp4 --kieu mo --xem    # chạy khô
+python skills/hieu-ung-video/scripts/chuyen_canh.py ra.mp4 a.mp4 b.mp4 --kieu day-trai --dai 0.35 --tieng whoosh
+python skills/hieu-ung-video/scripts/chuyen_canh.py ra.mp4 a.mp4 b.mp4 c.mp4 --kieu-tung mo phong-to
+python skills/hieu-ung-video/scripts/chuyen_canh.py --bang bang.jpg --nguon a.mp4 b.mp4          # ảnh xem trước 27 kiểu
+```
+
+| Nhóm | Kiểu |
+|---|---|
+| Cơ bản | `mo` (mặc định, mượt), `hoa-tan` (hạt), `mo-qua-den`, `chop-trang`, `mo-nhanh`, `mo-xam` |
+| Trượt | `day-trai`, `day-phai`, `day-len`, `day-xuong`, `phu-trai` (cảnh mới đè lên), `lo-trai` (cảnh cũ trượt đi) |
+| Xóa | `quet-trai`, `quet-phai`, `quet-cheo`, `mem-trai`, `gio-ngang` |
+| Hình | `tron-mo`, `tron-dong`, `mo-doc`, `mo-ngang`, `kim-dong-ho` |
+| Hiệu ứng | `phong-to`, `vo-hat`, `nhoe-ngang`, `lat-lat`, `ep-ngang` |
+
+`--tieng`: `whoosh`, `whoosh-nhanh`, `bung_tay`, `chup_anh`, `lat_trang`, `glitch`, `ding` (tự tổng hợp, −20 LUFS, trộn vào tiếng clip).
+Bản tin, phóng sự: `mo`, `mo-qua-den`, `chop-trang` (ảnh tư liệu); nhóm Trượt/Hình/Hiệu ứng để cho video mạng xã hội, chỉ ở chỗ đổi phần lớn.

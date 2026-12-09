@@ -53,9 +53,11 @@ Thẻ bản đồ bất động sản `bds-radar-ban-kinh`, `bds-luong-sang`, `b
 
 Chữ viết tay đè chữ in đậm, chuyển màu, viền, neon, nổi khối… cho tiêu đề video và thumbnail: `assets/tieu-de-preset/`, xuất bằng `python scripts/render_tieu_de.py <kieu>` (`--bang` xem trước cả 15, `--png` ảnh thumbnail, `--xem` chạy khô). Có 3 kiểu cho bản tin ATT (`tit-tin`, `con-so` đếm số, `tin-vui`), nhãn viên thuốc `--vien` (ngày, nguồn), và tiếng động riêng từng kiểu. Xem [tieu-de-preset.md](references/tieu-de-preset.md).
 
+**Chữ động vào / ra / lặp (24 kiểu, như mục Animation của chữ):** một dòng chữ bất kỳ, chọn kiểu vào (10), lặp (6), ra (8), có tiếng hợp từng kiểu: `python scripts/render_chu_dong.py --vao nay --lap song --ra tan-chu` (`--trang` xem trước cả 24 kiểu chạy lặp, `--xem` chạy khô). Xem [chu-dong.md](references/chu-dong.md).
+
 ## Tiếng động và kiểm chất lượng
 
-- **Tiếng động tự tổng hợp:** dùng `scripts/sfx`, lấy từ claude-motion (giấy phép MIT). Có click, pop, whoosh, riser, chime, pad, làm bằng Python có sẵn, không lo bản quyền, tự master về −14 LUFS. Hình nào đi với tiếng nào, mức to ra sao: [tieng-dong.md](references/tieng-dong.md).
+- **Tiếng động tự tổng hợp:** dùng `scripts/sfx`, lấy từ claude-motion (giấy phép MIT). Có click, pop, whoosh, riser, chime, pad, cùng 12 tiếng thêm (`scripts/tieng_them.py`: ding, tiền, chụp ảnh, nhịp tim, bùm trầm, glitch, bong bóng, thông báo, lật trang, búng tay, tích tắc, báo sai; nghe thử bằng `scripts/bo_tieng.py`), làm bằng Python có sẵn, không lo bản quyền, tự master về −14 LUFS. Hình nào đi với tiếng nào, mức to ra sao: [tieng-dong.md](references/tieng-dong.md).
 - **Gọi đúng tên chuyển động:** dùng [tu-dien-chuyen-dong.md](references/tu-dien-chuyen-dong.md), chuyển thể từ motion-prompt (giấy phép MIT). Có 48 tên chuyển động đồ họa và máy quay, mỗi tên có nghĩa tiếng Việt, câu ra lệnh mẫu (bao lâu, mạnh cỡ nào, cái gì chuyển động) và thẻ có sẵn tương ứng.
 - **Kiểm video nhìn rẻ tiền:** dùng `scripts/look.py`, lấy từ motionmaxxing (giấy phép Apache 2.0). Script ra bảng khung hình, liệt kê cú cắt, đoạn đứng im, cổng G0/G2/G3 và đo âm thanh. Xem các dấu hiệu rẻ tiền và khi nào không cần theo: [kiem-re-tien.md](references/kiem-re-tien.md).
 
