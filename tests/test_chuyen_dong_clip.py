@@ -75,6 +75,21 @@ class TestChayThat(unittest.TestCase):
                                      "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
                 self.assertGreater(sum(px) / len(px), 200, f"{k} goc ({x},{y}) bi den")
 
+    def test_phong_khong_lech_tam(self):
+        """zoom-vao: phong quanh TAM -> duong ranh den|trang o x=160 phai dung yen khi khung dang phong.
+        (crop chi doc iw luc khoi dong nen cat lech, duong ranh troi sang trai - loi 09/12.)"""
+        nua = self.tmp / "nua.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=white:s=320x180:r=25:d=1.6", "-vf",
+                        "drawbox=x=0:y=0:w=160:h=ih:color=black:t=fill", "-c:v", "libx264", "-preset", "ultrafast", str(nua)], check=True)
+        ra = self.tmp / "phong.mp4"
+        self.assertEqual(self.chay(str(nua), str(ra), "--vao", "zoom-vao", "--dai", "0.8").returncode, 0)
+        for ss in ("0.2", "0.4"):
+            for x, toi in ((153, True), (164, False)):
+                px = subprocess.run(["ffmpeg", "-v", "error", "-ss", ss, "-i", str(ra), "-frames:v", "1", "-vf", f"crop=3:20:{x}:80",
+                                     "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
+                tb = sum(px) / len(px)
+                self.assertTrue(tb < 60 if toi else tb > 200, f"t={ss} x={x} do sang {tb:.0f}: duong ranh bi troi")
+
     def test_ghep_vao_ra_combo(self):
         ra = self.tmp / "ghep.mp4"
         r = self.chay(str(self.goc), str(ra), "--vao", "xoay-vao", "--ra-kieu", "truot-ra-trai", "--combo", "ken-burns", "--dai", "0.5")

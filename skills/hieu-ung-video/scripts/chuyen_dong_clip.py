@@ -85,19 +85,21 @@ def bo_loc(vao, ra, combo, T: float, d: float, W: int, H: int, fps: float) -> st
     b = bieu_thuc(vao, ra, combo, T, d)
     zoom = b["zoom"].replace("W", str(W)).replace("H", str(H))
     loc = [f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"]
-    if zoom != "1":
-        loc.append(f"scale=w='trunc({W}*({zoom})/2)*2':h='trunc({H}*({zoom})/2)*2':eval=frame")
-        if b["goc"] != "0":
-            # Xoay khung DA PHONG roi moi cat giua: phan phong 1,3 che 4 goc (xoay truoc khi cat thi lo goc den).
-            loc.append(f"rotate=a='{b['goc']}':ow=iw:oh=ih:c=black")
-        loc.append(f"crop={W}:{H}:x='(iw-{W})/2+({b['dx']})':y='(ih-{H})/2+({b['dy']})'")
-    elif b["goc"] != "0":
+    if b["goc"] != "0":
+        # Xoay tren khung WxH CO DINH (rotate khong chiu khung doi co giua chung: ffmpeg CI loi -22).
         loc.append(f"rotate=a='{b['goc']}':c=black")
+    if zoom != "1":
+        # Phong quanh tam SAU khi xoay: phong >= cos+W/H*sin che het goc den.
+        loc.append(f"scale=w='trunc({W}*({zoom})/2)*2':h='trunc({H}*({zoom})/2)*2':eval=frame")
     chuoi = ",".join(loc)
-    if b["ox"] != "0" or b["oy"] != "0":
+    if zoom != "1" or b["ox"] != "0" or b["oy"] != "0":
+        # Dat khung len nen WxH bang overlay (doc lai kich thuoc tung khung). KHONG dung crop: crop chi doc iw/ih
+        # luc khoi dong nen khung doi co se cat lech ve goc tren-trai (loi 09/12).
         ox = b["ox"].replace("W", str(W))
         oy = b["oy"].replace("H", str(H))
-        chuoi += f"[c];color=c=black:s={W}x{H}:r={fps:g}:d={T:g}[n];[n][c]overlay=x='{ox}':y='{oy}':eval=frame:shortest=1"
+        x = f"({W}-overlay_w)/2+({ox})-({b['dx']})"
+        y = f"({H}-overlay_h)/2+({oy})-({b['dy']})"
+        chuoi += f"[c];color=c=black:s={W}x{H}:r={fps:g}:d={T:g}[n];[n][c]overlay=x='{x}':y='{y}':eval=frame:shortest=1"
     if b["mo_vao"]:
         chuoi += f",fade=t=in:st=0:d={d:g}"
     if b["mo_ra"]:
