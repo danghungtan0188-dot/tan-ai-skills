@@ -34,6 +34,7 @@ DEM_TRUOC, DEM_SAU = 0.35, 0.55        # giay truoc / sau giong moi canh (nhu ma
 GIAY_MOI_TU = 0.30                     # chua co giong thi uoc tinh
 DU_PHONG = 0.3
 W, H, FPS = 1280, 720, 25
+SB_COT, SB_W, SB_H, SB_ANH, SB_TIEU_DE = 4, 480, 360, 270, 72   # storyboard: 4 cot, o 480x360 (anh 480x270 + 2 dong chu)
 DUOI = (".mp4", ".MP4", ".mov", ".MOV", ".mkv")
 FONT_DAM = ["C:/Windows/Fonts/arialbd.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/Library/Fonts/Arial Bold.ttf"]
 FONT_THUONG = ["C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/Library/Fonts/Arial.ttf"]
@@ -262,6 +263,59 @@ def dung_nhap(kh: list[dict], ra: Path) -> None:
                         "-movflags", "+faststart", str(ra)], check=True)
 
 
+def _khung_clip(k: dict):
+    """Anh giua canh clip (tu + dai/2), da cat 16:9 ve SB_W x SB_ANH."""
+    import io
+
+    from PIL import Image
+    t = k["tu"] + k["dai"] / 2
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:g}", "-i", k["file"], "-frames:v", "1", "-vf",
+                        f"scale={SB_W}:{SB_ANH}:force_original_aspect_ratio=increase,crop={SB_W}:{SB_ANH}", "-f", "image2pipe",
+                        "-vcodec", "png", "-"], capture_output=True, check=True)
+    return Image.open(io.BytesIO(r.stdout)).convert("RGB")
+
+
+def hai_dong(d, chu: str, font, rong: int) -> list[str]:
+    """Toi da 2 dong vua `rong` px; dai hon thi dong 2 cat bot tu va them ' …' (van vua o)."""
+    ds = _xuong_dong(d, chu, font, rong)
+    if len(ds) <= 2:
+        return ds
+    cuoi = ds[1]
+    while cuoi and d.textlength(cuoi.rstrip(" ,.") + " …", font=font) > rong:
+        cuoi = cuoi.rsplit(" ", 1)[0] if " " in cuoi else cuoi[:-1]
+    return [ds[0], cuoi.rstrip(" ,.") + " …"]
+
+
+def ve_storyboard(kh: list[dict], ra: Path, tieu_de: str = "") -> None:
+    """Mot anh luoi de duyet nhanh: moi o mot canh (anh giua clip, hoac o THIEU vach do), duoi la so canh, giay, loi."""
+    from PIL import Image, ImageDraw
+    hang = -(-len(kh) // SB_COT)
+    im = Image.new("RGB", (SB_COT * SB_W, SB_TIEU_DE + hang * SB_H), (18, 19, 23))
+    d = ImageDraw.Draw(im)
+    n = sum(k["loai"] == "clip" for k in kh)
+    d.text((24, 18), f"STORYBOARD B-ROLL{' · ' + tieu_de if tieu_de else ''} · {n}/{len(kh)} cảnh có clip · {sum(k['dai'] for k in kh):.0f} giây",
+           font=_font(FONT_DAM, 32), fill=(255, 255, 255))
+    f_so, f_loi, f_the = _font(FONT_DAM, 22), _font(FONT_THUONG, 19), _font(FONT_DAM, 30)
+    for i, k in enumerate(kh):
+        x, y = (i % SB_COT) * SB_W, SB_TIEU_DE + (i // SB_COT) * SB_H
+        if k["loai"] == "clip":
+            im.paste(_khung_clip(k), (x, y))
+        else:
+            d.rectangle([x, y, x + SB_W - 1, y + SB_ANH - 1], fill=(40, 30, 32))
+            d.rectangle([x, y, x + SB_W - 1, y + 9], fill=(214, 40, 40))
+            d.text((x + 20, y + 40), "THIẾU B-ROLL", font=f_the, fill=(255, 92, 80))
+            nhan = _xuong_dong(d, "Cần: " + (", ".join(k["nhan"]) or "thêm từ khóa / tự chọn"), f_loi, SB_W - 40)
+            for j, s in enumerate(nhan[:3]):
+                d.text((x + 20, y + 92 + j * 28), s, font=f_loi, fill=(255, 205, 80))
+        d.rectangle([x, y, x + SB_W - 1, y + SB_H - 1], outline=(60, 62, 70))
+        nguon = f" · {k['nguon']}" if k["loai"] == "clip" else ""
+        d.text((x + 12, y + SB_ANH + 8), f"CẢNH {k['so']} · {k['dai']:.1f}s{nguon}", font=f_so, fill=(255, 255, 255))
+        for j, s in enumerate(hai_dong(d, k["loi"], f_loi, SB_W - 24)):
+            d.text((x + 12, y + SB_ANH + 38 + j * 24), s, font=f_loi, fill=(200, 200, 205))
+    ra.parent.mkdir(parents=True, exist_ok=True)
+    im.save(ra)
+
+
 def ghi_thieu(kh: list[dict], ra: Path) -> int:
     th = [k for k in kh if k["loai"] == "thieu"]
     dong = [f"# Cảnh còn thiếu B-roll ({len(th)}/{len(kh)})", "", "| Cảnh | Giây | Lý do | Nhãn cần quay | Lời |", "|---|---|---|---|---|"]
@@ -294,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tu-chon", type=Path, help='{"so canh": {"nguon", "tu", "den"}}')
     ap.add_argument("--ra", type=Path, required=True, help="video nhap .mp4")
     ap.add_argument("--xem", action="store_true", help="chay kho: in ke hoach, khong ghi gi")
+    ap.add_argument("--chi-storyboard", action="store_true", help="chi ve <ra>.storyboard.png (vai giay), khong dung video")
     a = ap.parse_args(argv)
     try:
         tk = json.loads(a.tu_khoa.read_text(encoding="utf-8"))["nhan"]
@@ -309,7 +364,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{n_clip}/{len(kh)} canh co clip, {len(kh) - n_clip} THIEU; tong {sum(k['dai'] for k in kh):.1f}s"
           f"{'' if a.giong else ' (chua co giong: do dai uoc tinh theo so tu)'}")
     if a.xem:
-        print("SE LAM (chua chay):", a.ra, "+ .ke-hoach.json + .thieu.md")
+        print("SE LAM (chua chay):", a.ra, "+ .storyboard.png + .ke-hoach.json + .thieu.md")
+        return 0
+    sb = a.ra.with_suffix(".storyboard.png")
+    ve_storyboard(kh, sb, a.kich_ban.parent.name)
+    print("->", sb)
+    if a.chi_storyboard:
         return 0
     dung_nhap(kh, a.ra)
     a.ra.with_suffix(".ke-hoach.json").write_text(json.dumps(kh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -120,6 +120,48 @@ class TestDungThat(unittest.TestCase):
         self.assertFalse(ra.exists())
         self.assertFalse(ra.with_suffix(".thieu.md").exists())
 
+    def test_storyboard(self):
+        """--chi-storyboard: chi ra <ra>.storyboard.png (luoi moi o mot canh), khong dung video."""
+        ra = self.tmp / "sb.mp4"
+        r = self.chay(ra, "--chi-storyboard")
+        self.assertEqual(r.returncode, 0, r.stderr[-500:])
+        self.assertFalse(ra.exists())
+        sb = ra.with_suffix(".storyboard.png")
+        from PIL import Image
+        im = Image.open(sb).convert("RGB")
+        self.assertEqual(im.width, bn.SB_COT * bn.SB_W)                     # 2 canh, luoi SB_COT cot
+        self.assertEqual(im.height, bn.SB_TIEU_DE + bn.SB_H)                # mot hang
+        o1 = im.crop((40, bn.SB_TIEU_DE + 40, bn.SB_W - 40, bn.SB_TIEU_DE + 120)).getcolors(1 << 20)
+        self.assertGreater(len(o1), 50, "o canh 1 phai la anh clip (nhieu mau), khong phai o trong")
+        r_, g_, _ = im.getpixel((bn.SB_W + bn.SB_W // 2, bn.SB_TIEU_DE + 3))   # o canh 2: vach do the THIEU
+        self.assertGreater(r_, 150)
+        self.assertLess(g_, 90)
+
+    def test_chu_storyboard_khong_tran_o(self):
+        """Loi dai cat 2 dong + ' …': moi dong phai vua o (cach cat ngay - chi them ' …' - tung tran sang o ben)."""
+        import random
+
+        from PIL import Image, ImageDraw
+        d = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+        f = bn._font(bn.FONT_THUONG, 19)
+        rong = bn.SB_W - 24
+        tu = "tại khu vực trung tâm và phía đông Thái Bình Dương tăng cao bất thường nguồn nước ngọt hạn mặn".split()
+        rng, cat_ngay_tran = random.Random(3), 0
+        for _ in range(200):
+            chu = " ".join(rng.choice(tu) for _ in range(rng.randint(30, 60)))
+            ra = bn.hai_dong(d, chu, f, rong)
+            self.assertLessEqual(len(ra), 2)
+            for s in ra:
+                self.assertLessEqual(d.textlength(s, font=f), rong, s)
+            ds = bn._xuong_dong(d, chu, f, rong)
+            cat_ngay_tran += d.textlength(ds[1].rstrip(" ,.") + " …", font=f) > rong
+        self.assertGreater(cat_ngay_tran, 0, "bo du lieu phai co ca truong hop cach cat ngay bi tran")
+
+    def test_dung_that_co_storyboard(self):
+        ra = self.tmp / "co-sb.mp4"
+        self.assertEqual(self.chay(ra).returncode, 0)
+        self.assertTrue(ra.with_suffix(".storyboard.png").exists())
+
     def test_so_nhan_sai_bao_loi(self):
         sai = self.tmp / "sai.json"
         sai.write_text(json.dumps({"canh": [{"nguon": "a", "tu": 5, "den": 1, "nhan": ["hop"]}]}), encoding="utf-8")

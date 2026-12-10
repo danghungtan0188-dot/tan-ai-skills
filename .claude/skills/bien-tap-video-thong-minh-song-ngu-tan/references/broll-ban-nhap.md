@@ -9,10 +9,12 @@ Lệnh `scripts/broll_nhap.py` đọc kịch bản. Mỗi đoạn (cách nhau b�
 | `<ra>.mp4` (1280×720) | Cảnh có clip: phát clip toàn khung, góc trên ghi `CẢNH n · nguồn · từ Xs`. Cảnh thiếu: thẻ đỏ **THIẾU B-ROLL** ghi lý do, nhãn cần quay và lời của cảnh. Có giọng thì ghép giọng đúng chỗ. |
 | `<ra>.ke-hoach.json` | Mỗi cảnh một dòng: `loai` = `clip` (kèm `nguon`, `tu`, `file`) hoặc `thieu` (kèm `ly_do`, `nhan`). |
 | `<ra>.thieu.md` | Bảng các cảnh cần quay thêm, dùng làm danh sách đi quay. |
+| `<ra>.storyboard.png` | **Một ảnh lưới để duyệt nhanh:** mỗi ô một cảnh, gồm ảnh giữa clip (hoặc ô THIẾU vạch đỏ ghi nhãn cần quay), số cảnh, số giây, nguồn và 2 dòng lời. Nhìn một lần là duyệt xong, gửi người khác duyệt qua Zalo cũng tiện. `--chi-storyboard` chỉ vẽ ảnh này (dưới 1 giây), không dựng video. |
 
 ```bash
 S=skills/bien-tap-video-thong-minh-song-ngu-tan/scripts
 python $S/broll_nhap.py --kich-ban kich-ban.txt --clip D:/kho --so-nhan nhan.json --ra nhap.mp4 --xem      # chạy khô
+python $S/broll_nhap.py --kich-ban kich-ban.txt --clip D:/kho --so-nhan nhan.json --ra nhap.mp4 --chi-storyboard   # chỉ ảnh duyệt
 python $S/broll_nhap.py --kich-ban kich-ban.txt --clip D:/kho --so-nhan nhan.json --giong giong/ --ra nhap.mp4
 ```
 
