@@ -22,6 +22,7 @@ Không làm: không tự bịa hiệu ứng không có thật trong CapCut/công
 | **Text** — chữ & hoạt hình chữ | [references/chu-va-hoat-hinh.md](references/chu-va-hoat-hinh.md) | tiêu đề tĩnh, banner/lower-third, typewriter, pop-in, fade-in chữ |
 | **Filters** — bộ lọc màu | [references/bo-loc-mau.md](references/bo-loc-mau.md) | vintage/retro, đen-trắng, ấm/lạnh, teal-orange điện ảnh, vignette |
 | **Chuyển động clip vào / ra / combo** (12 kiểu, ffmpeg) | [references/chuyen-dong-clip.md](references/chuyen-dong-clip.md) | zoom vào, trượt, xoay, nảy, mờ đen, Ken Burns, rung tay; lệnh `scripts/chuyen_dong_clip.py` có `--xem` và `--bang` |
+| **Vẽ tay từ ảnh** (bảng trắng, numpy + ffmpeg) | [references/ve-tay-tu-anh.md](references/ve-tay-tu-anh.md) | lệnh `scripts/ve_tay.py`: bút vẽ nét mực rồi tô màu từng vùng đúng lúc lời đọc nhắc tới, vùng chưa tới lượt để trống; `--so-do`, `--xem`, `--chup`; hợp tranh minh họa nét rõ, không hợp ảnh chụp |
 | **Effects/chuyển động camera** | [references/chuyen-dong-camera.md](references/chuyen-dong-camera.md) | Ken Burns (zoom/pan ảnh tĩnh), speed ramp, freeze frame, slow-motion |
 | **Stickers/icon overlay** | [references/nhan-dan-sticker.md](references/nhan-dan-sticker.md) | icon mạng xã hội, nhãn/badge, khung viền |
 | **Adjustment** — hiệu chỉnh hình ảnh | [references/hieu-chinh.md](references/hieu-chinh.md) | sáng/tương phản/bão hòa, làm nét, giảm rung (kèm cảnh báo rủi ro) |
