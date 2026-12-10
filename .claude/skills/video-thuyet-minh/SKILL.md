@@ -37,6 +37,10 @@ Không làm: không tự viết lại nội dung kịch bản (chỉ đọc nguy
 7. **Bước F — Thực thi.** Gọi skill **`video-use`** để ghép hình theo kịch bản dựng + audio giọng đọc theo timeline đã lập ở bước C, áp mixing ở bước D, xuất video cuối.
 8. **Rà chất lượng** theo checklist trong `bien-tap-video/references/nguyen-tac-chat-luong.md` (nhịp cắt, hiệu ứng, màu sắc) **và** thêm kiểm tra riêng: lời đọc có bị cắt cụt giữa câu không, có đoạn nào hình và lời lệch nhau không, âm lượng giọng đọc có nghe rõ hơn nhạc nền/âm thanh gốc không.
 
+## Khuôn có sẵn
+
+- **So sánh A – B dọc 9:16** (`scripts/so_sanh_ab.py`, đọc [references/so-sanh-ab.md](references/so-sanh-ab.md)): hai thẻ đặt cạnh nhau, chữ chạy có từ khóa tô màu, điểm khác nhau cộng dồn bên dưới; nhịp lấy từ giọng đọc thật. Dùng cho "cũ và mới", "trước và sau", hai thứ hay bị nhầm. Luôn chạy `--xem` và `--khung` trước khi dựng thật.
+
 ## Xử lý dữ liệu thiếu và giả định
 
 - Chưa rõ giọng đọc nam/nữ hay video nền: hỏi lại, không tự chọn (kế thừa nguyên tắc của `tan-giong-doc-ban-tin`).
