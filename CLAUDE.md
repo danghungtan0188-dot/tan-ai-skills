@@ -107,6 +107,7 @@ tests/              python -m unittest discover -s tests
 | tư liệu + vài gợi ý, muốn bán tự động | **VIDEO** | `/dung-video` → tự chọn một trong các chuỗi dưới, dừng ở 2 cổng duyệt |
 | nhiều clip thô → một bản tin | **VIDEO** | `find_clips → survey_rushes → chọn cảnh → build_edit_plan → DUYỆT → assemble → qa --plan` |
 | script → giọng đọc → video có phụ đề, chạy một lệnh | **STUDIO** | `python -m tan_studio chay <du-an.json>` — xem `tan_studio/README.md` |
+| tiểu sử người ứng cử: một ảnh + giọng đọc | **VIDEO** | theo `docs/video-tieu-su-ung-cu.md` (`doc_giong_nhe.py` → `ghep_giong.py` → ffmpeg) |
 | skill, agent, command, hook, tài liệu | **REPO** | tự làm + `python scripts/sync_skills.py --check` |
 
 Chưa rõ thuộc nhánh nào → gọi agent `orchestrator`.
