@@ -35,7 +35,7 @@ ffmpeg -i input.mp4 -vf "setpts=PTS/<HE_SO>" -af "atempo=<HE_SO>" output.mp4
 ```
 `<HE_SO>` > 1 = nhanh hơn, < 1 = chậm hơn. `atempo` chỉ nhận 0.5–2.0 mỗi lần — cần tốc độ ngoài khoảng đó thì chain nhiều `atempo` liên tiếp (vd `atempo=2.0,atempo=1.5` cho 3x).
 
-Speed ramp mượt (tốc độ đổi dần theo thời gian, không đột ngột) cần biểu thức `setpts` theo hàm thời gian phức tạp hơn — hoặc đơn giản hơn là chia clip thành nhiều đoạn tốc độ khác nhau rồi nối bằng crossfade ngắn (xem [chuyen-canh.md](chuyen-canh.md)).
+Speed ramp mượt (tốc độ đổi dần, không đột ngột): dùng lệnh `scripts/may_quay.py --nhip` hoặc `--toc`, xem [may-quay.md](may-quay.md).
 
 ## Freeze frame (đóng băng 1 khung hình)
 

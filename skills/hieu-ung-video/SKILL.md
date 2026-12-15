@@ -1,6 +1,6 @@
 ---
 name: hieu-ung-video
-description: Công thức hiệu ứng kiểu CapCut chạy được ngay bằng ffmpeg/HyperFrames — chuyển cảnh, chữ động, filter màu, Ken Burns/zoom/pan, sticker/icon, chỉnh hình. Dùng khi muốn thêm một hiệu ứng cụ thể vào clip hoặc tái tạo hiệu ứng thấy trong video tham khảo. Không dùng cho phong cách thẻ/title (motion-graphics-tan), hiệu ứng đặt sau người nói (video-marketing) hay cả timeline nhiều hiệu ứng (chuyen-gia-edit-video-tan).
+description: Công thức hiệu ứng kiểu CapCut chạy được ngay bằng ffmpeg/HyperFrames — chuyển cảnh, chữ động, filter màu, Ken Burns/zoom/pan, góc máy quay, tua nhanh/chậm, sticker/icon, chỉnh hình. Dùng khi muốn thêm một hiệu ứng cụ thể vào clip hoặc tái tạo hiệu ứng thấy trong video tham khảo. Không dùng cho phong cách thẻ/title (motion-graphics-tan), hiệu ứng đặt sau người nói (video-marketing) hay cả timeline nhiều hiệu ứng (chuyen-gia-edit-video-tan).
 ---
 
 # Thư viện hiệu ứng video (kiểu CapCut)
@@ -22,6 +22,7 @@ Không làm: không tự bịa hiệu ứng không có thật trong CapCut/công
 | **Text** — chữ & hoạt hình chữ | [references/chu-va-hoat-hinh.md](references/chu-va-hoat-hinh.md) | tiêu đề tĩnh, banner/lower-third, typewriter, pop-in, fade-in chữ |
 | **Filters** — bộ lọc màu | [references/bo-loc-mau.md](references/bo-loc-mau.md) | vintage/retro, đen-trắng, ấm/lạnh, teal-orange điện ảnh, vignette |
 | **Chuyển động clip vào / ra / combo** (12 kiểu, ffmpeg) | [references/chuyen-dong-clip.md](references/chuyen-dong-clip.md) | zoom vào, trượt, xoay, nảy, mờ đen, Ken Burns, rung tay; lệnh `scripts/chuyen_dong_clip.py` có `--xem` và `--bang` |
+| **Máy quay ảo + tua nhanh/chậm mượt** (clip thật) | [references/may-quay.md](references/may-quay.md) | đưa máy tới đúng một người, lia, nâng, đẩy, lùi, đập; nhanh rồi chậm lại trong cùng cảnh; bảng chọn góc máy theo mục đích và loại video; lệnh `scripts/may_quay.py` có `--luoi`, `--xem` |
 | **Vẽ tay từ ảnh** (bảng trắng, numpy + ffmpeg) | [references/ve-tay-tu-anh.md](references/ve-tay-tu-anh.md) | lệnh `scripts/ve_tay.py`: bút vẽ nét mực rồi tô màu từng vùng đúng lúc lời đọc nhắc tới, vùng chưa tới lượt để trống; `--so-do`, `--xem`, `--chup`; hợp tranh minh họa nét rõ, không hợp ảnh chụp |
 | **Effects/chuyển động camera** | [references/chuyen-dong-camera.md](references/chuyen-dong-camera.md) | Ken Burns (zoom/pan ảnh tĩnh), speed ramp, freeze frame, slow-motion |
 | **Stickers/icon overlay** | [references/nhan-dan-sticker.md](references/nhan-dan-sticker.md) | icon mạng xã hội, nhãn/badge, khung viền |

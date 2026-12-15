@@ -49,6 +49,10 @@ Ngoài phong cách, có 12 thẻ kỹ thuật học từ 86 video marketing, n�
 Kèm theo là nhịp chuẩn đo được (mỗi cảnh 1,5–2,5 s, chuyển mềm dưới 0,4 s). Xem [ky-thuat.md](references/ky-thuat.md).
 Thẻ bản đồ bất động sản `bds-radar-ban-kinh`, `bds-luong-sang`, `bds-toa-nha-moc` (radar + vòng bán kính, luồng sáng về tâm, tòa nhà mọc lên): xem mục "Hiệu ứng bản đồ bất động sản" trong ky-thuat.md. Render giống thẻ phong cách: `python scripts/render_mau.py <ten-ky-thuat>`.
 
+## Bộ chữ 50 kiểu và banner truyền hình 14 loại (chọn trước tiên)
+
+Cần chữ tiêu đề đẹp kiểu gói chữ CapCut (nét bút ký + chữ in kim loại, quang sáng) thì `python scripts/bo_chu.py --ds`; cần banner tên người, tên tin, tin nóng, điểm tin kiểu đài truyền hình thì `python scripts/banner_dai.py --ds`. Không giao banner đơn điệu (một màu phẳng, một dòng chữ). Bảng chọn và luật: [bo-chu-va-banner-dai.md](references/bo-chu-va-banner-dai.md).
+
 ## Tiêu đề kiểu "title preset" (15 kiểu)
 
 Chữ viết tay đè chữ in đậm, chuyển màu, viền, neon, nổi khối… cho tiêu đề video và thumbnail: `assets/tieu-de-preset/`, xuất bằng `python scripts/render_tieu_de.py <kieu>` (`--bang` xem trước cả 15, `--png` ảnh thumbnail, `--xem` chạy khô). Có 3 kiểu cho bản tin ATT (`tit-tin`, `con-so` đếm số, `tin-vui`), nhãn viên thuốc `--vien` (ngày, nguồn), và tiếng động riêng từng kiểu. Xem [tieu-de-preset.md](references/tieu-de-preset.md).
