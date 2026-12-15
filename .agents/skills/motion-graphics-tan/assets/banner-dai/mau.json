@@ -1,0 +1,16 @@
+{
+ "phong-su":  {"n": "Phóng sự, ký sự: tấm đồng vát", "chu": ["PHÓNG SỰ", "Ông Nguyễn Văn Mẫu", "Trưởng ấp Bình Thủy, xã An Thạnh Thủy"]},
+ "thoi-su":   {"n": "Tên tin thời sự", "chu": ["THỜI SỰ", "KHỞI CÔNG ĐƯỜNG LIÊN ẤP BÌNH THỦY", "Công trình dài 2,4 km, hoàn thành trong quý II/2027"]},
+ "phat-bieu": {"n": "Tên và chức danh người nói", "chu": ["Bà Trần Thị Mẫu", "Chủ tịch Hội Liên hiệp Phụ nữ xã"]},
+ "tin-nong":  {"n": "Tin khẩn, có dòng chữ chạy", "chu": ["TIN NÓNG", "TRIỀU CƯỜNG DÂNG CAO TRONG 3 NGÀY TỚI", "Người dân ven sông chủ động gia cố bờ bao  •  Trường học theo dõi thông báo của xã  •  Gọi đường dây nóng khi cần hỗ trợ"]},
+ "dia-diem":  {"n": "Địa điểm, thời gian (góc trên)", "chu": ["Nhà văn hóa ấp Bình Thủy", "Sáng 20/12/2026"]},
+ "diem-tin":  {"n": "Mở bản tin: danh sách 1–5 tin, đầy khung", "chu": ["ĐIỂM TIN TRONG TUẦN", "Xã An Thạnh Thủy", "sach@Họp mặt kỷ niệm Ngày Nhà giáo Việt Nam", "bong@Chuẩn bị Giải bóng chuyền nam toàn xã", "nha@Bàn giao nhà Đại đoàn kết cho hộ khó khăn", "lua@Nông dân xuống giống vụ lúa Đông Xuân"]},
+ "muc-tin":   {"n": "Đầu mỗi tin, có số thứ tự", "chu": ["01", "Họp mặt kỷ niệm Ngày Nhà giáo Việt Nam", "Trường THCS An Thạnh Thủy"]},
+ "so-lieu":   {"n": "Con số trong tin", "chu": ["98,6%", "hộ dân dùng nước sạch", "Nguồn: UBND xã (số minh họa)"]},
+ "trich-dan": {"n": "Trích lời nói", "chu": ["Con đường mới giúp bà con chở lúa nhanh hơn, đỡ tốn chi phí.", "Ông Lê Văn Mẫu, nông dân ấp Thạnh Hòa"]},
+ "sap-toi":   {"n": "Tin tiếp theo (cột phải)", "chu": ["TIẾP THEO", "Giải bóng chuyền nam khởi tranh", "Vụ lúa Đông Xuân xuống giống sớm", "Dự báo thời tiết cuối tuần"]},
+ "goc-man":   {"n": "Nhãn kênh góc màn hình", "chu": ["ATT NEWS", "TRỰC TIẾP", "20/12/2026"]},
+ "hai-khach": {"n": "Hai người nói cùng khung", "chu": ["Ông Phạm Văn Mẫu", "Chi hội Nông dân", "Chị Võ Thị Mẫu", "Đoàn Thanh niên xã"]},
+ "van-hoa":   {"n": "Văn hóa, lễ hội: đỏ son viền vàng", "chu": ["VĂN HÓA", "Lễ hội Kỳ yên đình An Thạnh", "Giữ gìn nét đẹp truyền thống quê hương"]},
+ "nong-thon": {"n": "Nông nghiệp, nông thôn mới", "chu": ["NÔNG THÔN MỚI", "Vườn dừa xanh cho thu nhập ổn định", "Mô hình liên kết của 35 hộ dân"]}
+}

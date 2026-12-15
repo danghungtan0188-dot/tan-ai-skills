@@ -1,0 +1,207 @@
+<!doctype html>
+<!-- Bo chu nhieu lop (50 kieu trong kieu.json): moi manh chu la mot SVG rieng: quang sang, bong, mat chuyen mau kim loai, vet sang quet.
+     render: scripts/bo_chu.py chen font, bang kieu va canh vao cac cho danh dau. -->
+<html lang="vi" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /*FONTS*/
+      :root { --nen: transparent; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: var(--nen); }
+      #root { position: relative; width: 100%; height: 100%; }
+      #bc-the { position: absolute; inset: 0; }
+      .bc-o { position: absolute; display: flex; align-items: center; justify-content: center; }
+      .bc-khoi { position: relative; flex: none; transform-origin: center; }
+      .bc-manh { position: absolute; }
+      .bc-manh svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .bc-hop { position: absolute; inset: 0; border-radius: 7px; transform-origin: left center; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+      <div id="bc-the" class="clip" data-start="0" data-duration="4" data-track-index="1" data-layout-allow-overlap data-layout-allow-overflow></div>
+    </div>
+    <script>
+      const BO = /*KIEU*/{};
+      const CANH = /*CANH*/{};   // {o: [{kieu, chu: [...]}], cot, hang, tinh}
+      // Nhip (giay). bo_chu.py doc dong nay de dat tieng: mot nguon cho hinh va tieng.
+      const NHIP = {"T": 0.1, "cach": 0.2, "ky": 0.75, "chu": 0.5, "hop": 0.45, "quet": 1.0, "ra": 0.45};
+      const FONT = {
+        ky: ["WindSong VN", 500, 0.62, 1.06], kyi: ["Imperial Script VN", 400, 0.62, 1.12], kya: ["Allison VN", 400, 0.62, 1.3], kyg: ["Gwendolyn VN", 700, 0.62, 1.12], co: ["Ephesis VN", 400, 0.62, 1], chan: ["Noto Serif Display VN", 600, 0.71, 1], chann: ["Playfair VN", 500, 0.71, 1, "italic"],
+        yes: ["Yeseva One VN", 400, 0.7, 1], hep: ["Saira Extra Condensed VN", 800, 0.7, 1.12], sans: ["Montserrat VN", 800, 0.7, 1], sansn: ["Montserrat VN", 700, 0.7, 1, "italic"],
+        manh: ["Lexend VN", 400, 0.7, 1],
+      };
+      // [tren, giua, duoi, mau quang, do manh quang]
+      const MAU = {
+        vang: ["#fffde0", "#ffe94a", "#ffb800", "#ffc400", .75], kim: ["#fff4d2", "#e6bd72", "#b07a2c", "#e0a94a", .55], dong: ["#fff1dc", "#eec39a", "#a8683a", "#d89a66", .5],
+        lua: ["#fff7b8", "#ffc21f", "#f25a00", "#ff8a00", .8], trang: ["#ffffff", "#ffffff", "#e6ecf5", "#cfe0ff", .38], bac: ["#ffffff", "#cdd6e0", "#7f8c9c", "#b9c9dd", .4],
+        xanh: ["#f0feff", "#7cf0ff", "#12bfe8", "#00c2ff", .75], bien: ["#eaf5ff", "#86c8ff", "#2b7de8", "#2f8dff", .75], la: ["#fbffdc", "#c4fb57", "#57cf1f", "#86f02a", .7],
+        ngoc: ["#eafff8", "#62f5cf", "#12bd97", "#19e0b0", .7], cam: ["#fff0d8", "#ffab4d", "#f0600f", "#ff7a1a", .7], do: ["#ffe9e5", "#ff6a5c", "#d3111d", "#ff2f2f", .7],
+        tim: ["#fff0fd", "#ff9aec", "#b04dff", "#e05cff", .75], than: ["#3a2608", "#2a1a04", "#1c1102", "", 0],
+      };
+      const HOP = {
+        kim: ["linear-gradient(100deg,#a8742c 0%,#f3d89a 22%,#fff6d8 46%,#e3b768 70%,#a36f28 100%)", "#e0a94a"],
+        bien: ["linear-gradient(180deg,#58b6f5 0%,#1f78cf 52%,#0f529e 100%)", "#2f8dff"], do: ["linear-gradient(180deg,#f2504a 0%,#cf1420 55%,#96060f 100%)", "#ff3030"],
+        cam: ["linear-gradient(180deg,#f59235 0%,#d95c0c 45%,#a83f04 100%)", "#ff8a1f"],
+      };
+      const ICON = {
+        nha: "M6 46 L50 8 L94 46 M18 38 V92 H82 V38 M40 92 V62 H60 V92",
+        "toa-nha": "M22 94 V14 H62 V94 M62 38 H84 V94 M10 94 H92 M32 28 H40 M46 28 H54 M32 44 H40 M46 44 H54 M32 60 H40 M46 60 H54 M36 94 V78 H48 V94 M70 52 H76 M70 66 H76 M70 80 H76",
+        "vi-tri": "M50 92 C28 62 18 50 18 36 A32 32 0 0 1 82 36 C82 50 72 62 50 92 Z M50 24 A12 12 0 1 0 50.1 24 M8 78 L2 96 H98 L92 78",
+      };
+      const NS = "http://www.w3.org/2000/svg";
+      let dem = 0;
+      const bang = document.createElement("canvas").getContext("2d");
+      /* muc that cua chu: cao tren / sau duoi duong chan (ke ca dau tieng Viet) */
+      const muc = (chu, css) => { bang.font = css; const d = bang.measureText(chu); return [d.actualBoundingBoxAscent, d.actualBoundingBoxDescent]; };
+      const mk = (tag, a, cha) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); cha.appendChild(e); return e; };
+
+      /* Ve mot manh chu. Tra {el, kieu, quet, che, dai} de dong bo chuyen dong. */
+      function veManh(hang, m, chu) {
+        let [f, co, mau, , tc = {}] = m;
+        const hai = f.endsWith("2") && f !== "2", goc = hai ? f.slice(0, -1) : f;
+        const M = MAU[mau], id = `bc${dem++}`;
+        const el = document.createElement("div"); el.className = "bc-manh"; hang.appendChild(el);
+        const svg = mk("svg", {}, el), defs = mk("defs", {}, svg);
+        const grad = (y0, y1) => { const g = mk("linearGradient", { id: id + "m", gradientUnits: "userSpaceOnUse", x1: 0, x2: 0, y1: y0, y2: y1 }, defs);
+          [[0, M[0]], [.5, M[1]], [1, M[2]]].forEach(([o, c]) => mk("stop", { offset: o, "stop-color": c }, g)); };
+        const quet = mk("linearGradient", { id: id + "q", gradientUnits: "userSpaceOnUse", x1: -400, x2: -220, y1: 0, y2: 40 }, defs);
+        [[0, 0], [.5, .95], [1, 0]].forEach(([o, a]) => mk("stop", { offset: o, "stop-color": "#fff", "stop-opacity": a }, quet));
+        // Quang + bong: loc tinh, khong tween
+        const loc = M[4] ? `drop-shadow(0 0 ${co * .02}px rgba(0,0,0,.6)) drop-shadow(0 ${co * .03}px ${co * .07}px rgba(0,0,0,.5)) drop-shadow(0 0 ${co * .035}px ${M[3]}) drop-shadow(0 0 ${co * .13}px ${M[3]}${Math.round(M[4] * 150).toString(16).padStart(2, "0")}) drop-shadow(0 ${co * .04}px ${co * .05}px rgba(0,0,0,.55))` : "none";
+        let w, h, chuEl = [], ve = null, base, asc, des;
+        if (f[0] === "@") {
+          w = co; h = co; base = co * .92; asc = co * .92; des = co * .06; grad(0, 100);
+          const g = mk("g", { transform: `scale(${co / 100})` }, svg);
+          ve = mk("path", { d: ICON[f.slice(1)], fill: "none", stroke: `url(#${id}m)`, "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, g);
+        } else {
+          const [ten, nang, cap, rong, ng] = FONT[goc];
+          const dong = hai ? chu.split("|") : [chu];
+          const cs = co * rong, bu = cs * .06, cach = cs * (goc.startsWith("ky") ? .78 : 1.02);
+          const hop = tc.hop, padX = hop ? co * .42 : (goc.startsWith("ky") ? cs * .1 : 0), padT = hop ? co * .3 : 0;
+          const y0 = padT + cs * (hop ? cap + .08 : (goc.startsWith("ky") ? .92 : 1.0));
+          const trai = padX + (tc.vach ? 26 : 0);
+          w = 0;
+          const lop = mk("g", { filter: "" }, svg);
+          dong.forEach((s, i) => {
+            const t = mk("text", { x: trai, y: y0 + i * cach, "font-family": ten, "font-weight": nang, "font-size": cs, "font-style": ng || "normal", fill: `url(#${id}m)`,
+              "letter-spacing": tc.gian ? `${tc.gian}em` : 0, "xml:space": "preserve" }, lop);
+            t.style.color = M[1];   // mat chuyen mau: khai mau giua de bo kiem tuong phan do dung
+            t.textContent = s; w = Math.max(w, t.getComputedTextLength()); chuEl.push(t);
+          });
+          h = y0 + (dong.length - 1) * cach + cs * (hop ? .3 : (goc.startsWith("ky") ? .34 : .28));
+          w += trai + padX;
+          const css = `${ng || "normal"} ${nang} ${cs}px "${ten}"`;
+          base = y0 + (dong.length - 1) * cach;
+          asc = hop ? base : muc(dong[0], css)[0] + (dong.length - 1) * cach;
+          des = hop ? h - base : muc(dong[dong.length - 1], css)[1];
+          if (hai) { const g = document.getElementById(id + "m"); g || grad(y0 - cs * cap, y0 + (dong.length - 1) * cach + bu); } else grad(y0 - cs * cap, y0 + bu);
+          // vet sang quet: ban sao cung chu, to bang dai sang chay ngang
+          chuEl.slice().forEach((t) => { const b = t.cloneNode(true); b.setAttribute("fill", `url(#${id}q)`); lop.appendChild(b); });
+          if (hop) {
+            const [nen, qg] = HOP[hop], d = document.createElement("div"); d.className = "bc-hop";
+            d.style.background = nen; d.style.boxShadow = `0 0 ${co * .35}px ${qg}88, 0 ${co * .1}px ${co * .2}px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25)`;
+            el.insertBefore(d, svg); ve = d;
+          }
+          if (tc.vach) ve = mk("rect", { x: 4, y: y0 - cs * .85, width: 4, height: (dong.length - 1) * cach + cs * 1.05, rx: 2, fill: M[1] }, svg);
+          if (tc.net) ve = mk("path", { d: `M ${w * .04} ${h + co * .02} Q ${w * .5} ${h - co * .13} ${w * .98} ${h - co * .02} Q ${w * .55} ${h - co * .06} ${w * .04} ${h + co * .02} Z`, fill: M[1] }, svg);
+          if (tc.vong) ve = mk("ellipse", { cx: w / 2, cy: y0 - cs * .26, rx: w / 2 + co * .3, ry: cs * .58, fill: "none", stroke: M[1], "stroke-width": 4, pathLength: 1 }, svg);
+          if (tc.net) des = Math.max(des, h - base + co * .02);
+          if (tc.vong) { asc = Math.max(asc, cs * .84); des = Math.max(des, cs * .34); }
+          if (hop) lop.style.filter = M[4] ? "drop-shadow(0 2px 2px rgba(0,0,0,.4))" : "none";
+        }
+        svg.style.filter = tc.hop ? "none" : loc;
+        svg.setAttribute("width", w); svg.setAttribute("height", h); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        el.style.width = `${w}px`; el.style.height = `${h}px`;
+        return { el, svg, ve, tc, icon: f[0] === "@", ky: goc.startsWith("ky") || goc === "co", quet, w, h, base: base - (tc.dy || 0), asc: asc - (tc.dy || 0), des: des + (tc.dy || 0), hop: !!tc.hop, le: tc.vong ? co * .3 : 0 };
+      }
+
+      function veKieu(o, ten, chu) {
+        const khoi = document.createElement("div"); khoi.className = "bc-khoi"; o.appendChild(khoi);
+        let i = 0; const ra = [];
+        BO[ten].h.forEach(([al, them, ml, ds]) => {
+          const lan = [];
+          ds.forEach((m) => {
+            const icon = m[0][0] === "@", s = icon ? "" : String(chu && chu[i] !== undefined ? chu[i] : m[3]);
+            if (!icon) i++;
+            if (s || icon) lan.push(veManh(khoi, m, s));
+          });
+          if (!lan.some((m) => !m.icon)) { lan.forEach((m) => m.el.remove()); return; }
+          lan.al = al; lan.ml = ml; lan.them = them; ra.push(lan);
+        });
+        /* Xep hang theo MUC THAT: dinh dau tieng Viet cua hang duoi luon nam duoi chan chu hang tren, nen doi chu gi cung khong mat dau.
+           Chi duoi net but (g, y, h) duoc phep cham nhe vao hang duoi. */
+        const GAP = 22;
+        ra.forEach((l) => { l.w = l.reduce((a, m) => a + m.w + m.le * 2, 0) + GAP * (l.length - 1); });
+        const W0 = Math.max(...ra.map((l) => l.w + Math.abs(l.ml)));
+        let chan = 0;
+        ra.forEach((l, n) => {
+          const asc = Math.max(...l.map((m) => m.asc)), truoc = ra[n - 1];
+          if (!n) chan = asc;
+          else {
+            const cung = l.some((m) => m.hop);
+            const sau = Math.max(...truoc.map((m) => m.des * (m.hop || cung ? 1 : m.ky ? .45 : .9)));
+            chan += sau + (cung || truoc.some((m) => m.hop) ? 14 : 10) + l.them + asc;
+          }
+          let x = (l.al === "t" ? 0 : l.al === "p" ? W0 - l.w : (W0 - l.w) / 2) + l.ml;
+          x = Math.max(0, Math.min(W0 - l.w, x));
+          l.forEach((m) => { x += m.le; Object.assign(m.el.style, { left: `${x}px`, top: `${chan - m.base}px`, zIndex: m.hop ? 1 : m.ky ? 3 : 2 }); x += m.w + m.le + GAP; });
+        });
+        khoi.style.width = `${W0}px`; khoi.style.height = `${chan + Math.max(...ra[ra.length - 1].map((m) => m.des))}px`;
+        return { khoi, hang: ra };
+      }
+
+      async function dung() {
+        const root = document.getElementById("root"), D = Number(root.dataset.duration), the = document.getElementById("bc-the");
+        const W = window.innerWidth, H = window.innerHeight;
+        await Promise.all(Object.values(FONT).map(([t, n, , , ng]) => document.fonts.load(`${ng || "normal"} ${n} 80px '${t}'`, "Aăđệữỷ").catch(() => null)));
+        await document.fonts.ready;
+        const tl = gsap.timeline({ paused: true }), cot = CANH.cot || 1, hg = CANH.hang || 1, cw = W / cot, ch = H / hg;
+        CANH.o.forEach((c, n) => {
+          const o = document.createElement("div"); o.className = "bc-o"; the.appendChild(o);
+          Object.assign(o.style, { left: `${(n % cot) * cw}px`, top: `${Math.floor(n / cot) * ch}px`, width: `${cw}px`, height: `${ch}px` });
+          const k = veKieu(o, c.kieu, c.chu);
+          // dat: cho dat chu trong vung an toan 5% (tren / duoi / trai / phai / ghep); rong: phan be ngang khung
+          const dat = CANH.dat || "giua", co = (x) => dat.split("-").includes(x), le = Math.min(W, H) * .07;
+          const rong = CANH.rong || (dat === "giua" ? .86 : H > W ? .8 : .4);
+          const tl0 = Math.min((cw * rong) / k.khoi.offsetWidth, (ch * (dat === "giua" ? .8 : .42)) / k.khoi.offsetHeight, cot > 1 ? 9 : 1.35);
+          const ngang = co("trai") ? "left" : co("phai") ? "right" : "center", doc = co("tren") ? "top" : co("duoi") ? "bottom" : "center";
+          const vao = { left: "flex-start", top: "flex-start", right: "flex-end", bottom: "flex-end", center: "center" };
+          if (dat !== "giua") Object.assign(o.style, { justifyContent: vao[ngang], alignItems: vao[doc], padding: `${H > W ? H * .12 : le}px ${le}px` });
+          gsap.set(k.khoi, { scale: tl0, transformOrigin: `${ngang} ${doc}` });
+          if (CANH.tinh) return;
+          let t = NHIP.T;
+          k.hang.forEach((lan) => lan.forEach((m) => {
+            const px = m.h * .5;
+            if (m.icon) {
+              gsap.set(m.ve, { strokeDasharray: 1 });
+              tl.fromTo(m.ve, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .7, ease: "power2.inOut" }, t).fromTo(m.svg, { opacity: 0 }, { opacity: 1, duration: .08, ease: "none" }, t);
+            } else if (m.tc.hop) {
+              tl.fromTo(m.ve, { scaleX: 0 }, { scaleX: 1, duration: NHIP.hop, ease: "expo.out" }, t)
+                .fromTo(m.svg, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: .35, ease: "power3.out" }, t + .16);
+            } else if (m.ky) {   // net but: lo dan tu trai sang phai nhu dang viet
+              tl.fromTo(m.svg, { clipPath: `inset(-60% 130% -60% -30%)` }, { clipPath: `inset(-60% -30% -60% -30%)`, duration: NHIP.ky, ease: "power2.inOut" }, t);
+            } else {             // chu in: troi len sau mot mep che, giu net
+              tl.fromTo(m.svg, { y: px, opacity: 0, clipPath: "inset(-60% -30% 60% -30%)" }, { y: 0, opacity: 1, clipPath: "inset(-60% -30% -60% -30%)", duration: NHIP.chu, ease: "expo.out" }, t);
+              if (m.ve && m.tc.net) tl.fromTo(m.ve, { opacity: 0, scaleX: 0, transformOrigin: "left center" }, { opacity: 1, scaleX: 1, duration: .5, ease: "expo.out" }, t + .4);
+              if (m.ve && m.tc.vong) { gsap.set(m.ve, { strokeDasharray: 1 }); tl.fromTo(m.ve, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .6, ease: "power2.inOut" }, t + .3); }
+            }
+            t += NHIP.cach;
+          }));
+          const tq = t + .35;
+          k.hang.flat().filter((m) => !m.icon && !m.ky).forEach((m) => tl.fromTo(m.quet, { attr: { x1: -220, x2: -40 } }, { attr: { x1: m.w + 40, x2: m.w + 220 }, duration: NHIP.quet, ease: "power1.inOut" }, tq));
+          // giu: phong rat nhe de hinh khong chet; ra: thu lai va mo
+          tl.fromTo(k.khoi, { scale: tl0 }, { scale: tl0 * 1.03, duration: D - NHIP.ra, ease: "none" }, 0);
+          tl.to(o, { opacity: 0, y: -18, duration: NHIP.ra - .08, ease: "power2.in" }, D - NHIP.ra);
+        });
+        if (CANH.tinh) tl.to({}, { duration: D }, 0);
+        window.__timelines = window.__timelines || {}; window.__timelines["main"] = tl; tl.seek(0);
+        document.documentElement.dataset.xong = "1";
+      }
+      dung();
+    </script>
+  </body>
+</html>
