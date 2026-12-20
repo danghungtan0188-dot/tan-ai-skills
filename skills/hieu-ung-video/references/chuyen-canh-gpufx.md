@@ -2,7 +2,15 @@
 
 154 chuyển cảnh viết lại bằng shader, mô phỏng chuyển cảnh CapCut cùng tên, từ repo [tqk2811/FFmpegGpuFilter](https://github.com/tqk2811/FFmpegGpuFilter) (MIT). Đây là bản viết lại, không phải tài nguyên gốc của CapCut. Ảnh đi kèm 7 hiệu ứng có giấy phép riêng (CC0, OFL, phạm vi công cộng), ghi trong thư mục `textures/` của từng hiệu ứng.
 
-**Chưa chạy trên máy này.** Tác giả chỉ thử trên Windows với NVIDIA RTX 4060 và Intel UHD (card của máy này là Intel UHD). Lần đầu dùng: thử một chuyển cảnh giữa 2 clip vài giây, xem máy có nóng không rồi mới dùng thật.
+**Chưa chạy được trên máy này.** Tác giả chỉ thử trên Windows với NVIDIA RTX 4060 và Intel UHD (card của máy này là Intel UHD). Lần đầu dùng: thử một chuyển cảnh giữa 2 clip vài giây, xem máy có nóng không rồi mới dùng thật.
+
+**21/12/2026:** đã tải bản `0dd96cb` (`ffmpeg-gpufx-win64.zip`, 81 MB, SHA-256 khớp GitHub) vào `D:\tools\ffmpeg-gpufx\` (thư mục riêng, không thay ffmpeg đang dùng). **Windows chặn không cho chạy**: `ffmpeg.exe` thoát mã `0xC0E90002`, là chính sách bảo vệ ứng dụng (Smart App Control) chặn file chưa ký. AI không được tắt lớp bảo vệ này. Muốn dùng, người dùng tự chọn một trong ba:
+
+1. Tự tắt Smart App Control (Windows Security → App & browser control). Lưu ý: Windows 11 không cho bật lại nếu chưa cài lại máy.
+2. Chạy trên máy khác không bật Smart App Control (máy dựng, máy của đài).
+3. Không dùng gpufx: 27 kiểu `scripts/chuyen_canh.py` và 248 gl-transitions vẫn chạy bằng ffmpeg thường.
+
+Gói hiệu ứng không cần tải thêm: bản ffmpeg này đọc thẳng thư mục `D:\GitHub\FFmpegGpuFilter\packages\gpufx\capcut\<tên>\` (`graph='D:/.../film-wipe=progress=...'`).
 
 ## Ở đâu, cần gì
 

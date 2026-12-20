@@ -12,7 +12,7 @@
  },
  "dem": {
   "chu": 121,
-  "sticker": 98,
+  "sticker": 142,
   "hieu-ung": 29,
   "chuyen-canh": 34,
   "phu-de": 27,
@@ -3842,6 +3842,838 @@
    "giay_phep": "MIT (Microsoft Fluent Emoji)",
    "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ten-lua,0.85,0.25,180,1,3.5,bat",
    "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-cuoi",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-cuoi",
+   "mo_ta": "mặt cười tươi (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "cuoi",
+    "dong",
+    "mat",
+    "tu",
+    "tuoi"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cuoi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-cuoi-ra-nuoc-mat",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-cuoi-ra-nuoc-mat",
+   "mo_ta": "cười ra nước mắt (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "cuoi",
+    "dong",
+    "mat",
+    "nuoc",
+    "ra",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cuoi-ra-nuoc-mat,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-yeu-thich",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-yeu-thich",
+   "mo_ta": "mắt trái tim (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "mat",
+    "thich",
+    "tim",
+    "trai",
+    "tu",
+    "yeu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-yeu-thich,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-ngac-nhien",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-ngac-nhien",
+   "mo_ta": "ngạc nhiên (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "ngac",
+    "nhien",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-ngac-nhien,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-suy-nghi",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-suy-nghi",
+   "mo_ta": "suy nghĩ (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "nghi",
+    "suy",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-suy-nghi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-buon",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-buon",
+   "mo_ta": "buồn, khóc (tự chuyển động)",
+   "the": [
+    "buon",
+    "chuyen",
+    "dong",
+    "khoc",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-buon,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-soc",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-soc",
+   "mo_ta": "sốc, nổ não (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "nao",
+    "no",
+    "soc",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-soc,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-ngau",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-ngau",
+   "mo_ta": "ngầu, kính râm (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "kinh",
+    "ngau",
+    "ram",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-ngau,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-an-tuong",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-an-tuong",
+   "mo_ta": "mắt sao, ấn tượng (tự chuyển động)",
+   "the": [
+    "an",
+    "chuyen",
+    "dong",
+    "mat",
+    "sao",
+    "tu",
+    "tuong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-an-tuong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-tuc-gian",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-tuc-gian",
+   "mo_ta": "tức giận (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "gian",
+    "tu",
+    "tuc"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-tuc-gian,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-lo-lang",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-lo-lang",
+   "mo_ta": "lo lắng (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "lang",
+    "lo",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-lo-lang,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-cam-xuc/dong-tim-do",
+   "nhom": "sticker",
+   "loai": "emoji-dong-cam-xuc",
+   "ten": "dong-tim-do",
+   "mo_ta": "trái tim đỏ đập (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dap",
+    "do",
+    "dong",
+    "tim",
+    "trai",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-tim-do,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-like",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-like",
+   "mo_ta": "like, đồng ý (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "like",
+    "tu",
+    "y"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-like,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-vo-tay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-vo-tay",
+   "mo_ta": "vỗ tay (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "tay",
+    "tu",
+    "vo"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-vo-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-chap-tay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-chap-tay",
+   "mo_ta": "chắp tay, cảm ơn (tự chuyển động)",
+   "the": [
+    "cam",
+    "chap",
+    "chuyen",
+    "dong",
+    "on",
+    "tay",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-chap-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-bat-tay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-bat-tay",
+   "mo_ta": "bắt tay, hợp tác (tự chuyển động)",
+   "the": [
+    "bat",
+    "chuyen",
+    "dong",
+    "hop",
+    "tac",
+    "tay",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-bat-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-gio-tay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-gio-tay",
+   "mo_ta": "giơ hai tay (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "gio",
+    "hai",
+    "tay",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-gio-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-co-bap",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-co-bap",
+   "mo_ta": "cơ bắp, quyết tâm (tự chuyển động)",
+   "the": [
+    "bap",
+    "chuyen",
+    "co",
+    "dong",
+    "quyet",
+    "tam",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-co-bap,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-ban-tay/dong-vay-tay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-ban-tay",
+   "ten": "dong-vay-tay",
+   "mo_ta": "vẫy tay chào (tự chuyển động)",
+   "the": [
+    "chao",
+    "chuyen",
+    "dong",
+    "tay",
+    "tu",
+    "vay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-vay-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-phao-giay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-phao-giay",
+   "mo_ta": "pháo giấy, chúc mừng (tự chuyển động)",
+   "the": [
+    "chuc",
+    "chuyen",
+    "dong",
+    "giay",
+    "mung",
+    "phao",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-phao-giay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-phao-hoa",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-phao-hoa",
+   "mo_ta": "pháo hoa (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "hoa",
+    "phao",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-phao-hoa,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-lap-lanh",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-lap-lanh",
+   "mo_ta": "lấp lánh (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "lanh",
+    "lap",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-lap-lanh,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-cup",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-cup",
+   "mo_ta": "cúp (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "cup",
+    "dong",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cup,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-qua",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-qua",
+   "mo_ta": "quà tặng (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "qua",
+    "tang",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-qua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-bong-bay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-bong-bay",
+   "mo_ta": "bóng bay (tự chuyển động)",
+   "the": [
+    "bay",
+    "bong",
+    "chuyen",
+    "dong",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-bong-bay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-le-hoi/dong-ngoi-sao",
+   "nhom": "sticker",
+   "loai": "emoji-dong-le-hoi",
+   "ten": "dong-ngoi-sao",
+   "mo_ta": "ngôi sao sáng (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "ngoi",
+    "sang",
+    "sao",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-ngoi-sao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-lua",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-lua",
+   "mo_ta": "lửa, nóng, hot (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "hot",
+    "lua",
+    "nong",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-lua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-canh-bao",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-canh-bao",
+   "mo_ta": "cảnh báo (tự chuyển động)",
+   "the": [
+    "bao",
+    "canh",
+    "chuyen",
+    "dong",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-canh-bao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-den-bao",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-den-bao",
+   "mo_ta": "đèn báo khẩn (tự chuyển động)",
+   "the": [
+    "bao",
+    "chuyen",
+    "den",
+    "dong",
+    "khan",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-den-bao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-chuong",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-chuong",
+   "mo_ta": "chuông thông báo (tự chuyển động)",
+   "the": [
+    "bao",
+    "chuong",
+    "chuyen",
+    "dong",
+    "thong",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-chuong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-dau-tich",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-dau-tich",
+   "mo_ta": "dấu tích đúng (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dau",
+    "dong",
+    "dung",
+    "tich",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-dau-tich,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-dau-x",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-dau-x",
+   "mo_ta": "dấu X sai (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dau",
+    "dong",
+    "sai",
+    "tu",
+    "x"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-dau-x,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-cham-hoi",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-cham-hoi",
+   "mo_ta": "dấu hỏi (tự chuyển động)",
+   "the": [
+    "cham",
+    "chuyen",
+    "dau",
+    "dong",
+    "hoi",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cham-hoi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-cham-than",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-cham-than",
+   "mo_ta": "dấu chấm than (tự chuyển động)",
+   "the": [
+    "cham",
+    "chuyen",
+    "dau",
+    "dong",
+    "than",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cham-than,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-tin-tuc/dong-dong-ho",
+   "nhom": "sticker",
+   "loai": "emoji-dong-tin-tuc",
+   "ten": "dong-dong-ho",
+   "mo_ta": "đồng hồ báo thức (tự chuyển động)",
+   "the": [
+    "bao",
+    "chuyen",
+    "dong",
+    "ho",
+    "thuc",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-dong-ho,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-muoi-ten/dong-muc-tieu",
+   "nhom": "sticker",
+   "loai": "emoji-dong-muoi-ten",
+   "ten": "dong-muc-tieu",
+   "mo_ta": "trúng đích, mục tiêu (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dich",
+    "dong",
+    "muc",
+    "tieu",
+    "trung",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-muc-tieu,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-dia-phuong/dong-cay-non",
+   "nhom": "sticker",
+   "loai": "emoji-dong-dia-phuong",
+   "ten": "dong-cay-non",
+   "mo_ta": "cây non (tự chuyển động)",
+   "the": [
+    "cay",
+    "chuyen",
+    "dong",
+    "non",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cay-non,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-dia-phuong/dong-mua",
+   "nhom": "sticker",
+   "loai": "emoji-dong-dia-phuong",
+   "ten": "dong-mua",
+   "mo_ta": "mây mưa (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "may",
+    "mua",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-mua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-dia-phuong/dong-cau-vong",
+   "nhom": "sticker",
+   "loai": "emoji-dong-dia-phuong",
+   "ten": "dong-cau-vong",
+   "mo_ta": "cầu vồng (tự chuyển động)",
+   "the": [
+    "cau",
+    "chuyen",
+    "dong",
+    "tu",
+    "vong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-cau-vong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-so-lieu/dong-tien-bay",
+   "nhom": "sticker",
+   "loai": "emoji-dong-so-lieu",
+   "ten": "dong-tien-bay",
+   "mo_ta": "tiền bay, chi tiêu (tự chuyển động)",
+   "the": [
+    "bay",
+    "chi",
+    "chuyen",
+    "dong",
+    "tien",
+    "tieu",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-tien-bay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-so-lieu/dong-tang",
+   "nhom": "sticker",
+   "loai": "emoji-dong-so-lieu",
+   "ten": "dong-tang",
+   "mo_ta": "biểu đồ tăng (tự chuyển động)",
+   "the": [
+    "bieu",
+    "chuyen",
+    "do",
+    "dong",
+    "tang",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-tang,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-so-lieu/dong-giam",
+   "nhom": "sticker",
+   "loai": "emoji-dong-so-lieu",
+   "ten": "dong-giam",
+   "mo_ta": "biểu đồ giảm (tự chuyển động)",
+   "the": [
+    "bieu",
+    "chuyen",
+    "do",
+    "dong",
+    "giam",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-giam,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-so-lieu/dong-bong-den",
+   "nhom": "sticker",
+   "loai": "emoji-dong-so-lieu",
+   "ten": "dong-bong-den",
+   "mo_ta": "bóng đèn, ý tưởng (tự chuyển động)",
+   "the": [
+    "bong",
+    "chuyen",
+    "den",
+    "dong",
+    "tu",
+    "tuong",
+    "y"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-bong-den,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
+  },
+  {
+   "id": "sticker/emoji-dong-so-lieu/dong-ten-lua",
+   "nhom": "sticker",
+   "loai": "emoji-dong-so-lieu",
+   "ten": "dong-ten-lua",
+   "mo_ta": "tên lửa, tăng tốc (tự chuyển động)",
+   "the": [
+    "chuyen",
+    "dong",
+    "lua",
+    "tang",
+    "ten",
+    "toc",
+    "tu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/noto-dong.json",
+   "giay_phep": "CC BY 4.0 (Google Noto) - phải ghi nguồn",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-ten-lua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang-dong.jpg"
   },
   {
    "id": "sticker/vat-dong/chia-khoa",

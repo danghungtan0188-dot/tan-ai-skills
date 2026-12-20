@@ -112,5 +112,89 @@ class Sticker(unittest.TestCase):
                     self.assertAlmostEqual(ys.mean() / 180, 0.5, delta=0.12)
 
 
+def webp_thu(p: Path, mau=((230, 30, 30), (30, 30, 230)), ms=(200, 600)) -> Path:
+    """WebP dong tu ve: khung do 200 ms roi khung xanh 600 ms, nen trong suot."""
+    from PIL import Image, ImageDraw
+    ks = []
+    for m in mau:
+        im = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+        ImageDraw.Draw(im).ellipse((4, 4, 60, 60), fill=m + (255,))
+        ks.append(im)
+    ks[0].save(p, save_all=True, append_images=ks[1:], duration=list(ms), loop=0, lossless=True)
+    return p
+
+
+class StickerDong(unittest.TestCase):
+    def test_danh_sach_va_giay_phep(self):
+        d = json.loads((st.GOC / "noto-dong.json").read_text(encoding="utf-8"))
+        self.assertEqual(d["_nguon"]["giay_phep"], "CC BY 4.0")
+        self.assertIn("CC BY 4.0", st.GHI_NGUON)
+        self.assertGreaterEqual(len(st.DONG), 40)
+        self.assertEqual((st.GOC / "noto" / ".gitignore").read_text(encoding="utf-8").count("*"), 1, "webp khong len git")
+        self.assertTrue((st.GOC / "bang-dong.jpg").exists())
+        for k, v in st.DONG.items():
+            with self.subTest(id=k):
+                self.assertRegex(v["ma"], r"^[0-9a-f]{4,6}(_[0-9a-f]{4,6})*$")
+                self.assertTrue(v["n"] and v["nhom"])
+        st.Dan.doc("dong-like,0.5,0.5,100,0,2,bat")
+        with self.assertRaises(ValueError):
+            st.Dan.doc("dong-khong-co,0.5,0.5,100,0,2,bat")
+
+    def test_doc_thoi_luong_va_tach_deu_nhip(self):
+        import numpy as np
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as td:
+            p = webp_thu(Path(td) / "a.webp")
+            self.assertEqual(st.thoi_luong_webp(p), [200, 600])
+            ts.webp_dong_an_toan(p.read_bytes())
+            n = st.tach_khung(p, Path(td) / "k", fps=25)
+            self.assertEqual(n, 20, "800 ms o 25 fps = 20 khung")
+            mau = [np.asarray(Image.open(Path(td) / "k" / f"{j:03d}.png"))[32, 32, :3] for j in range(n)]
+            do = [j for j, m in enumerate(mau) if m[0] > 150]
+            self.assertEqual(do, list(range(5)), "200 ms dau = 5 khung do, con lai xanh")
+        for xau in (b"RIFF\x00\x00\x00\x00WEBPVP8 ", b"GIF89a" + b"\x00" * 20):
+            with self.subTest(b=xau[:6]), self.assertRaises(ValueError):
+                ts.webp_dong_an_toan(xau)
+
+    def test_xem_khong_tach_va_nhac_ghi_nguon(self):
+        with tempfile.TemporaryDirectory() as td:
+            v = Path(td) / "a.mp4"
+            v.write_bytes(b"x")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                st.main([str(v), str(Path(td) / "b.mp4"), "--dan", "dong-tang,0.5,0.5,100,1,3,tinh", "--xem"])
+            s = out.getvalue()
+            self.assertIn("-framerate 25", s)
+            self.assertIn("setpts=PTS-STARTPTS+1.0/TB", s)
+            self.assertIn("GHI NGUON", s)
+
+    @unittest.skipUnless(CO_FFMPEG, "can ffmpeg")
+    def test_render_dong_bat_dau_dung_luc(self):
+        import numpy as np
+        from PIL import Image
+        cu = st.NOTO
+        with tempfile.TemporaryDirectory() as td:
+            td = Path(td)
+            try:
+                st.NOTO = td / "noto"
+                st.NOTO.mkdir()
+                webp_thu(st.NOTO / "tang.webp")
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x808080:s=320x180:d=3:r=25",
+                                str(td / "a.mp4")], check=True)
+                subprocess.run(st.lenh(td / "a.mp4", td / "b.mp4", [st.Dan.doc("dong-tang,0.5,0.5,80,1.0,2.8,tinh")]),
+                               check=True)
+
+                def mau(t):
+                    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", str(td / "b.mp4"), "-frames:v", "1",
+                                    str(td / "k.png")], check=True)
+                    return np.asarray(Image.open(td / "k.png").convert("RGB"), dtype=int)[90, 160]
+                self.assertLess(np.abs(mau(0.6) - 128).max(), 20, "chua toi gio")
+                self.assertGreater(mau(1.1)[0], 150, "vua hien phai la khung dau (do)")
+                self.assertGreater(mau(1.6)[2], 150, "sau 200 ms sang khung xanh")
+                self.assertGreater(mau(1.9)[0], 150, "lap vong ve khung do")
+            finally:
+                st.NOTO = cu
+
+
 if __name__ == "__main__":
     unittest.main()
