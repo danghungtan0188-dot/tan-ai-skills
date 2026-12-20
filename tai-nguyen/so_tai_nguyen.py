@@ -163,7 +163,14 @@ def phu_de() -> list[dict]:
         (b / "kiem_caption.py", "kiem-caption", "kiểm phụ đề trước khi đăng"),
         (MG / "assets/ky-thuat/phu-de-to-tu", "to-tu-khoa", "phụ đề tô từ khóa (thẻ HyperFrames)"),
     ]
-    return [muc("phu-de", "cong-cu", ten, ta, f, f"xem {rel(f)}") for f, ten, ta in ds if f.exists()]
+    ra = [muc("phu-de", "cong-cu", ten, ta, f, f"xem {rel(f)}") for f, ten, ta in ds if f.exists()]
+    kj = b.parent / "assets/phu-de-kieu/kieu.json"
+    for k, v in json.loads(kj.read_text(encoding="utf-8")).items():
+        if not k.startswith("_"):
+            ra.append(muc("phu-de", f"kieu-{v['che_do']}", k, v["n"], kj,
+                          f"python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phu_de_kieu.py loi.json ra.ass --kieu {k}",
+                          "Tự làm; font Windows", b.parent / "assets/phu-de-kieu/bang-16x9.jpg"))
+    return ra
 
 
 def loc_mau() -> list[dict]:
