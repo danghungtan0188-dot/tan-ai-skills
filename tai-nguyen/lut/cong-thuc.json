@@ -1,0 +1,23 @@
+{
+ "_ghi_chu": "Cong thuc mau tu lam (chuoi filter mau cua ffmpeg). ap_lut.py --tao bien moi cong thuc thanh mot file .cube (LUT 3D 25 diem). Chi dung filter doi mau tung diem anh: khong vignette, noise, blur, unsharp.",
+ "tu-nhien": {"n": "Tự nhiên, sạch nhẹ cho mọi cảnh", "f": "eq=contrast=1.03:saturation=1.03"},
+ "tuoi-ruc": {"n": "Tươi rực, hợp sự kiện vui, chợ, lễ hội", "f": "eq=contrast=1.08:saturation=1.18"},
+ "ban-tin": {"n": "Bản tin: trung tính, tương phản vừa, da người giữ thật", "f": "eq=contrast=1.05:saturation=1.04,curves=master='0/0 0.25/0.23 0.75/0.77 1/1'"},
+ "am": {"n": "Ấm nhẹ", "f": "colorbalance=rs=.035:gs=.008:bs=-.03"},
+ "lanh": {"n": "Lạnh nhẹ", "f": "colorbalance=rs=-.03:bs=.035"},
+ "nang-chieu": {"n": "Nắng chiều vàng (golden hour)", "f": "colorbalance=rs=.06:gs=.02:bs=-.06:rh=.05:bh=-.04,eq=saturation=1.08:gamma=1.02"},
+ "dem-xanh": {"n": "Đêm xanh, đèn đường", "f": "colorbalance=rs=-.05:bs=.07:rm=-.03:bm=.04,eq=contrast=1.1:brightness=-.03:saturation=.9"},
+ "dien-anh": {"n": "Điện ảnh teal-cam: bóng xanh, sáng cam", "f": "colorbalance=rs=-.05:gs=.01:bs=.07:rh=.07:gh=.02:bh=-.06,eq=contrast=1.08:saturation=.95"},
+ "tai-lieu": {"n": "Phim tài liệu: bớt màu, trầm, chân thật", "f": "eq=contrast=1.06:saturation=.8:gamma=.98,colorbalance=rs=.015:bs=-.01"},
+ "phim-cu": {"n": "Phim cũ: đen bạc màu, ngả vàng", "f": "curves=master='0/0.07 0.5/0.5 1/0.94',colorbalance=rs=.04:gs=.02:bs=-.05,eq=saturation=.82"},
+ "hoai-niem": {"n": "Hoài niệm, ký ức (nâu nhạt)", "f": "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=saturation=.6,curves=master='0/0.05 1/0.95'"},
+ "den-trang": {"n": "Đen trắng chuẩn", "f": "hue=s=0"},
+ "den-trang-dam": {"n": "Đen trắng tương phản cao", "f": "hue=s=0,curves=master='0/0 0.25/0.18 0.75/0.84 1/1'"},
+ "tuong-phan-cao": {"n": "Tương phản cao, mạnh mẽ (thể thao)", "f": "curves=master='0/0 0.25/0.2 0.75/0.82 1/1',eq=saturation=1.1"},
+ "mem-sang": {"n": "Mềm sáng, nhẹ nhàng (đời sống, giáo dục)", "f": "curves=master='0/0.04 0.5/0.55 1/1',eq=saturation=.95"},
+ "chan-dung": {"n": "Chân dung: da ấm hồng, mềm", "f": "colorbalance=rm=.03:gm=-.005:bm=-.01,curves=master='0/0.02 0.5/0.53 1/1',eq=saturation=.96"},
+ "phong-canh": {"n": "Phong cảnh: lá xanh, trời xanh đậm hơn", "f": "hue=s=1.12,colorbalance=gm=.02:bh=.03,eq=contrast=1.05"},
+ "mon-an": {"n": "Món ăn: ấm, rực, ngon mắt", "f": "colorbalance=rs=.03:rm=.03:bm=-.03,eq=saturation=1.15:contrast=1.04"},
+ "u-tram": {"n": "U trầm (tin buồn, tưởng niệm)", "f": "eq=saturation=.65:contrast=1.04:brightness=-.03,colorbalance=bs=.03"},
+ "mua-xuan": {"n": "Mùa xuân, Tết: hồng ấm, tươi", "f": "colorbalance=rh=.04:gh=-.01:bh=.01:rm=.02,eq=saturation=1.1:gamma=1.03"}
+}
