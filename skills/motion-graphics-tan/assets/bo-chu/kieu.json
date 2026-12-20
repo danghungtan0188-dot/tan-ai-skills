@@ -50,6 +50,19 @@
   "khong-gian":    {"n": "Chữ khoanh tròn", "h": [["t",0,0,[["sansn",116,"la","Không"]]],["t",0,0,[["chan",70,"trang","xanh",{"vong":1}],["sansn",116,"la","gian"]]]]},
   "an-toan":       {"n": "Giao thông, an toàn", "h": [["t",0,0,[["chan",66,"trang","Tham gia giao thông"]]],["g",0,0,[["hep",144,"xanh","AN TOÀN",{"net":1}]]]]},
   "tri-gia":       {"n": "Giá trị giải thưởng", "h": [["g",0,0,[["chan",64,"trang","trị giá"]]],["g",0,0,[["hep",140,"la","100 Triệu",{"net":1}]]],["p",0,0,[["chann",60,"trang","đồng"]]]]},
-  "tin-nong":      {"n": "Tin nóng bản tin", "h": [["t",0,0,[["hep",76,"trang","TIN NÓNG",{"hop":"do"}]]],["t",0,0,[["hep",146,"trang","TRIỀU CƯỜNG DÂNG CAO"]]],["t",0,0,[["sans",50,"vang","Người dân ven sông cần chú ý"]]]]}
+  "tin-nong":      {"n": "Tin nóng bản tin", "h": [["t",0,0,[["hep",76,"trang","TIN NÓNG",{"hop":"do"}]]],["t",0,0,[["hep",146,"trang","TRIỀU CƯỜNG DÂNG CAO"]]],["t",0,0,[["sans",50,"vang","Người dân ven sông cần chú ý"]]]]},
+  "chia-khoa":     {"n": "Bí quyết, giải pháp (chìa khóa)", "h": [["g",0,0,[["hep",150,"tim","CHÌA KHÓA"]]],["p",0,0,[["ky",96,"hong","thành công"]]]], "v": [["chia-khoa",1.12,0.42,1.1,0]]},
+  "tan-tam":       {"n": "Phục vụ tận tâm (vương miện)", "h": [["t",0,0,[["ky",84,"trang","Phục vụ người dân"]]],["g",0,0,[["hep",140,"hong","TẬN TÂM"]]],["p",0,0,[["ky",84,"trang","mọi lúc"]]]], "v": [["vuong-mien",0.97,0.52,0.42,1]]},
+  "3-phut":        {"n": "Nhanh gọn, thời gian ngắn (sao)", "h": [["t",0,40,[["sans",44,"trang","Thủ tục chỉ"]]],["t",0,0,[["hep",190,"do","3 PHÚT"]]],["t",0,0,[["manh",58,"trang","là hoàn tất"]]]], "v": [["sao",0.98,0.78,0.5,1]]},
+  "nang-tam":      {"n": "Nâng tầm, đổi mới (bướm)", "h": [["g",0,0,[["hep",150,"kim","NÂNG TẦM"]]],["g",0,0,[["chann",56,"trang","nông sản quê nhà"]]]], "v": [["buom",1.04,-0.1,0.75,1]]},
+  "buoc-di":       {"n": "Chiến lược, quyết sách (cờ vua)", "h": [["t",0,0,[["sans",140,"bac","BƯỚC ĐI"]]],["t",0,0,[["chan",44,"than","chiến lược",{"hop":"kim"}]]]], "v": [["co-vua",-0.14,0.42,1.0,0]]},
+  "tam-nhin":      {"n": "Tầm nhìn, định hướng (con mắt)", "h": [["t",0,60,[["ky",80,"la","kiến tạo"]]],["g",0,0,[["sans",130,"trang","TẦM NHÌN"]]],["g",0,0,[["ky",92,"la","phát triển bền vững"]]]], "v": [["mat",0.86,0.1,0.5,0]]},
+  "thanh-toan":    {"n": "Ngân hàng, thanh toán số (xấp tiền)", "h": [["t",0,30,[["sans",56,"trang","GIAO DỊCH"]]],["t",0,0,[["hep",130,"cam","THANH TOÁN"]]],["t",0,40,[["hep",150,"vang","TIỆN LỢI"]]]], "v": [["tien",1.02,0.58,0.85,0]]},
+  "toi-uu":        {"n": "Tiết kiệm thời gian (đồng hồ)", "h": [["t",0,0,[["manh",110,"trang","tối ưu"],["sans",34,"trang","thời gian"]]],["t",0,0,[["sans",72,"ngoc","CHO NGƯỜI DÂN"]]]], "v": [["dong-ho",-0.24,0.5,1.1,0]]},
+  "3-buoc":        {"n": "Hướng dẫn các bước (ô số)", "h": [["g",0,0,[["sans",96,"trang","3",{"hop":"hong"}]]],["g",0,0,[["hep",130,"bien","BƯỚC ĐỂ CÓ"]]],["p",0,0,[["ky",92,"hong","hồ sơ đẹp"]]]]},
+  "vinh-danh":     {"n": "Khen thưởng, vinh danh (cúp)", "h": [["g",0,0,[["hep",150,"vang","VINH DANH"]]],["p",0,0,[["ky",88,"trang","người tốt việc tốt"]]]], "v": [["cup",-0.14,0.45,0.95,0]]},
+  "khoi-nghiep":   {"n": "Khởi nghiệp, bứt phá (tên lửa)", "h": [["t",0,0,[["sans",120,"trang","KHỞI NGHIỆP"]]],["p",0,0,[["ky",90,"cam","từ con số không"]]]], "v": [["ten-lua",1.15,0.3,0.8,0]]},
+  "lan-toa":       {"n": "Thiện nguyện, nhân ái (trái tim)", "h": [["t",0,0,[["ky",88,"trang","lan tỏa"]]],["g",0,0,[["hep",150,"hong","YÊU THƯƠNG"]]]], "v": [["tim",1.0,0.2,0.6,1]]},
+  "thong-bao":     {"n": "Thông báo, kêu gọi (loa)", "h": [["t",0,0,[["hep",70,"trang","THÔNG BÁO",{"hop":"do"}]]],["t",0,0,[["hep",140,"trang","LỊCH TIÊM CHỦNG"]]],["t",0,0,[["sans",48,"vang","Thứ Bảy, 8 giờ sáng"]]]], "v": [["loa",1.12,0.5,0.8,0]]}
  }
 }

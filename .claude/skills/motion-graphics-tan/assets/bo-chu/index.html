@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Bo chu nhieu lop (50 kieu trong kieu.json): moi manh chu la mot SVG rieng: quang sang, bong, mat chuyen mau kim loai, vet sang quet.
+<!-- Bo chu nhieu lop (63 kieu trong kieu.json): moi manh chu la mot SVG rieng: quang sang, bong, mat chuyen mau kim loai, vet sang quet.
      render: scripts/bo_chu.py chen font, bang kieu va canh vao cac cho danh dau. -->
 <html lang="vi" data-resolution="landscape">
   <head>
@@ -17,6 +17,7 @@
       .bc-khoi { position: relative; flex: none; transform-origin: center; }
       .bc-manh { position: absolute; }
       .bc-manh svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      .bc-vat { position: absolute; }
       .bc-hop { position: absolute; inset: 0; border-radius: 7px; transform-origin: left center; }
     </style>
   </head>
@@ -28,7 +29,7 @@
       const BO = /*KIEU*/{};
       const CANH = /*CANH*/{};   // {o: [{kieu, chu: [...]}], cot, hang, tinh}
       // Nhip (giay). bo_chu.py doc dong nay de dat tieng: mot nguon cho hinh va tieng.
-      const NHIP = {"T": 0.1, "cach": 0.2, "ky": 0.75, "chu": 0.5, "hop": 0.45, "quet": 1.0, "ra": 0.45};
+      const NHIP = {"T": 0.1, "cach": 0.2, "ky": 0.75, "chu": 0.5, "hop": 0.45, "quet": 1.0, "ra": 0.45, "vat": 0.3};
       const FONT = {
         ky: ["WindSong VN", 500, 0.62, 1.06], kyi: ["Imperial Script VN", 400, 0.62, 1.12], kya: ["Allison VN", 400, 0.62, 1.3], kyg: ["Gwendolyn VN", 700, 0.62, 1.12], co: ["Ephesis VN", 400, 0.62, 1], chan: ["Noto Serif Display VN", 600, 0.71, 1], chann: ["Playfair VN", 500, 0.71, 1, "italic"],
         yes: ["Yeseva One VN", 400, 0.7, 1], hep: ["Saira Extra Condensed VN", 800, 0.7, 1.12], sans: ["Montserrat VN", 800, 0.7, 1], sansn: ["Montserrat VN", 700, 0.7, 1, "italic"],
@@ -41,12 +42,15 @@
         xanh: ["#f0feff", "#7cf0ff", "#12bfe8", "#00c2ff", .75], bien: ["#eaf5ff", "#86c8ff", "#2b7de8", "#2f8dff", .75], la: ["#fbffdc", "#c4fb57", "#57cf1f", "#86f02a", .7],
         ngoc: ["#eafff8", "#62f5cf", "#12bd97", "#19e0b0", .7], cam: ["#fff0d8", "#ffab4d", "#f0600f", "#ff7a1a", .7], do: ["#ffe9e5", "#ff6a5c", "#d3111d", "#ff2f2f", .7],
         tim: ["#fff0fd", "#ff9aec", "#b04dff", "#e05cff", .75], than: ["#3a2608", "#2a1a04", "#1c1102", "", 0],
+        hong: ["#fff0f7", "#ff5fae", "#e0127a", "#ff3d9a", .8],
       };
       const HOP = {
         kim: ["linear-gradient(100deg,#a8742c 0%,#f3d89a 22%,#fff6d8 46%,#e3b768 70%,#a36f28 100%)", "#e0a94a"],
         bien: ["linear-gradient(180deg,#58b6f5 0%,#1f78cf 52%,#0f529e 100%)", "#2f8dff"], do: ["linear-gradient(180deg,#f2504a 0%,#cf1420 55%,#96060f 100%)", "#ff3030"],
         cam: ["linear-gradient(180deg,#f59235 0%,#d95c0c 45%,#a83f04 100%)", "#ff8a1f"],
+        hong: ["linear-gradient(180deg,#ff7cc4 0%,#e0168a 55%,#9c0660 100%)", "#ff3d9a"],
       };
+      /*VAT*/
       const ICON = {
         nha: "M6 46 L50 8 L94 46 M18 38 V92 H82 V38 M40 92 V62 H60 V92",
         "toa-nha": "M22 94 V14 H62 V94 M62 38 H84 V94 M10 94 H92 M32 28 H40 M46 28 H54 M32 44 H40 M46 44 H54 M32 60 H40 M46 60 H54 M36 94 V78 H48 V94 M70 52 H76 M70 66 H76 M70 80 H76",
@@ -150,8 +154,22 @@
           x = Math.max(0, Math.min(W0 - l.w, x));
           l.forEach((m) => { x += m.le; Object.assign(m.el.style, { left: `${x}px`, top: `${chan - m.base}px`, zIndex: m.hop ? 1 : m.ky ? 3 : 2 }); x += m.w + m.le + GAP; });
         });
-        khoi.style.width = `${W0}px`; khoi.style.height = `${chan + Math.max(...ra[ra.length - 1].map((m) => m.des))}px`;
-        return { khoi, hang: ra };
+        const H0 = chan + Math.max(...ra[ra.length - 1].map((m) => m.des));
+        /* Vat trang tri: [ten, x, y, co, lop] voi x, y = tam vat theo phan cua khoi chu, co = canh vat theo phan chieu cao khoi chu,
+           lop 0 = sau chu, 1 = truoc chu. Vat tran ra ngoai thi noi khoi de ca cum van nam tron trong khung. */
+        const vat = (BO[ten].v || []).map(([tv, x, y, c, lop]) => {
+          const s = c * H0, el = document.createElement("div"), id = `bv${dem++}`;
+          el.className = "bc-vat"; khoi.appendChild(el);
+          Object.assign(el.style, { left: `${x * W0 - s / 2}px`, top: `${y * H0 - s / 2}px`, width: `${s}px`, height: `${s}px`, zIndex: lop ? 4 : 0,
+            filter: `drop-shadow(0 ${s * .03}px ${s * .05}px rgba(0,0,0,.55)) drop-shadow(0 0 ${s * .06}px ${VAT[tv].q})` });
+          el.innerHTML = `<svg viewBox="0 0 200 200" width="${s}" height="${s}" style="overflow:visible">${VAT[tv].ve(id)}</svg>`;
+          return { ten: tv, el, g: el.firstChild, x0: x * W0 - s / 2, y0: y * H0 - s / 2, s };
+        });
+        const x0 = Math.min(0, ...vat.map((v) => v.x0)), y0 = Math.min(0, ...vat.map((v) => v.y0));
+        const x1 = Math.max(W0, ...vat.map((v) => v.x0 + v.s)), y1 = Math.max(H0, ...vat.map((v) => v.y0 + v.s));
+        [...khoi.children].forEach((e) => { e.style.left = `${parseFloat(e.style.left) - x0}px`; e.style.top = `${parseFloat(e.style.top) - y0}px`; });
+        khoi.style.width = `${x1 - x0}px`; khoi.style.height = `${y1 - y0}px`;
+        return { khoi, hang: ra, vat };
       }
 
       async function dung() {
@@ -172,7 +190,12 @@
           const vao = { left: "flex-start", top: "flex-start", right: "flex-end", bottom: "flex-end", center: "center" };
           if (dat !== "giua") Object.assign(o.style, { justifyContent: vao[ngang], alignItems: vao[doc], padding: `${H > W ? H * .12 : le}px ${le}px` });
           gsap.set(k.khoi, { scale: tl0, transformOrigin: `${ngang} ${doc}` });
-          if (CANH.tinh) return;
+          if (CANH.tinh) {   // anh tinh: vat o tu the dep sau khi vao (tien da xoe, sao da xoay)
+            const tv = gsap.timeline({ paused: true });
+            k.vat.forEach((v) => VAT[v.ten].dong(tv, v.g, 0, 4));
+            tv.seek(1.35); tv.kill();   // giu nguyen tu the, bo timeline phu de bo kiem khong thay hoat anh treo
+            return;
+          }
           let t = NHIP.T;
           k.hang.forEach((lan) => lan.forEach((m) => {
             const px = m.h * .5;
@@ -191,6 +214,8 @@
             }
             t += NHIP.cach;
           }));
+          // vat vao sau manh chu dau tien, chuyen dong lap den truoc luc ra
+          k.vat.forEach((v, i) => VAT[v.ten].dong(tl, v.g, NHIP.vat + i * .25, D - NHIP.ra));
           const tq = t + .35;
           k.hang.flat().filter((m) => !m.icon && !m.ky).forEach((m) => tl.fromTo(m.quet, { attr: { x1: -220, x2: -40 } }, { attr: { x1: m.w + 40, x2: m.w + 220 }, duration: NHIP.quet, ease: "power1.inOut" }, tq));
           // giu: phong rat nhe de hinh khong chet; ra: thu lai va mo

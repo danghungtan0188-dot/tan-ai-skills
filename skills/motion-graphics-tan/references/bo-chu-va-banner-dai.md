@@ -1,13 +1,13 @@
-# Bộ chữ 50 kiểu và banner truyền hình 14 loại
+# Bộ chữ 63 kiểu và banner truyền hình 14 loại
 
 Dùng hai bộ này **trước** khi tự vẽ thẻ chữ hay banner mới. Không giao banner đơn điệu: một màu phẳng, một dòng chữ, không lớp, không chuyển động.
 
-## Bộ chữ 50 kiểu (`scripts/bo_chu.py`)
+## Bộ chữ 63 kiểu (`scripts/bo_chu.py`)
 
-Chữ nhiều lớp kiểu gói chữ CapCut: nét bút ký chồng chữ in đậm, mặt chuyển màu kim loại, quang sáng, vệt sáng quét, băng nền vàng/xanh/đỏ/cam, biểu tượng nét, gạch bay, vòng khoanh. Xem cả bộ: `assets/bo-chu/bang-1.jpg` … `bang-4.jpg`.
+Chữ nhiều lớp kiểu gói chữ CapCut: nét bút ký chồng chữ in đậm, mặt chuyển màu kim loại, quang sáng, vệt sáng quét, băng nền vàng/xanh/đỏ/cam, biểu tượng nét, gạch bay, vòng khoanh. Xem cả bộ: `assets/bo-chu/bang-1.jpg` … `bang-5.jpg` (bảng 5: 13 kiểu kèm vật trang trí).
 
 ```bash
-python bo_chu.py --ds                                                        # 50 kiểu, dùng khi nào, số mảnh chữ
+python bo_chu.py --ds                                                        # 63 kiểu, dùng khi nào, số mảnh chữ
 python bo_chu.py que-huong --chu "Đậm chất|MIỀN TÂY|trong từng khung hình"    # .mov nền trong suốt + tiếng
 python bo_chu.py dac-dia --png                                               # ảnh trong suốt làm thumbnail
 python bo_chu.py 5-buoc --chu "3|việc/cần làm|trong hôm nay" --doc --xem      # khổ dọc, chạy khô
@@ -21,6 +21,16 @@ python bo_chu.py 5-buoc --chu "3|việc/cần làm|trong hôm nay" --doc --xem  
 | Con số, tiền | `10-ty`, `gia-tien`, `tri-gia`, `can-2`, `5-buoc`, `1-can-ho` |
 | Hướng dẫn, hỏi đáp | `de-dang`, `tai-sao`, `3-hieu-ung`, `edit-video`, `an-toan` |
 | Khuyến mãi, sản phẩm | `uu-dai-vang`, `hang-c`, `am-thuc`, `danh-thuc`, `tang` |
+| Chữ kèm vật trang trí (bảng `bang-5.jpg`) | `chia-khoa`, `tan-tam` (vương miện), `3-phut` (sao), `nang-tam` (bướm), `buoc-di` (cờ vua), `tam-nhin` (con mắt), `thanh-toan` (xấp tiền), `toi-uu` (đồng hồ), `3-buoc` (ô số), `vinh-danh` (cúp), `khoi-nghiep` (tên lửa), `lan-toa` (trái tim), `thong-bao` (loa) |
+
+### Vật trang trí (13 kiểu cuối)
+
+12 vật vẽ hoàn toàn bằng SVG trong `assets/bo-chu/vat.js`, không lấy hình của ai. Mỗi vật có cách vào riêng và chuyển động trong lúc giữ chữ: chìa khóa xoay rồi đung đưa, vương miện rơi nảy, bướm bay vào vỗ cánh, sao xoay, cờ vua trồi lên, mắt mở ra rồi chớp, tiền xòe quạt, kim đồng hồ chạy, cúp bật, tên lửa bay vào có lửa phụt, tim đập, loa phát sóng. Có lấp lánh nhỏ và tiếng "vút + pop" lúc vật vào.
+
+- Gắn vật vào kiểu: thêm `"v": [["ten-vat", x, y, co, lop]]` trong `kieu.json`. `x`, `y` là tâm vật theo phần của khối chữ (0–1, ra ngoài được), `co` là cạnh vật theo phần chiều cao khối chữ, `lop` 0 = sau chữ, 1 = trước chữ. Khối tự nới để cả cụm vẫn nằm trọn trong khung.
+- Vật không được đè lên nét chữ chính: soi `--bang` sau mỗi lần đổi vị trí.
+- Vật mới: thêm một mục vào `vat.js` (`q` màu quang, `ve` khung 200×200, `dong` chuyển động). Lặp phải đếm hữu hạn (không `repeat: -1`).
+- Tin buồn: không dùng vật trang trí.
 
 - Khoảng cách dòng **tự tính theo mực thật** của từng chữ, nên thay chữ gì cũng không mất dấu tiếng Việt. Đừng chỉnh tay cho chữ đè lên nhau.
 - **Cảnh có người: không để chữ giữa khung.** Dùng `--dat tren-trai` (hoặc `duoi`, `phai`…), `--rong 0.4`, rồi thử `--png --nen khung.jpg` trên khung hình thật. Mẫu thử đầu tiên để giữa khung đã che mặt người nói và tượng Bác.
