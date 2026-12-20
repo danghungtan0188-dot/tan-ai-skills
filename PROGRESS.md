@@ -12,6 +12,7 @@ Cập nhật: 2026-11-20. Đầu mỗi phiên đọc file này; cuối phiên ("
   25/10) **xanh**. Xem lại bằng `gh run list --workflow test.yml`.
 
 ## Đã làm gần đây
+- 20/12: **64 sticker emoji động** (`skills/hieu-ung-video/scripts/sticker.py`): Microsoft Fluent Emoji, giấy phép MIT (đã đọc LICENSE gốc, ghim commit 1ffb34c), mỗi emoji có bản 3D PNG + phẳng SVG (2,2 MB). 6 kiểu: bật, nảy, trôi, lắc, xoay, tĩnh; nhiều sticker một lần render, `--xem`. `tai_sticker.py` tải lại có kiểm an toàn (PNG đúng định dạng, SVG không có mã chạy hay liên kết ngoài). 6 test, có render thật (thử phá vị trí và giờ: test bắt được). Sổ tài nguyên lên 453 mục. Chưa dùng trên video thật; chưa có Lottie.
 - 20/12: **20 kiểu phụ đề** (`skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phu_de_kieu.py`, ASS/libass): bản tin, hộp tối, karaoke, tô từ, bút dạ quang, nảy từ, từng chữ, một chữ to, neon… từ JSON whisper hoặc SRT; 2 dòng tối đa, chia đều câu (không chữ mồ côi), khung dọc chữ to + đẩy khỏi vùng nút bấm; `--video` đốt vào video. 11 test (có render thật kiểm chữ trong khung, test được thử phá để chắc bắt lỗi). Sổ tài nguyên lên 389 mục. Chưa dùng trên video thật.
 - 20/12: **Sổ tài nguyên chung + 20 LUT tự làm** (`tai-nguyen/`). `so_tai_nguyen.py` gom 369 mục, 8 nhóm kiểu CapCut (đếm từ file dữ liệu thật), lệnh `tim` có dấu/không dấu. `ap_lut.py` tạo .cube từ công thức ffmpeg (CC0, .cube không lưu git), áp LUT có `--manh`, bảng xem thử `lut/xem/bang.jpg`. Test 10 bài đạt. Chưa thử trên video thật; chưa tải LUT ngoài (chờ duyệt nguồn).
 
