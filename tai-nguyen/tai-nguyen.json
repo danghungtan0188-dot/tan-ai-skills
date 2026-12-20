@@ -12,7 +12,7 @@
  },
  "dem": {
   "chu": 121,
-  "sticker": 34,
+  "sticker": 98,
   "hieu-ung": 29,
   "chuyen-canh": 34,
   "phu-de": 27,
@@ -2821,6 +2821,1027 @@
    "giay_phep": "Tự làm trong repo",
    "lenh": "presets.sticker_overlay(...) hoặc scripts/icons.py",
    "xem": "skills/chuyen-gia-edit-video-tan/assets/broadcast/icons/website.svg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/cuoi",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "cuoi",
+   "mo_ta": "mặt cười tươi",
+   "the": [
+    "cuoi",
+    "mat",
+    "tuoi"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cuoi.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cuoi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/cuoi-ra-nuoc-mat",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "cuoi-ra-nuoc-mat",
+   "mo_ta": "cười ra nước mắt",
+   "the": [
+    "cuoi",
+    "mat",
+    "nuoc",
+    "ra"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cuoi-ra-nuoc-mat.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cuoi-ra-nuoc-mat,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/yeu-thich",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "yeu-thich",
+   "mo_ta": "mắt trái tim",
+   "the": [
+    "mat",
+    "thich",
+    "tim",
+    "trai",
+    "yeu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/yeu-thich.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan yeu-thich,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/ngac-nhien",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "ngac-nhien",
+   "mo_ta": "ngạc nhiên",
+   "the": [
+    "ngac",
+    "nhien"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/ngac-nhien.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ngac-nhien,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/suy-nghi",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "suy-nghi",
+   "mo_ta": "suy nghĩ",
+   "the": [
+    "nghi",
+    "suy"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/suy-nghi.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan suy-nghi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/buon",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "buon",
+   "mo_ta": "buồn, khóc",
+   "the": [
+    "buon",
+    "khoc"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/buon.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan buon,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/soc",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "soc",
+   "mo_ta": "sốc, nổ não",
+   "the": [
+    "nao",
+    "no",
+    "soc"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/soc.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan soc,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/ngau",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "ngau",
+   "mo_ta": "ngầu, kính râm",
+   "the": [
+    "kinh",
+    "ngau",
+    "ram"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/ngau.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ngau,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/an-tuong",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "an-tuong",
+   "mo_ta": "mắt sao, ấn tượng",
+   "the": [
+    "an",
+    "mat",
+    "sao",
+    "tuong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/an-tuong.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan an-tuong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/tuc-gian",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "tuc-gian",
+   "mo_ta": "tức giận",
+   "the": [
+    "gian",
+    "tuc"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/tuc-gian.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan tuc-gian,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/lo-lang",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "lo-lang",
+   "mo_ta": "lo lắng",
+   "the": [
+    "lang",
+    "lo"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/lo-lang.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan lo-lang,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-cam-xuc/tim-do",
+   "nhom": "sticker",
+   "loai": "emoji-cam-xuc",
+   "ten": "tim-do",
+   "mo_ta": "trái tim đỏ",
+   "the": [
+    "do",
+    "tim",
+    "trai"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/tim-do.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan tim-do,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/like",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "like",
+   "mo_ta": "like, đồng ý",
+   "the": [
+    "dong",
+    "like",
+    "y"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/like.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan like,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/vo-tay",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "vo-tay",
+   "mo_ta": "vỗ tay",
+   "the": [
+    "tay",
+    "vo"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/vo-tay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan vo-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/chap-tay",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "chap-tay",
+   "mo_ta": "chắp tay, cảm ơn",
+   "the": [
+    "cam",
+    "chap",
+    "on",
+    "tay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/chap-tay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan chap-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/bat-tay",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "bat-tay",
+   "mo_ta": "bắt tay, hợp tác",
+   "the": [
+    "bat",
+    "hop",
+    "tac",
+    "tay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/bat-tay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan bat-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/chi-xuong",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "chi-xuong",
+   "mo_ta": "tay chỉ xuống",
+   "the": [
+    "chi",
+    "tay",
+    "xuong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/chi-xuong.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan chi-xuong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/chi-phai",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "chi-phai",
+   "mo_ta": "tay chỉ sang phải",
+   "the": [
+    "chi",
+    "phai",
+    "sang",
+    "tay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/chi-phai.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan chi-phai,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/gio-tay",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "gio-tay",
+   "mo_ta": "giơ hai tay",
+   "the": [
+    "gio",
+    "hai",
+    "tay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/gio-tay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan gio-tay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-ban-tay/co-bap",
+   "nhom": "sticker",
+   "loai": "emoji-ban-tay",
+   "ten": "co-bap",
+   "mo_ta": "cơ bắp, quyết tâm",
+   "the": [
+    "bap",
+    "co",
+    "quyet",
+    "tam"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/co-bap.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan co-bap,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/phao-giay",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "phao-giay",
+   "mo_ta": "pháo giấy, chúc mừng",
+   "the": [
+    "chuc",
+    "giay",
+    "mung",
+    "phao"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/phao-giay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan phao-giay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/phao-hoa",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "phao-hoa",
+   "mo_ta": "pháo hoa",
+   "the": [
+    "hoa",
+    "phao"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/phao-hoa.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan phao-hoa,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/lap-lanh",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "lap-lanh",
+   "mo_ta": "lấp lánh",
+   "the": [
+    "lanh",
+    "lap"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/lap-lanh.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan lap-lanh,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/cup",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "cup",
+   "mo_ta": "cúp",
+   "the": [
+    "cup"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cup.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cup,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/huy-chuong",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "huy-chuong",
+   "mo_ta": "huy chương vàng",
+   "the": [
+    "chuong",
+    "huy",
+    "vang"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/huy-chuong.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan huy-chuong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/qua",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "qua",
+   "mo_ta": "quà tặng",
+   "the": [
+    "qua",
+    "tang"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/qua.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan qua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/bong-bay",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "bong-bay",
+   "mo_ta": "bóng bay",
+   "the": [
+    "bay",
+    "bong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/bong-bay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan bong-bay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/bao-li-xi",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "bao-li-xi",
+   "mo_ta": "bao lì xì, Tết",
+   "the": [
+    "bao",
+    "li",
+    "tet",
+    "xi"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/bao-li-xi.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan bao-li-xi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/hoa-mai",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "hoa-mai",
+   "mo_ta": "hoa vàng, mùa xuân",
+   "the": [
+    "hoa",
+    "mai",
+    "mua",
+    "vang",
+    "xuan"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/hoa-mai.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan hoa-mai,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-le-hoi/ngoi-sao",
+   "nhom": "sticker",
+   "loai": "emoji-le-hoi",
+   "ten": "ngoi-sao",
+   "mo_ta": "ngôi sao",
+   "the": [
+    "ngoi",
+    "sao"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/ngoi-sao.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ngoi-sao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/lua",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "lua",
+   "mo_ta": "lửa, nóng, hot",
+   "the": [
+    "hot",
+    "lua",
+    "nong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/lua.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan lua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/canh-bao",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "canh-bao",
+   "mo_ta": "cảnh báo",
+   "the": [
+    "bao",
+    "canh"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/canh-bao.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan canh-bao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/cam",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "cam",
+   "mo_ta": "cấm",
+   "the": [
+    "cam"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cam.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cam,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/den-bao",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "den-bao",
+   "mo_ta": "đèn báo khẩn",
+   "the": [
+    "bao",
+    "den",
+    "khan"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/den-bao.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan den-bao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/loa",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "loa",
+   "mo_ta": "loa, thông báo",
+   "the": [
+    "bao",
+    "loa",
+    "thong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/loa.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan loa,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/bao",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "bao",
+   "mo_ta": "báo, tin tức",
+   "the": [
+    "bao",
+    "tin",
+    "tuc"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/bao.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan bao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/micro",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "micro",
+   "mo_ta": "micro, phỏng vấn",
+   "the": [
+    "micro",
+    "phong",
+    "van"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/micro.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan micro,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/may-quay",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "may-quay",
+   "mo_ta": "máy quay",
+   "the": [
+    "may",
+    "quay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/may-quay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan may-quay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/dau-tich",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "dau-tich",
+   "mo_ta": "dấu tích đúng",
+   "the": [
+    "dau",
+    "dung",
+    "tich"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/dau-tich.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dau-tich,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/dau-x",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "dau-x",
+   "mo_ta": "dấu X sai",
+   "the": [
+    "dau",
+    "sai",
+    "x"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/dau-x.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dau-x,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/cham-hoi",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "cham-hoi",
+   "mo_ta": "dấu hỏi",
+   "the": [
+    "cham",
+    "dau",
+    "hoi"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cham-hoi.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cham-hoi,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/cham-than",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "cham-than",
+   "mo_ta": "dấu chấm than",
+   "the": [
+    "cham",
+    "dau",
+    "than"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cham-than.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cham-than,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/ghim",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "ghim",
+   "mo_ta": "ghim địa điểm",
+   "the": [
+    "dia",
+    "diem",
+    "ghim"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/ghim.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ghim,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/lich",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "lich",
+   "mo_ta": "lịch, ngày",
+   "the": [
+    "lich",
+    "ngay"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/lich.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan lich,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/dong-ho",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "dong-ho",
+   "mo_ta": "đồng hồ, giờ",
+   "the": [
+    "dong",
+    "gio",
+    "ho"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/dong-ho.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-ho,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-tin-tuc/hop-phieu",
+   "nhom": "sticker",
+   "loai": "emoji-tin-tuc",
+   "ten": "hop-phieu",
+   "mo_ta": "hòm phiếu, bầu cử",
+   "the": [
+    "bau",
+    "cu",
+    "hom",
+    "hop",
+    "phieu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/hop-phieu.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan hop-phieu,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-muoi-ten/muoi-ten-phai",
+   "nhom": "sticker",
+   "loai": "emoji-muoi-ten",
+   "ten": "muoi-ten-phai",
+   "mo_ta": "mũi tên phải",
+   "the": [
+    "mui",
+    "muoi",
+    "phai",
+    "ten"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/muoi-ten-phai.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan muoi-ten-phai,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-muoi-ten/muoi-ten-xuong",
+   "nhom": "sticker",
+   "loai": "emoji-muoi-ten",
+   "ten": "muoi-ten-xuong",
+   "mo_ta": "mũi tên xuống",
+   "the": [
+    "mui",
+    "muoi",
+    "ten",
+    "xuong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/muoi-ten-xuong.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan muoi-ten-xuong,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-muoi-ten/muoi-ten-len",
+   "nhom": "sticker",
+   "loai": "emoji-muoi-ten",
+   "ten": "muoi-ten-len",
+   "mo_ta": "mũi tên lên",
+   "the": [
+    "len",
+    "mui",
+    "muoi",
+    "ten"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/muoi-ten-len.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan muoi-ten-len,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-muoi-ten/muc-tieu",
+   "nhom": "sticker",
+   "loai": "emoji-muoi-ten",
+   "ten": "muc-tieu",
+   "mo_ta": "trúng đích, mục tiêu",
+   "the": [
+    "dich",
+    "muc",
+    "tieu",
+    "trung"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/muc-tieu.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan muc-tieu,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/lua-gao",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "lua-gao",
+   "mo_ta": "bông lúa",
+   "the": [
+    "bong",
+    "gao",
+    "lua"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/lua-gao.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan lua-gao,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/cay-non",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "cay-non",
+   "mo_ta": "cây non",
+   "the": [
+    "cay",
+    "non"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/cay-non.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan cay-non,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/may-keo",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "may-keo",
+   "mo_ta": "máy cày",
+   "the": [
+    "cay",
+    "keo",
+    "may"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/may-keo.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan may-keo,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/nha",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "nha",
+   "mo_ta": "nhà có vườn",
+   "the": [
+    "co",
+    "nha",
+    "vuon"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/nha.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan nha,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/truong-hoc",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "truong-hoc",
+   "mo_ta": "trường học",
+   "the": [
+    "hoc",
+    "truong"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/truong-hoc.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan truong-hoc,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/benh-vien",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "benh-vien",
+   "mo_ta": "bệnh viện",
+   "the": [
+    "benh",
+    "vien"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/benh-vien.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan benh-vien,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/ca",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "ca",
+   "mo_ta": "cá",
+   "the": [
+    "ca"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/ca.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ca,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-dia-phuong/xoai",
+   "nhom": "sticker",
+   "loai": "emoji-dia-phuong",
+   "ten": "xoai",
+   "mo_ta": "xoài, trái cây",
+   "the": [
+    "cay",
+    "trai",
+    "xoai"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/xoai.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan xoai,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-so-lieu/tien",
+   "nhom": "sticker",
+   "loai": "emoji-so-lieu",
+   "ten": "tien",
+   "mo_ta": "túi tiền",
+   "the": [
+    "tien",
+    "tui"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/tien.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan tien,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-so-lieu/tien-bay",
+   "nhom": "sticker",
+   "loai": "emoji-so-lieu",
+   "ten": "tien-bay",
+   "mo_ta": "tiền bay, chi tiêu",
+   "the": [
+    "bay",
+    "chi",
+    "tien",
+    "tieu"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/tien-bay.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan tien-bay,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-so-lieu/tang",
+   "nhom": "sticker",
+   "loai": "emoji-so-lieu",
+   "ten": "tang",
+   "mo_ta": "biểu đồ tăng",
+   "the": [
+    "bieu",
+    "do",
+    "tang"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/tang.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan tang,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-so-lieu/giam",
+   "nhom": "sticker",
+   "loai": "emoji-so-lieu",
+   "ten": "giam",
+   "mo_ta": "biểu đồ giảm",
+   "the": [
+    "bieu",
+    "do",
+    "giam"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/giam.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan giam,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-so-lieu/bong-den",
+   "nhom": "sticker",
+   "loai": "emoji-so-lieu",
+   "ten": "bong-den",
+   "mo_ta": "bóng đèn, ý tưởng",
+   "the": [
+    "bong",
+    "den",
+    "tuong",
+    "y"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/bong-den.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan bong-den,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
+  },
+  {
+   "id": "sticker/emoji-so-lieu/ten-lua",
+   "nhom": "sticker",
+   "loai": "emoji-so-lieu",
+   "ten": "ten-lua",
+   "mo_ta": "tên lửa, tăng tốc",
+   "the": [
+    "lua",
+    "tang",
+    "ten",
+    "toc"
+   ],
+   "nguon": "skills/hieu-ung-video/assets/sticker/fluent/ten-lua.png",
+   "giay_phep": "MIT (Microsoft Fluent Emoji)",
+   "lenh": "python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan ten-lua,0.85,0.25,180,1,3.5,bat",
+   "xem": "skills/hieu-ung-video/assets/sticker/bang.jpg"
   },
   {
    "id": "sticker/vat-dong/chia-khoa",
