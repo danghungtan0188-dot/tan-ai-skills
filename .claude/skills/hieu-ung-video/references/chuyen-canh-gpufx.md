@@ -2,7 +2,7 @@
 
 154 chuyển cảnh viết lại bằng shader, mô phỏng chuyển cảnh CapCut cùng tên, từ repo [tqk2811/FFmpegGpuFilter](https://github.com/tqk2811/FFmpegGpuFilter) (MIT). Đây là bản viết lại, không phải tài nguyên gốc của CapCut. Ảnh đi kèm 7 hiệu ứng có giấy phép riêng (CC0, OFL, phạm vi công cộng), ghi trong thư mục `textures/` của từng hiệu ứng.
 
-**Chưa chạy được trên máy này.** Tác giả chỉ thử trên Windows với NVIDIA RTX 4060 và Intel UHD (card của máy này là Intel UHD). Lần đầu dùng: thử một chuyển cảnh giữa 2 clip vài giây, xem máy có nóng không rồi mới dùng thật.
+**Chưa chạy trên máy này.** Tác giả chỉ thử trên Windows với NVIDIA RTX 4060 và Intel UHD (card của máy này là Intel UHD). Lần đầu dùng: thử một chuyển cảnh giữa 2 clip vài giây, xem máy có nóng không rồi mới dùng thật.
 
 **21/12/2026:** đã tải bản `0dd96cb` (`ffmpeg-gpufx-win64.zip`, 81 MB, SHA-256 khớp GitHub) vào `D:\tools\ffmpeg-gpufx\` (thư mục riêng, không thay ffmpeg đang dùng). **Windows chặn không cho chạy**: `ffmpeg.exe` thoát mã `0xC0E90002`, là chính sách bảo vệ ứng dụng (Smart App Control) chặn file chưa ký. AI không được tắt lớp bảo vệ này. Muốn dùng, người dùng tự chọn một trong ba:
 
