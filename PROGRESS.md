@@ -12,6 +12,7 @@ Cập nhật: 2026-11-20. Đầu mỗi phiên đọc file này; cuối phiên ("
   25/10) **xanh**. Xem lại bằng `gh run list --workflow test.yml`.
 
 ## Đã làm gần đây
+- 20/12: **Sổ tài nguyên chung + 20 LUT tự làm** (\	ai-nguyen/\). \so_tai_nguyen.py\ gom 369 mục, 8 nhóm kiểu CapCut (đếm từ file dữ liệu thật), lệnh \	im\ có dấu/không dấu. \p_lut.py\ tạo .cube từ công thức ffmpeg (CC0, .cube không lưu git), áp LUT có \--manh\, bảng xem thử \lut/xem/bang.jpg\. Test 10 bài đạt. Chưa thử trên video thật; chưa tải LUT ngoài (chờ duyệt nguồn).
 
 | Ngày | Việc |
 |---|---|
