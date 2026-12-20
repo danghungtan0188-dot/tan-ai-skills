@@ -1,4 +1,4 @@
-"""Bo chu 50 kieu va banner truyen hinh 14 loai (motion-graphics-tan): du lieu khop khung, font du dau Viet, tieng trong the, chay kho khong ghi.
+"""Bo chu 63 kieu va banner truyen hinh 14 loai (motion-graphics-tan): du lieu khop khung, font du dau Viet, tieng trong the, chay kho khong ghi.
 
 Khong render video (CI khong co trinh duyet): soi hinh bang --bang truoc khi giao.
 """
@@ -38,8 +38,33 @@ def chay(mod, *a):
 
 
 class TestBoChu(unittest.TestCase):
-    def test_du_50_kieu_va_chi_dung_font_mau_da_khai(self):
-        self.assertEqual(len(bc.BO), 50)
+    def test_vat_trang_tri_co_that_va_nam_gan_chu(self):
+        vat_js = (TS / "assets" / "bo-chu" / "vat.js").read_text(encoding="utf-8")
+        ten = set(re.findall(r'^    "([a-z-]+)": \{', vat_js, re.M))
+        self.assertEqual(len(ten), 12)
+        dung = set()
+        for k, v in bc.BO.items():
+            for tv, x, y, co, lop in v.get("v", []):
+                with self.subTest(k=k, vat=tv):
+                    self.assertIn(tv, ten)
+                    self.assertTrue(-.5 <= x <= 1.5 and -.5 <= y <= 1.5 and .2 <= co <= 1.5)
+                    self.assertIn(lop, (0, 1))
+                    dung.add(tv)
+        self.assertEqual(dung, ten, "vat nao cung phai co it nhat mot kieu dung")
+        # chuyen dong lap phai dem huu han, render moi tat dinh
+        self.assertNotIn("repeat: -1", vat_js)
+
+    def test_vat_duoc_chen_va_co_tieng(self):
+        h = bc.dung_html({"o": [{"kieu": "thanh-toan"}]}, 4, False)
+        self.assertNotIn("/*VAT*/", h)
+        self.assertIn('"dong-ho"', h)
+        ke = bc.ke_am("thanh-toan", bc.doc_chu("thanh-toan", None), 4)
+        self.assertIn("vat", [x for _, x in ke])
+        self.assertEqual(ke, sorted(ke))
+        self.assertNotIn("vat", [x for _, x in bc.ke_am("que-huong", bc.doc_chu("que-huong", None), 4)])
+
+    def test_du_63_kieu_va_chi_dung_font_mau_da_khai(self):
+        self.assertEqual(len(bc.BO), 63)
         font, mau, hop = khoa(H_CHU, "FONT"), khoa(H_CHU, "MAU"), khoa(H_CHU, "HOP")
         for k, v in bc.BO.items():
             for al, _, _, ds in v["h"]:

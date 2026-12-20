@@ -1,11 +1,12 @@
-"""Bo chu nhieu lop kieu goi chu CapCut (assets/bo-chu, 50 kieu): net but + chu in, mat kim loai, quang sang, vet sang quet. Du dau tieng Viet.
+"""Bo chu nhieu lop kieu goi chu CapCut (assets/bo-chu, 63 kieu): net but + chu in, mat kim loai, quang sang, vet sang quet. Du dau tieng Viet.
+12 kieu cuoi co vat trang tri ve bang code (assets/bo-chu/vat.js): chia khoa, vuong mien, buom, sao, co vua, mat, tien, dong ho, cup, ten lua, tim, loa.
 
-    python bo_chu.py --ds                                                         # 50 kieu va dung khi nao
+    python bo_chu.py --ds                                                         # 63 kieu va dung khi nao
     python bo_chu.py que-huong --chu "Đậm chất|MIỀN TÂY|trong từng khung hình"     # .mov nen trong suot + tieng
     python bo_chu.py dac-dia --png                                                # anh tinh trong suot (thumbnail)
     python bo_chu.py que-huong --dat tren-trai --png --nen khung.jpg               # thu cho dat tren khung hinh that: khong che mat
     python bo_chu.py tin-nong --doc --giay 5 --xem                                # kho doc, chay kho
-    python bo_chu.py --bang [--ra thu-muc]                                        # bang xem truoc ca 50 kieu
+    python bo_chu.py --bang [--ra thu-muc]                                        # bang xem truoc ca 63 kieu
 
 --chu: cac manh chu theo thu tu, ngan bang dau |. Bo bot manh nao thi de trong giua hai dau |. Manh hai dong ghi bang dau /.
 Chi render tren may, 1 trinh duyet, khong GPU. Ket qua mac dinh o thu muc tam.
@@ -53,6 +54,7 @@ def dung_html(canh: dict, giay: float, doc: bool, nen: str = "transparent") -> s
     font = (GOC / "fonts" / "font-face.css").read_text(encoding="utf-8") + "\n".join(x for f in MUON for x in chung[f])
     h = (GOC / "index.html").read_text(encoding="utf-8")
     h = h.replace("/*FONTS*/", font, 1).replace("/*KIEU*/{}", json.dumps(BO, ensure_ascii=False), 1)
+    h = h.replace("/*VAT*/", (GOC / "vat.js").read_text(encoding="utf-8"), 1)
     h = h.replace("/*CANH*/{}", json.dumps(canh, ensure_ascii=False).replace("</", "<\\/"), 1).replace("--nen: transparent", f"--nen: {nen}", 1)
     if doc:
         h = h.replace('data-width="1920" data-height="1080"', 'data-width="1080" data-height="1920"')
@@ -90,7 +92,9 @@ def ke_am(kieu: str, chu: list[str], giay: float) -> list[tuple[float, str]]:
             ten = "but" if icon or m[0][:2] in ("ky", "co") else "hop" if tc.get("hop") else "vut"
             ra.append((round(t, 3), ten))
             t += n["cach"]
+    ra += [(round(n["vat"] + j * .25, 3), "vat") for j in range(len(BO[kieu].get("v", [])))]
     ra += [(round(t + .35 + n["quet"] * .35, 3), "chuong"), (round(giay - n["ra"], 3), "ra")]
+    ra.sort()
     return [(x, y) for x, y in ra if x < giay]
 
 
@@ -106,6 +110,9 @@ def tieng(ke: list[tuple[float, str]], giay: float, wav: Path) -> None:
         elif ten == "hop":
             mix.put(t, whoosh(.35, 400, 3000, peak=.6), .16, -.3)
             mix.put(t + .16, pop(990., 520.), .12, .2)
+        elif ten == "vat":   # vat trang tri bat vao: vut ngan + pop tron
+            mix.put(t, whoosh(.3, 500, 2200, peak=.5), .12, .3)
+            mix.put(t + .22, pop(660., 330., .2), .14, .3)
         elif ten == "chuong":
             mix.put(t, chime([783.99, 1046.5, 1318.5], dur=1.3, tau=.45), .07, .2)
         else:
