@@ -70,6 +70,48 @@ def tim_duong(cay: list[str], goc: str) -> dict[str, str]:
     return ra
 
 
+TOI_DA_DONG = 2 * 1024 * 1024
+
+
+def webp_dong_an_toan(b: bytes) -> None:
+    """Dung WebP (RIFF....WEBP), co chunk ANIM (anh dong), khong qua 2 MB."""
+    if len(b) > TOI_DA_DONG:
+        raise ValueError("WebP qua lon")
+    if b[:4] != b"RIFF" or b[8:12] != b"WEBP":
+        raise ValueError("khong phai WebP")
+    if b"ANIM" not in b[12:200]:
+        raise ValueError("WebP khong phai anh dong")
+
+
+def tai_noto(xem: bool) -> int:
+    d = json.loads((GOC / "noto-dong.json").read_text(encoding="utf-8"))
+    nguon = d.pop("_nguon")
+    d = {k: v for k, v in d.items() if not k.startswith("_")}
+    thu_muc = GOC / "noto"
+    viec = []
+    for k, v in d.items():
+        if not re.fullmatch(r"[0-9a-f]{4,6}(_[0-9a-f]{4,6})*", v["ma"]):
+            raise ValueError(f"ma emoji la: {v['ma']!r}")
+        dich = thu_muc / f"{k}.webp"
+        if not dich.exists():
+            viec.append((nguon["url"].format(ma=v["ma"]), dich))
+    print(f"{len(d)} emoji dong ({nguon['giay_phep']}), can tai {len(viec)} file")
+    print(f"Nho ghi nguon: {nguon['ghi_nguon']}")
+    if xem:
+        for u, p in viec[:5]:
+            print(f"  {u} -> {p.name}")
+        return 0
+    thu_muc.mkdir(parents=True, exist_ok=True)
+    tong = 0
+    for u, dich in viec:
+        b = lay(u, TOI_DA_DONG)
+        webp_dong_an_toan(b)
+        dich.write_bytes(b)
+        tong += len(b)
+    print(f"-> {thu_muc}: {len(viec)} file, {tong / 1024 / 1024:.1f} MB (khong dua len git)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     for s in (sys.stdout, sys.stderr):
         try:
@@ -78,7 +120,10 @@ def main(argv: list[str] | None = None) -> int:
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--xem", action="store_true", help="chi liet ke, khong tai")
+    ap.add_argument("--noto", action="store_true", help="tai 44 emoji dong Google Noto (CC BY 4.0) thay vi Fluent")
     a = ap.parse_args(argv)
+    if a.noto:
+        return tai_noto(a.xem)
     nguon, ds = danh_sach()
     sha = nguon["commit"]
     cay = [x["path"] for x in json.loads(lay(API.format(sha=sha), 30 * 1024 * 1024))["tree"] if x["type"] == "blob"]

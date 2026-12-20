@@ -121,6 +121,11 @@ def sticker() -> list[dict]:
             ra.append(muc("sticker", f"emoji-{v['nhom']}", k, v["n"], sd / "fluent" / f"{k}.png",
                           f"python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan {k},0.85,0.25,180,1,3.5,bat",
                           "MIT (Microsoft Fluent Emoji)", sd / "bang.jpg"))
+    for k, v in json.loads((sd / "noto-dong.json").read_text(encoding="utf-8")).items():
+        if not k.startswith("_"):
+            ra.append(muc("sticker", f"emoji-dong-{v['nhom']}", f"dong-{k}", f"{v['n']} (tự chuyển động)", sd / "noto-dong.json",
+                          f"python skills/hieu-ung-video/scripts/sticker.py vao.mp4 ra.mp4 --dan dong-{k},0.85,0.25,180,1,3.5,bat",
+                          "CC BY 4.0 (Google Noto) - phải ghi nguồn", sd / "bang-dong.jpg"))
     vat = (MG / "assets/bo-chu/vat.js").read_text(encoding="utf-8")
     for k in re.findall(r'^    "([a-z-]+)": \{', vat, re.M):
         ra.append(muc("sticker", "vat-dong", k, "vật trang trí SVG có chuyển động, đi kèm bộ chữ", MG / "assets/bo-chu/vat.js",
