@@ -79,7 +79,10 @@ def nhanh(d: Dan, i: int, vao: str, ra: str) -> str:
     if d.kieu == "bat":   # back.out: 0 -> 1.1 -> 1 trong BAT giay
         u = f"clip((t-{bd})/{BAT},0,1)"
         s = f"(1+2.70158*pow({u}-1,3)+1.70158*pow({u}-1,2))"
-        f.append(f"scale=w='max(2,{co}*{s})':h=-1:eval=frame")
+        # khung ra co dinh (pad): ffmpeg moi bao loi khi overlay nhan anh doi kich thuoc tung khung
+        hop = int(co * 1.12) + 2
+        f.append(f"scale=w='max(2,{co}*{s})':h='max(2,{co}*{s})':force_original_aspect_ratio=decrease:eval=frame")
+        f.append(f"pad=w={hop}:h={hop}:x='(ow-iw)/2':y='(oh-ih)/2':color=black@0:eval=frame")
     else:
         f.append(f"scale={co}:-1")
     if d.kieu in ("lac", "xoay"):
