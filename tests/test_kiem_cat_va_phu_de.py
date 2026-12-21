@@ -125,6 +125,25 @@ class TestDungVideo(unittest.TestCase):
         self.assertIn("kiem_diem_cat.py", self.NOI_DUNG)
         self.assertIn("kiem_phu_de_ocr.py", self.NOI_DUNG)
 
+    def test_khung_mau_sau_cong_1_truoc_khi_dung(self):
+        nd = self.NOI_DUNG
+        self.assertLess(nd.index("CỔNG DUYỆT 1"), nd.index("KHUNG MẪU"))
+        self.assertLess(nd.index("KHUNG MẪU"), nd.index("## 4. Dựng"))
+        for chu in ("mở đầu", "nội dung chính", "kết", "khung-mau.jpg", "KHUNG MẪU:"):
+            self.assertIn(chu, nd)
+
+    def test_soat_nguoi_xem_truoc_cong_2(self):
+        nd = self.NOI_DUNG
+        self.assertLess(nd.index("Soát như người xem lướt"), nd.index("## ■ CỔNG DUYỆT 2"))
+        for chu in ("trước giây thứ 5", "3 phương án caption", "3 tiêu đề ảnh bìa", "look.py", "SOÁT NGƯỜI XEM:"):
+            self.assertIn(chu, nd)
+
+    def test_gop_y_theo_moc_giay_chi_sua_doan_duoc_gop_y(self):
+        cong2 = self.NOI_DUNG.split("## ■ CỔNG DUYỆT 2")[1]
+        for chu in ("Góp ý theo mốc giây", "gop-y.json", "giữ nguyên mọi phần khác", "danh sách thay đổi theo từng mốc"):
+            self.assertIn(chu, cong2)
+        self.assertTrue((GOC / "skills/motion-graphics-tan/scripts/look.py").exists())
+
 
 class TestCanhTheoMucDich(unittest.TestCase):
     def test_moi_the_ton_tai_va_du_20_phong_cach(self):

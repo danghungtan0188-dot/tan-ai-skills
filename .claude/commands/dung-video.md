@@ -101,6 +101,19 @@ Rồi **dừng lượt**: chưa ghép, chưa render.
 Chỉ đi thẳng qua cổng 1 khi gợi ý nói rõ "tự động luôn / không cần duyệt" **và** `unknowns` rỗng.
 Người dùng đồng ý → `gate_plan: "dong_y"`. Sửa → cập nhật `brief.json`, quay lại bước 3.
 
+## ■ KHUNG MẪU — duyệt phong cách bằng 3 ảnh trước khi dựng hết
+
+Video có **đồ hoạ, chữ, banner, phụ đề kiểu, màu mới** → trước khi dựng, làm **3 ảnh tĩnh** ở đúng khung, đúng
+tư liệu thật: **mở đầu**, **nội dung chính** (cảnh có nhiều chữ/đồ hoạ nhất), **kết**. Mỗi ảnh thể hiện đúng
+màu, phông, bố cục chữ, vị trí logo/banner, vùng an toàn. Chỉ chụp **một khung** mỗi cảnh (không render video),
+gộp thành một ảnh `edit/khung-mau.jpg` có nhãn dưới mỗi khung.
+
+Kiểm trước khi đưa: chữ không che mặt, không nằm ở vùng nút bấm của ứng dụng (9:16: chừa mép dưới ~20%, mép phải ~12%),
+đủ dấu tiếng Việt. Rồi **dừng lượt** để người dùng duyệt. Sửa → sửa đúng khung được góp ý, chụp lại.
+
+Bỏ qua bước này khi: video chỉ cắt ghép giữ nguyên hình (không thêm chữ/đồ hoạ), hoặc gợi ý nói "không cần duyệt".
+Gộp chung với cổng 1 trong **một lượt** được nếu chụp khung nhẹ (không render nặng) — đỡ phải dừng hai lần.
+
 ## 4. Dựng + kiểm tự động
 
 **Mẫu trước:** render đoạn 8–15 giây khó nhất (có đồ hoạ và phụ đề), tự kiểm, sửa xong mới render cả video.
@@ -141,12 +154,31 @@ Script OCR thoát mã 3 = `NOT RUN` (máy thiếu Tesseract tiếng Việt), kh�
 nhiều khung, chỉ mở khung to khi nghi có lỗi hoặc script báo FAIL.
 FAIL → sửa → render lại → kiểm lại, **tối đa 3 vòng**; vẫn FAIL thì dừng và báo người dùng lỗi gì.
 
+**Soát như người xem lướt khó tính** (sau khi QA PASS, trước cổng 2). Xem ảnh nhiều khung + chạy
+`python skills/motion-graphics-tan/scripts/look.py <output>`, rồi ghi `edit/soat-nguoi-xem.md`, **mỗi ý một mốc giây**:
+
+- Giây nào dễ bị lướt đi, vì sao (đứng hình lâu, lời chưa vào việc, cảnh lặp).
+- Chữ nào khó đọc trên điện thoại (nhỏ, mảnh, nền rối, hiện quá nhanh — mỗi dòng cần ≥ 1 giây cho 3–4 chữ).
+- Âm thanh lệch: lời lệch hình, nhạc át giọng, hụt tiếng.
+- Thông điệp chính đã rõ **trước giây thứ 5** chưa.
+- Kết có lời kêu gọi rõ chưa — chỉ với video bán hàng / mạng xã hội; bản tin, phim tài liệu thì bỏ dòng này.
+
+Lỗi sửa được thì sửa luôn (tính vào 3 vòng ở trên). Kèm **3 phương án caption** và **3 tiêu đề ảnh bìa**:
+chỉ dùng sự thật có trong tư liệu/kịch bản, không câu giật tít, không hứa điều video không có.
+
 ## ■ CỔNG DUYỆT 2
 
 Đưa đường dẫn video + kết quả QA + [phiếu thẩm mỹ](evaluations/phieu-tham-my.md) (AI tự xem, không có điểm tổng,
-chỉ để người dùng duyệt nhanh hơn). Hỏi: chấp nhận hay góp ý.
-Góp ý → thêm vào `must_have` / `must_avoid`, `gate_final: "gop_y"`, quay lại bước 3 (kế hoạch mới lại qua cổng 1
-nếu đổi độ dài, cắt bỏ đoạn dài hoặc đổi cửa vào). Chấp nhận → `gate_final: "chap_nhan"`.
+chỉ để người dùng duyệt nhanh hơn) + bảng soát người xem + 3 caption / 3 tiêu đề ảnh bìa. Hỏi: chấp nhận hay góp ý.
+
+**Góp ý theo mốc giây.** Mời người dùng góp ý dạng `giây 0–3: hook chưa mạnh`, `giây 12: chữ hiện nhanh quá`.
+Ghi từng ý vào `edit/gop-y.json` (`[{"giay": "0-3", "gop_y": "...", "sua": "..."}]`). Góp ý không có mốc → tự xác định
+mốc từ video rồi hỏi lại cho chắc. **Chỉ sửa đúng các đoạn được góp ý, giữ nguyên mọi phần khác** (không tiện tay đổi
+màu, nhạc, chữ chỗ khác). Sửa xong render lại, kiểm lại, rồi đưa **danh sách thay đổi theo từng mốc giây**
+(mốc · trước · sau) cùng video mới.
+
+Góp ý chung (không gắn mốc, đổi cả video) → thêm vào `must_have` / `must_avoid`, `gate_final: "gop_y"`, quay lại
+bước 3 (kế hoạch mới lại qua cổng 1 nếu đổi độ dài, cắt bỏ đoạn dài hoặc đổi cửa vào). Chấp nhận → `gate_final: "chap_nhan"`.
 
 ## 5. Rút kinh nghiệm
 
@@ -164,6 +196,7 @@ thành luật / test khi người dùng duyệt.
 ```text
 BẢN YÊU CẦU:  edit/brief.json — <loại>, <cửa vào>, <độ dài>s, <tỉ lệ>
 CỔNG 1:       đồng ý <lúc> | sửa <n> lần
+KHUNG MẪU:    duyệt | sửa <n> lần | bỏ qua (không có đồ hoạ)
 MẪU:          PASS | FAIL | NOT RUN
 ĐIỂM CẮT:     PASS | FAIL | NOT RUN
 NGHE LẠI:     PASS | FAIL | NOT RUN
@@ -171,7 +204,8 @@ CHỚP HÌNH:    PASS | FAIL | NOT RUN
 VIDEO QA:     PASS | FAIL (vòng <n>/3)
 OCR PHỤ ĐỀ:   PASS | FAIL | NOT RUN
 KIỂM HÌNH:    PASS | FAIL | NOT RUN
-CỔNG 2:       chấp nhận | góp ý
+SOÁT NGƯỜI XEM: <n> chỗ dễ lướt, đã sửa <m> | thông điệp rõ trước giây 5: có | chưa
+CỔNG 2:       chấp nhận | góp ý <n> mốc giây
 OUTPUT:       <đường dẫn>
 RÚT KN:       <số bài học đề xuất>
 ```
