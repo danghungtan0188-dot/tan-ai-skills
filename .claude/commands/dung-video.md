@@ -9,6 +9,13 @@ Vòng khép kín ở [docs/harness-video.md](docs/harness-video.md) mục 1. Đ�
 Lệnh này **không tự dựng**: nó hiểu yêu cầu, chọn cửa vào đang có, giữ hai cổng duyệt, rồi giao việc dựng
 cho cửa vào đó. Thư mục làm việc: `<thư mục tư liệu>/edit/` (cạnh tư liệu, không để trong repo).
 
+## 0. Đọc bài học cũ trước khi làm
+
+Người dùng đặt (21/12/2026): mỗi video phải **học cái hay, tránh cái sai** của các video trước. Trước bước 1, đọc
+**20 dòng cuối** của [nhat-ky-ban-tin.md](skills/bien-tap-video-thong-minh-song-ngu-tan/references/nhat-ky-ban-tin.md)
+và [docs/bai-hoc-va-chot-chan.md](docs/bai-hoc-va-chot-chan.md). Chọn các bài học hợp với video này, ghi vào
+`must_have` (cái hay nên giữ) / `must_avoid` (lỗi đã mắc) của `brief.json`, và nêu chúng ở Thẻ cài đặt (mục 🧠).
+
 ## 1. Hiểu yêu cầu → `edit/brief.json`
 
 Viết bản yêu cầu theo `VideoBrief` trong `data-contracts/video.schema.json`. Dùng **đúng khuôn này** —
@@ -94,6 +101,7 @@ _(yêu cầu)_ = người dùng đã nói, _(từ tư liệu)_ = đo được t�
 - 🎨 **Hình:** giữ nguyên màu gốc _(…)_
 - 📐 **Khung:** tỉ lệ, kích thước, FPS _(…)_
 - 📁 **Giao:** đường dẫn file ra _(…)_
+- 🧠 **Bài học áp dụng:** cái hay giữ lại / lỗi cũ phải tránh, lấy từ nhật ký _(…)_
 ```
 
 Rồi **dừng lượt**: chưa ghép, chưa render.
@@ -141,7 +149,34 @@ python "C:/Users/DANG HUNG TAN/Documents/GitHub/tan-ai-skills/scripts/nghe_lai_s
 python "C:/Users/DANG HUNG TAN/Documents/GitHub/tan-ai-skills/scripts/kiem_chop_hinh.py" edit/moc.json
 ```
 
-Làm tiếp các bước còn lại của cửa vào (ghép → màu → đồ hoạ → âm thanh → phụ đề → render) rồi:
+Làm tiếp các bước còn lại của cửa vào (ghép → màu → đồ hoạ → âm thanh → phụ đề) nhưng **render bản nháp nhẹ**
+trước (540p, preset nhanh, `-threads 2`), chưa render bản cuối.
+
+### ■ Chấm như người xem khó tính — đạt ≥ 9/10 mới render bản cuối
+
+Người dùng đặt (21/12/2026): QA như một người xem khó tính, **video đạt 9–9,9/10 mới render**. Gộp luật chấm từng cảnh
+ở [rules/video.md](rules/video.md) mục 2b với góc nhìn người xem lướt.
+
+Soát trên **bản nháp**: ảnh nhiều khung từng cảnh, khung 1080p cắt sát chỗ có chữ, nghe từng câu, chạy
+`python skills/motion-graphics-tan/scripts/look.py <bản nháp>`. Ghi `edit/cham-diem.md`, **mỗi ý một mốc giây**:
+
+1. **Chấm từng cảnh** theo 5 nhóm của rules/video.md mục 2b (Nội dung, Hình, Giọng, Âm thanh, Nhịp và phong cách).
+   Sai tên, chức danh, con số, ngày = cảnh đó 0 điểm.
+2. **Đóng vai người xem lướt khó tính**, trừ điểm khi:
+   - Có giây dễ bị lướt đi: đứng hình lâu, lời chưa vào việc, cảnh lặp. Ghi vì sao.
+   - Chữ khó đọc trên điện thoại: nhỏ, mảnh, nền rối, hiện quá nhanh (mỗi dòng cần ≥ 1 giây cho 3–4 chữ).
+   - Âm thanh lệch: lời lệch hình, nhạc át giọng, hụt tiếng, tiếng bụp ở cú cắt.
+   - Thông điệp chính chưa rõ **trước giây thứ 5**.
+   - Kết thiếu lời kêu gọi rõ. Chỉ xét với video bán hàng / mạng xã hội; bản tin, phim tài liệu bỏ dòng này.
+3. **Điểm cả video** = điểm cảnh thấp nhất, trừ thêm cho lỗi người xem ở mục 2. Không lấy trung bình để che cảnh yếu.
+
+**Chống tự cho điểm cao:** mỗi điểm trừ và mỗi chỗ "đạt" phải có mốc giây và điều nhìn/nghe thấy. Chưa xem/nghe đoạn
+nào thì đoạn đó chưa được chấm, không được tính là đạt. Không bao giờ cho 10/10. Không nâng điểm để qua cổng.
+
+**Dưới 9,0** → sửa đúng cảnh trượt → render nháp lại **chỉ đoạn đó** → chấm lại. Tối đa **3 vòng**. Sau 3 vòng vẫn
+dưới 9,0 thì **không render bản cuối**: dừng, đưa bảng điểm và lỗi còn lại để người dùng chọn hướng.
+
+**Đạt ≥ 9,0** → render bản cuối, rồi kiểm kỹ thuật:
 
 ```bash
 python scripts/video_qa.py <output> --strict --audio
@@ -150,26 +185,17 @@ python "C:/Users/DANG HUNG TAN/Documents/GitHub/tan-ai-skills/scripts/kiem_phu_d
 
 Script OCR thoát mã 3 = `NOT RUN` (máy thiếu Tesseract tiếng Việt), không phải PASS; khi đó soát chữ bằng mắt.
 
-**Xem khung hình** ở các mốc có chữ / đồ hoạ (chữ che mặt, phụ đề ngoài vùng an toàn, hình vỡ): gộp thành một ảnh
-nhiều khung, chỉ mở khung to khi nghi có lỗi hoặc script báo FAIL.
+**Xem khung hình bản cuối** ở các mốc có chữ / đồ hoạ (chữ che mặt, phụ đề ngoài vùng an toàn, hình vỡ): gộp thành
+một ảnh nhiều khung, chỉ mở khung to khi nghi có lỗi hoặc script báo FAIL.
 FAIL → sửa → render lại → kiểm lại, **tối đa 3 vòng**; vẫn FAIL thì dừng và báo người dùng lỗi gì.
 
-**Soát như người xem lướt khó tính** (sau khi QA PASS, trước cổng 2). Xem ảnh nhiều khung + chạy
-`python skills/motion-graphics-tan/scripts/look.py <output>`, rồi ghi `edit/soat-nguoi-xem.md`, **mỗi ý một mốc giây**:
-
-- Giây nào dễ bị lướt đi, vì sao (đứng hình lâu, lời chưa vào việc, cảnh lặp).
-- Chữ nào khó đọc trên điện thoại (nhỏ, mảnh, nền rối, hiện quá nhanh — mỗi dòng cần ≥ 1 giây cho 3–4 chữ).
-- Âm thanh lệch: lời lệch hình, nhạc át giọng, hụt tiếng.
-- Thông điệp chính đã rõ **trước giây thứ 5** chưa.
-- Kết có lời kêu gọi rõ chưa — chỉ với video bán hàng / mạng xã hội; bản tin, phim tài liệu thì bỏ dòng này.
-
-Lỗi sửa được thì sửa luôn (tính vào 3 vòng ở trên). Kèm **3 phương án caption** và **3 tiêu đề ảnh bìa**:
-chỉ dùng sự thật có trong tư liệu/kịch bản, không câu giật tít, không hứa điều video không có.
+Kèm **3 phương án caption** và **3 tiêu đề ảnh bìa**: chỉ dùng sự thật có trong tư liệu/kịch bản, không câu giật tít,
+không hứa điều video không có.
 
 ## ■ CỔNG DUYỆT 2
 
 Đưa đường dẫn video + kết quả QA + [phiếu thẩm mỹ](evaluations/phieu-tham-my.md) (AI tự xem, không có điểm tổng,
-chỉ để người dùng duyệt nhanh hơn) + bảng soát người xem + 3 caption / 3 tiêu đề ảnh bìa. Hỏi: chấp nhận hay góp ý.
+chỉ để người dùng duyệt nhanh hơn) + **bảng điểm từng cảnh** (`edit/cham-diem.md`) + 3 caption / 3 tiêu đề ảnh bìa. Hỏi: chấp nhận hay góp ý.
 
 **Góp ý theo mốc giây.** Mời người dùng góp ý dạng `giây 0–3: hook chưa mạnh`, `giây 12: chữ hiện nhanh quá`.
 Ghi từng ý vào `edit/gop-y.json` (`[{"giay": "0-3", "gop_y": "...", "sua": "..."}]`). Góp ý không có mốc → tự xác định
@@ -182,14 +208,23 @@ bước 3 (kế hoạch mới lại qua cổng 1 nếu đổi độ dài, cắt 
 
 ## 5. Rút kinh nghiệm
 
-Ngay sau khi chấp nhận: chạy `/rut-kinh-nghiem` cho video này. Bài học chỉ là **đề xuất**;
-thành luật / test khi người dùng duyệt.
+**Mỗi video đều phải làm**, ngay khi giao xong (chấp nhận, hoặc dừng giữa chừng vì lỗi): chạy `/rut-kinh-nghiem`.
+Người dùng đã đồng ý (21/12/2026) cho **tự ghi thẳng** vào nhật ký, không chờ duyệt từng dòng:
+
+- **Cái hay** (giữ làm mặc định): thông số chốt được, cách làm người dùng khen, cảnh qua chấm ≥ 9 ngay vòng đầu.
+- **Cái sai** (phải tránh): mọi chỗ phải làm lại, mọi góp ý ở cổng 2 (lấy từ `edit/gop-y.json`), mọi điểm trừ khi tự chấm,
+  lỗi người dùng tự phát hiện mà máy không bắt.
+
+Mỗi bài học phải có số đo thật và chỗ neo (test / script / doc) như `/rut-kinh-nghiem` hướng dẫn. Lỗi máy đáng lẽ bắt
+được → ưu tiên thêm test. Báo người dùng các dòng đã ghi. Riêng file bài học chung `~/.claude/lessons.md` vẫn hỏi
+trước khi ghi.
 
 ## Không được
 
 - Không tự dùng dịch vụ trả phí (HeyGen…) khi gợi ý không nói rõ.
 - Không ghi đè tư liệu gốc; không cắt thời lượng khi `cut_authorized` là `false`.
 - Không báo xong khi QA chưa PASS hoặc người dùng chưa qua cổng 2.
+- Không render bản cuối khi tự chấm dưới 9,0/10.
 
 ## Báo cáo cuối
 
@@ -204,8 +239,10 @@ CHỚP HÌNH:    PASS | FAIL | NOT RUN
 VIDEO QA:     PASS | FAIL (vòng <n>/3)
 OCR PHỤ ĐỀ:   PASS | FAIL | NOT RUN
 KIỂM HÌNH:    PASS | FAIL | NOT RUN
+TỰ CHẤM:      <x,x>/10 trước render cuối (cảnh thấp nhất <y,y>, vòng <n>/3) | dưới 9 → chưa render
 SOÁT NGƯỜI XEM: <n> chỗ dễ lướt, đã sửa <m> | thông điệp rõ trước giây 5: có | chưa
 CỔNG 2:       chấp nhận | góp ý <n> mốc giây
 OUTPUT:       <đường dẫn>
-RÚT KN:       <số bài học đề xuất>
+BÀI HỌC CŨ:   đã áp dụng <n> dòng nhật ký
+RÚT KN:       đã ghi <n> cái hay + <m> cái sai vào nhật ký
 ```

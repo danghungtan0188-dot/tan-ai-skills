@@ -134,9 +134,32 @@ class TestDungVideo(unittest.TestCase):
 
     def test_soat_nguoi_xem_truoc_cong_2(self):
         nd = self.NOI_DUNG
-        self.assertLess(nd.index("Soát như người xem lướt"), nd.index("## ■ CỔNG DUYỆT 2"))
+        self.assertLess(nd.index("Chấm như người xem khó tính"), nd.index("## ■ CỔNG DUYỆT 2"))
         for chu in ("trước giây thứ 5", "3 phương án caption", "3 tiêu đề ảnh bìa", "look.py", "SOÁT NGƯỜI XEM:"):
             self.assertIn(chu, nd)
+
+    def test_cham_9_tren_ban_nhap_truoc_render_cuoi(self):
+        nd = self.NOI_DUNG
+        cham = nd.index("Chấm như người xem khó tính")
+        self.assertLess(nd.index("bản nháp nhẹ"), cham)
+        self.assertLess(cham, nd.index("render bản cuối, rồi kiểm kỹ thuật"))
+        self.assertLess(cham, nd.index("video_qa.py <output>"))
+        for chu in ("≥ 9/10", "Dưới 9,0", "Không bao giờ cho 10/10", "điểm cảnh thấp nhất", "rules/video.md",
+                    "Không render bản cuối khi tự chấm dưới 9,0/10", "TỰ CHẤM:"):
+            self.assertIn(chu, nd)
+        self.assertIn("2b. Tự chấm từng cảnh", (GOC / "rules/video.md").read_text(encoding="utf-8"))
+
+    def test_doc_bai_hoc_cu_va_ghi_bai_hoc_moi_moi_video(self):
+        nd = self.NOI_DUNG
+        self.assertLess(nd.index("## 0. Đọc bài học cũ"), nd.index("## 1. Hiểu yêu cầu"))
+        for chu in ("nhat-ky-ban-tin.md", "bai-hoc-va-chot-chan.md", "Bài học áp dụng", "BÀI HỌC CŨ:"):
+            self.assertIn(chu, nd)
+        rut = nd.split("## 5. Rút kinh nghiệm")[1]
+        for chu in ("Mỗi video đều phải làm", "Cái hay", "Cái sai", "gop-y.json", "/rut-kinh-nghiem"):
+            self.assertIn(chu, rut)
+        for ten in ("docs/bai-hoc-va-chot-chan.md",
+                    "skills/bien-tap-video-thong-minh-song-ngu-tan/references/nhat-ky-ban-tin.md"):
+            self.assertTrue((GOC / ten).exists(), ten)
 
     def test_gop_y_theo_moc_giay_chi_sua_doan_duoc_gop_y(self):
         cong2 = self.NOI_DUNG.split("## ■ CỔNG DUYỆT 2")[1]
