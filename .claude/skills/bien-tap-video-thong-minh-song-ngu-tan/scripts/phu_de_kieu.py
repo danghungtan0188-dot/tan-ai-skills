@@ -6,6 +6,9 @@ tung chu, mot chu to giua khung, neon... tu file moc tung chu (JSON whisper/fast
     python phu_de_kieu.py loi.srt ra.ass --kieu ban-tin-hop
     python phu_de_kieu.py loi.json ra.ass --kieu to-tu-vang --video vao.mp4 --ra-video ra.mp4 [--xem]
     python phu_de_kieu.py --bang bang.jpg [--khung 9:16]                 # bang xem thu ca 20 kieu (chup khung, khong render video)
+    python phu_de_kieu.py vao.mp4 ra.ass --kieu karaoke-vang --ra-video ra.mp4 [--kich-ban loi.txt]
+        # MOT LENH: video -> faster-whisper nghe moc tung chu (ghi ra.loi.json) -> phu de karaoke -> dot vao video.
+        # Co kich ban dung (--kich-ban) thi giu moc whisper, thay chu bang kich ban (ten rieng, so, dau dung).
 
 Dau vao JSON: [{"start","end","text","words":[{"word","start","end"}]}] hoac {"segments": [...]}. Doan khong co "words"
 (hoac SRT) thi chia gio theo do dai chu: XAP XI, chi hop kieu "cau"; muon tung chu khop giong thi lay moc bang whisper.
@@ -119,6 +122,51 @@ def doc_srt(txt: str) -> list[dict]:
 def giay(s: str) -> float:
     h, m, rest = s.replace(",", ".").split(":")
     return int(h) * 3600 + int(m) * 60 + float(rest)
+
+
+DUOI_NGHE = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".wav", ".mp3", ".m4a", ".aac", ".flac"}
+
+
+def nghe(media: Path, mo_hinh: str = "small") -> list[dict]:
+    """Video/âm thanh → [{"start","end","text","words":[{"word","start","end"}]}] bằng faster-whisper (chạy trên máy).
+
+    Mặc định `small` (~460 MB, trong cache Hugging Face): thử 8 s MC, `base` sai 4 chỗ, `small` chỉ sai 1 dấu tên riêng.
+    Chữ sai thì sửa bằng --kich-ban."""
+    from faster_whisper import WhisperModel
+    with tempfile.TemporaryDirectory() as td:
+        wav = Path(td) / "a.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(media), "-vn", "-ac", "1", "-ar", "16000", str(wav)],
+                       check=True)
+        m = WhisperModel(mo_hinh, device="cpu", compute_type="int8", cpu_threads=2)   # máy hay nóng: 2 luồng
+        seg, _ = m.transcribe(str(wav), language="vi", beam_size=3, word_timestamps=True, vad_filter=True,
+                              condition_on_previous_text=False)
+        ra = []
+        for s in seg:
+            ws = [{"word": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)}
+                  for w in (s.words or []) if w.word.strip()]
+            if ws:
+                ra.append({"start": round(s.start, 3), "end": round(s.end, 3), "text": s.text.strip(), "words": ws})
+    return ra
+
+
+def sua_theo_kich_ban(doan: list[dict], kich_ban: str) -> tuple[list[dict], float]:
+    """Giữ MỐC whisper, thay CHỮ bằng kịch bản đúng (tên riêng, số, dấu). Trả (đoạn mới theo câu, tỉ lệ chữ khớp)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from moc_tung_chu import canh_chu, ti_le_khop
+    nghe_ = [(w["word"], float(w["start"])) for d in doan for w in d.get("words") or []]
+    if not nghe_:
+        raise SystemExit("whisper không nghe được chữ nào: không canh được kịch bản")
+    het = max(float(w["end"]) for d in doan for w in d.get("words") or [])
+    cau = [c.split() for c in re.split(r"(?<=[.!?…])\s+|\n+", nfc(kich_ban)) if c.strip()]
+    chu = [w for c in cau for w in c]
+    bd = canh_chu(chu, nghe_, nghe_[0][1], het)
+    kt = [bd[i + 1] if i + 1 < len(bd) else het for i in range(len(bd))]
+    ra, i = [], 0
+    for c in cau:
+        ws = [{"word": w, "start": bd[i + k], "end": max(kt[i + k], bd[i + k] + 0.05)} for k, w in enumerate(c)]
+        ra.append({"start": ws[0]["start"], "end": ws[-1]["end"], "text": " ".join(c), "words": ws})
+        i += len(c)
+    return ra, ti_le_khop(chu, [w for w, _ in nghe_])
 
 
 def doc_vao(p: Path) -> tuple[list[Tu], bool]:
@@ -416,6 +464,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--tu-khoa", default="", help="cac tu nhan manh, cach nhau dau phay")
     ap.add_argument("--video", type=Path)
     ap.add_argument("--ra-video", type=Path)
+    ap.add_argument("--kich-ban", type=Path, help="(vao la video) file .txt loi dung: giu moc whisper, thay chu")
+    ap.add_argument("--mo-hinh", default="small", help="(vao la video) mo hinh faster-whisper: small (mac dinh) | base (nhanh, sai nhieu)")
     ap.add_argument("--xem", action="store_true", help="chi in, khong ghi file")
     ap.add_argument("--ds", action="store_true")
     ap.add_argument("--bang", type=Path)
@@ -428,16 +478,34 @@ def main(argv: list[str] | None = None) -> int:
         bang(a.bang, a.khung)
         return 0
     if not (a.vao and a.ra):
-        ap.error("can vao (.json/.srt) va ra (.ass), hoac --ds / --bang")
+        ap.error("can vao (.json/.srt hoac video/am thanh) va ra (.ass), hoac --ds / --bang")
     if not a.vao.exists():
         ap.error(f"khong thay {a.vao}")
     if a.ra.resolve() == a.vao.resolve():
         ap.error("khong ghi de file vao")
+    la_media = a.vao.suffix.lower() in DUOI_NGHE
+    if la_media and a.ra_video and not a.video:
+        a.video = a.vao                  # video vao vua la nguon loi vua la video de dot phu de
     if a.video and not a.ra_video:
         ap.error("--video can --ra-video")
     if a.ra_video and a.video and a.ra_video.resolve() == a.video.resolve():
         ap.error("khong ghi de video vao")
-    tu, xap_xi = doc_vao(a.vao)
+    if a.kich_ban and not la_media:
+        ap.error("--kich-ban chi dung khi vao la video/am thanh")
+    if la_media:
+        print(f"nghe {a.vao.name} bang faster-whisper ({a.mo_hinh}, CPU 2 luong)...", flush=True)
+        doan = nghe(a.vao, a.mo_hinh)
+        if a.kich_ban:
+            doan, khop = sua_theo_kich_ban(doan, a.kich_ban.read_text(encoding="utf-8-sig"))
+            print(f"kich ban: khop {khop:.0%} chu voi loi nghe duoc"
+                  + ("" if khop >= 0.6 else "  <-- IT KHOP: kiem kich ban dung video chua, moc phan lon la noi suy"))
+        loi = a.ra.with_suffix(".loi.json")
+        if not a.xem:
+            loi.write_text(json.dumps(doan, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"-> {loi} (moc tung chu, dung lai khong can nghe lai)")
+        tu, xap_xi = tu_doan(doan)
+    else:
+        tu, xap_xi = doc_vao(a.vao)
     if not tu:
         ap.error("file vao khong co chu nao")
     if xap_xi and KIEU[a.kieu]["che_do"] != "cau":

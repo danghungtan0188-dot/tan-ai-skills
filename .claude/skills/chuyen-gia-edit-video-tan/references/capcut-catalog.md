@@ -22,7 +22,7 @@ Mọi chức năng **đổi thời lượng** (cắt, tốc độ, freeze, rever
 | | freeze | `tpad=stop_mode=clone` | ✅ |
 | | reverse | `reverse` / `areverse` — chỉ clip ngắn, nạp cả vào RAM | ✅ |
 | | beat cut | `librosa.beat.beat_track` → mốc cắt | 🔧 |
-| Khung hình | auto-reframe 16:9→9:16 | tâm mặt (Haar) theo cảnh → crop, làm mượt | 🔧 |
+| Khung hình | auto-reframe 16:9→9:16 | `hieu-ung-video/scripts/khung_doc.py`: mặt YuNet, vùng chết + làm mượt, đổi cảnh nhảy khung, cảnh không mặt để nền mờ | ✅ |
 | | stabilization | `vidstabdetect` + `vidstabtransform`, **không xuyên điểm cắt** | ✅ |
 | | camera push | `zoompan` hoặc scale+crop theo keyframe | ✅ |
 | | 3D photo zoom | cần mô hình độ sâu (MiDaS); tạm dùng Ken Burns | 🤖 |
@@ -31,7 +31,7 @@ Mọi chức năng **đổi thời lượng** (cắt, tốc độ, freeze, rever
 | | mask | `alphamerge` với mặt nạ PNG (PIL); mặt nạ động = chuỗi PNG | ✅ |
 | | tracking | `callouts.py track` (MIL) + `sendcmd` | ✅ |
 | | screen replacement | `perspective` với 4 góc đo pixel (như thẻ TV ATT NEWS); màn hình di chuyển cần bám góc | ✅ / 🔧 |
-| Chữ & đồ hoạ | caption karaoke | thẻ ASS `\k` từ mốc từ; hoặc `remotion-captions` | 🔧 |
+| Chữ & đồ hoạ | caption karaoke | `phu_de_kieu.py video.mp4 ra.ass --kieu karaoke-vang --ra-video ra.mp4` (faster-whisper `small` trên máy, `--kich-ban` sửa chữ); hoặc `remotion-captions` | ✅ |
 | | title, banner, lower-third, sticker | `broadcast_kit.py`, `make_lower_thirds_ass.py`, `presets.sticker_overlay` | ✅ |
 | | evidence card | `quote_card` / `fact_card` / `map_card` + **`source_strap` bắt buộc** | ✅ |
 | Hiệu ứng | transition | `xfade` (fade, dissolve, wipe, slide, circle…) | ✅ |
@@ -41,7 +41,7 @@ Mọi chức năng **đổi thời lượng** (cắt, tốc độ, freeze, rever
 | Màu | color matching | so trung bình/độ lệch từng kênh với cảnh mẫu → `colorbalance`/`eq` | 🔧 |
 | | LUT | `lut3d=file.cube` (file LUT phải có quyền) | ✅ |
 | | relighting | mô hình AI | 🤖 |
-| | background blur | cần mặt nạ người (📦); tạm: làm mờ ngoài một elip cố định | 🔧 |
+| | background blur | `hieu-ung-video/scripts/mo_nen.py`: elip bám người (nhẹ) hoặc `--kieu tach` tách người u2net (nặng, ≤ 30 s) | ✅ |
 | | retouch | làm mịn nhẹ vùng mặt qua mặt nạ; bản tin giữ tối thiểu | 🔧 |
 | Âm thanh | vocal isolation | demucs | 📦 |
 | | denoise | `afftdn`; `arnndn` cần file `.rnnn` | ✅ / 📦 |
