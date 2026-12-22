@@ -1,0 +1,43 @@
+{
+  "_ghi_chu": "Khuon video ngan 9:16. Moi phong cach co danh sach lua chon; khuon_short.py chon cai lau chua dung nhat (xoay vong) de video sau khong giong het video truoc. tieu_de: kieu cua bo_chu.py; phu_de: kieu cua phu_de_kieu.py; lut: ten trong tai-nguyen/lut; banner: loai cua banner_dai.py.",
+  "ban-tin-dai": {
+    "mo_ta": "Bản tin đài xã: màu trung tính, phụ đề hộp tối, banner TIN TỨC",
+    "mo_nen": false,
+    "lut": ["ban-tin", "tu-nhien"],
+    "manh_lut": 0.7,
+    "phu_de": ["ban-tin-hop", "to-tu-vang"],
+    "tieu_de": ["tin-nong", "thong-bao", "tam-diem"],
+    "banner": {"loai": "tin-xa", "mau": ["navy", "do", "la"]},
+    "nhac_db": -22
+  },
+  "mc-ke-chuyen": {
+    "mo_ta": "Một người kể chuyện trước máy: mờ nền, da ấm, phụ đề tô từng chữ",
+    "mo_nen": true,
+    "lut": ["chan-dung", "am", "mem-sang"],
+    "manh_lut": 0.6,
+    "phu_de": ["karaoke-vang", "nay-tu", "to-tu-do", "danh-dau"],
+    "tieu_de": ["tai-sao", "hap-dan", "can-2", "chia-khoa"],
+    "banner": {"loai": "phat-bieu"},
+    "nhac_db": -24
+  },
+  "phong-su-que-huong": {
+    "mo_ta": "Phóng sự quê hương: nắng chiều, phụ đề tài liệu, banner PHÓNG SỰ",
+    "mo_nen": false,
+    "lut": ["nang-chieu", "phong-canh", "tai-lieu"],
+    "manh_lut": 0.65,
+    "phu_de": ["tai-lieu", "mo-dan"],
+    "tieu_de": ["que-huong", "view-song", "oc-dao", "tinh-hoa"],
+    "banner": {"loai": "phong-su"},
+    "nhac_db": -20
+  },
+  "tuyen-truyen-trang-trong": {
+    "mo_ta": "Tuyên truyền trang trọng: màu sạch, phụ đề bản tin, banner đỏ",
+    "mo_nen": false,
+    "lut": ["ban-tin", "tu-nhien"],
+    "manh_lut": 0.6,
+    "phu_de": ["ban-tin", "ban-tin-hop"],
+    "tieu_de": ["thong-bao", "tam-diem", "vinh-danh", "an-toan"],
+    "banner": {"loai": "tin-xa", "mau": ["do"]},
+    "nhac_db": -24
+  }
+}
