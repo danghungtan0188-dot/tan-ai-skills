@@ -1,4 +1,4 @@
-# Bộ chữ 63 kiểu và banner truyền hình 14 loại
+# Bộ chữ 63 kiểu và banner truyền hình 17 loại
 
 Dùng hai bộ này **trước** khi tự vẽ thẻ chữ hay banner mới. Không giao banner đơn điệu: một màu phẳng, một dòng chữ, không lớp, không chuyển động.
 
@@ -38,7 +38,7 @@ python bo_chu.py 5-buoc --chu "3|việc/cần làm|trong hôm nay" --doc --xem  
 - Thêm kiểu: một dòng trong `assets/bo-chu/kieu.json` (cách ghi ở `_ghi_chu`), rồi chạy `--bang` và **soi từng dấu**.
 - Tin buồn: chỉ `tam-diem`, `ten-du-an` đổi lời; tránh quang màu và chữ ký bay.
 
-## Banner truyền hình 14 loại (`scripts/banner_dai.py`)
+## Banner truyền hình 17 loại (`scripts/banner_dai.py`)
 
 Tấm kim loại vát, mép hắt sáng, vân chéo, đổ bóng; vào theo lớp, vệt sáng quét lặp mỗi 4 giây, ra gọn; có tiếng động. Xem cả bộ: `assets/banner-dai/bang.jpg`.
 
@@ -46,6 +46,7 @@ Tấm kim loại vát, mép hắt sáng, vân chéo, đổ bóng; vào theo lớ
 python banner_dai.py --ds
 python banner_dai.py phong-su --chu "PHÓNG SỰ|Ông Nguyễn Văn Mẫu|Trưởng ấp Bình Thủy"
 python banner_dai.py diem-tin --chu "ĐIỂM TIN TRONG TUẦN|Xã An Thạnh Thủy|sach@Tin một|bong@Tin hai" --giay 8
+python banner_dai.py tin-xa --chu "TIN TỨC|TÊN TIN" --mau navy --anh-nhan canh1.jpg,canh2.jpg
 python banner_dai.py thoi-su --png --nen khung.jpg        # đặt thử lên khung hình thật: soi che mặt trước khi dựng
 ```
 
@@ -59,11 +60,20 @@ python banner_dai.py thoi-su --png --nen khung.jpg        # đặt thử lên kh
 | `so-lieu`, `trich-dan` | Con số có nguồn, câu nói có tên người |
 | `dia-diem`, `goc-man` | Góc trên: nơi chốn, nhãn kênh |
 | `van-hoa`, `nong-thon` | Lễ hội (đỏ son viền vàng), nông nghiệp (xanh lá) |
+| `tin-xa`, `thuc-hien` | Tên tin kiểu đài xã, người thực hiện cuối tin: thanh vát viền trắng dày, ô trái cao bằng thanh. Không có ảnh thì ô ghi nhãn (TIN TỨC) có vòng sáng chạy quanh; có `--anh-nhan` (1–6 ảnh) thì ô là ảnh trôi + phóng liên tục suốt banner, nhiều ảnh mờ chéo nhau. `--mau navy` (mặc định), `do`, `la` |
+| `ket-thoi-su` | Kết bản tin đầy khung: địa cầu chấm xoay, vành quỹ đạo, sọc chéo |
 
 - Banner nằm trong vùng an toàn 5%. Vẫn phải thử `--png --nen` trên khung hình thật: banner dưới che mất bụng thì được, **che mặt thì đổi loại hoặc đổi cảnh**.
 - Cả bản tin chỉ dùng 2–3 loại cho thống nhất. Người nói cùng phóng sự thì cùng một loại.
 - Chữ dài tự thu nhỏ cho vừa tấm; khổ dọc (`--doc`) tự xếp lại và phóng to, không thu nhỏ cả khung ngang; tên tin nên dưới 45 ký tự để còn đọc được trên điện thoại.
 - `so-lieu`, `trich-dan` phải có nguồn thật; chữ mẫu trong `mau.json` là giả.
+
+## Bài học lúc làm (22/12/2026: học 2 bản tin đài xã)
+
+- Học **bố cục và chuyển động** của đài khác, đổi màu theo kênh mình (navy ATT NEWS), không giữ màu của họ.
+- Ô ảnh trong banner: dùng cảnh của kênh mình, **không dùng ảnh MC**; ảnh phải chạy suốt lúc banner hiện, không đứng yên.
+- Hai kiểu ô (nhãn chữ / ảnh) phải cùng cỡ để thanh tên tin thẳng hàng giữa các tin. Xem mẫu trên nền trơn trước, rồi mới đặt lên khung thật.
+- Kênh có banner riêng (Remotion `do-hoa/src/mau/BannerPhongSu.tsx` trong att-news) thì sửa đúng cái đó, không làm bản sao.
 
 ## Bài học lúc làm (16/12/2026)
 

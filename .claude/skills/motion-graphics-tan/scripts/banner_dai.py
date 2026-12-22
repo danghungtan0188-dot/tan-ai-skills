@@ -1,10 +1,11 @@
-"""Bo banner truyen hinh (assets/banner-dai, 14 loai): tam kim loai vat, kinh, son mai, the danh so, dong chu chay. Du dau tieng Viet.
+"""Bo banner truyen hinh (assets/banner-dai, 17 loai): tam kim loai vat, kinh, son mai, the danh so, dong chu chay. Du dau tieng Viet.
 
     python banner_dai.py --ds
     python banner_dai.py phong-su --chu "PHÓNG SỰ|Ông Nguyễn Văn Mẫu|Trưởng ấp Bình Thủy"         # .mov nen trong suot + tieng
     python banner_dai.py diem-tin --chu "ĐIỂM TIN TRONG TUẦN|Xã An Thạnh Thủy|sach@Tin một|bong@Tin hai" --giay 8
     python banner_dai.py tin-nong --png --nen khung.jpg                                          # anh thu, dat tren khung hinh that
     python banner_dai.py --bang [--nen khung.jpg]                                                # bang xem truoc ca bo
+    python banner_dai.py tin-xa --chu "TIN TỨC|TÊN TIN" --anh-nhan song.jpg,ruong.jpg       # o ben trai chay anh
 
 --chu: cac dong theo thu tu cua loai (xem --ds), ngan bang |. Bieu tuong trong diem-tin: sach bong nha lua tim loa xe ghim sao.
 Chi render tren may, 1 trinh duyet, khong GPU.
@@ -42,11 +43,31 @@ def doc_chu(loai: str, chu: str | None) -> list[str]:
     return ds
 
 
-def dung_html(loai: str, chu: list[str], giay: float, doc: bool, nen: str | None = None) -> str:
+CO_NHAN = ("tin-xa", "thuc-hien")
+MAU_XA = ("navy", "do", "la")   # khop MAU_XA trong index.html
+
+
+def doc_nhan(loai: str, s: str | None) -> list[Path]:
+    """--anh-nhan: 1-6 anh chay trong o vat ben trai (tin-xa, thuc-hien). Co anh thi o la anh, khong co thi o ghi nhan chu."""
+    if not s:
+        return []
+    if loai not in CO_NHAN:
+        raise ValueError("--anh-nhan chi dung cho " + ", ".join(CO_NHAN))
+    ds = [Path(x.strip()) for x in s.split(",") if x.strip()]
+    if not 1 <= len(ds) <= 6:
+        raise ValueError("--anh-nhan can 1-6 anh")
+    for p in ds:
+        if p.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp") or not p.is_file():
+            raise ValueError(f"anh nhan khong hop le: {p}")
+    return ds
+
+
+def dung_html(loai: str, chu: list[str], giay: float, doc: bool, nen: str | None = None, so_nhan: int = 0,
+              mau: str | None = None) -> str:
     chung = json.loads((TS / "fonts" / "font-face.json").read_text(encoding="utf-8"))["Montserrat VN"]
     font = (TS / "bo-chu" / "fonts" / "font-face.css").read_text(encoding="utf-8") + "\n".join(chung)
     h = (GOC / "index.html").read_text(encoding="utf-8").replace("/*FONTS*/", font, 1)
-    h = h.replace("/*CANH*/{}", json.dumps({"loai": loai, "chu": chu}, ensure_ascii=False).replace("</", "<\\/"), 1)
+    h = h.replace("/*CANH*/{}", json.dumps({"loai": loai, "chu": chu, "nhan": [f"assets/nhan{i}.jpg" for i in range(so_nhan)], "mau": mau}, ensure_ascii=False).replace("</", "<\\/"), 1)
     if nen:
         h = h.replace("--nen: transparent", f"--nen: {nen}", 1)
     if doc:
@@ -55,7 +76,7 @@ def dung_html(loai: str, chu: list[str], giay: float, doc: bool, nen: str | None
     return re.sub(r'data-duration="[\d.]+"', f'data-duration="{giay:g}"', h)
 
 
-def du_an(tam: Path, html: str, anh: Path | None = None) -> None:
+def du_an(tam: Path, html: str, anh: Path | None = None, nhan: list[Path] | None = None) -> None:
     (tam / "index.html").write_text(html, encoding="utf-8")
     f = tam / "assets" / "fonts"
     f.mkdir(parents=True)
@@ -63,6 +84,9 @@ def du_an(tam: Path, html: str, anh: Path | None = None) -> None:
         shutil.copy2(x, f / x.name)
     if anh:
         shutil.copy2(anh, tam / "assets" / f"nen{anh.suffix.lower()}")
+    for i, p in enumerate(nhan or []):          # anh o nhan: doi ve jpg 640 px cho nhe
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(p), "-vf", "scale=640:-2", "-frames:v", "1", "-q:v", "3",
+                        str(tam / "assets" / f"nhan{i}.jpg")], check=True)
     (tam / "hyperframes.json").write_text(json.dumps(CAU_HINH), encoding="utf-8")
 
 
@@ -108,12 +132,13 @@ def tieng(ke: list[tuple[float, str]], giay: float, wav: Path) -> None:
     mix.write(str(wav))
 
 
-def xuat(loai: str, chu: list[str], giay: float, doc: bool, png: bool, ra_dir: Path, co_tieng: bool, anh: Path | None = None) -> Path:
+def xuat(loai: str, chu: list[str], giay: float, doc: bool, png: bool, ra_dir: Path, co_tieng: bool, anh: Path | None = None,
+         nhan: list[Path] | None = None, mau: str | None = None) -> Path:
     ra_dir.mkdir(parents=True, exist_ok=True)
     nen = f"center/cover url(assets/nen{anh.suffix.lower()})" if anh else None
     with tempfile.TemporaryDirectory(prefix="banner-", ignore_cleanup_errors=True) as t:
         tam = Path(t).resolve()
-        du_an(tam, dung_html(loai, chu, giay, doc, nen), anh)
+        du_an(tam, dung_html(loai, chu, giay, doc, nen, len(nhan or []), mau), anh, nhan)
         if not anh:
             kiem(tam, loai)
         ten = f"banner-{loai}{'-doc' if doc else ''}"
@@ -167,6 +192,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ds", action="store_true")
     ap.add_argument("--xem", action="store_true", help="chay kho")
     ap.add_argument("--khong-tieng", action="store_true")
+    ap.add_argument("--anh-nhan", help="tin-xa/thuc-hien: 1-6 anh (ngan bang dau phay) chay trong o vat ben trai")
+    ap.add_argument("--mau", choices=MAU_XA, help="tin-xa/thuc-hien: bang mau (mac dinh navy)")
     ap.add_argument("--ra", type=Path, default=Path(tempfile.gettempdir()) / "banner-dai")
     a = ap.parse_args(argv)
     if a.ds:
@@ -188,16 +215,21 @@ def main(argv: list[str] | None = None) -> int:
         chu = doc_chu(a.loai, a.chu)
         if a.giay < 3:
             raise ValueError("--giay toi thieu 3 (vao + doc + ra)")
+        nhan = doc_nhan(a.loai, a.anh_nhan)
+        if a.mau and a.loai not in CO_NHAN:
+            raise ValueError("--mau chi dung cho " + ", ".join(CO_NHAN))
     except ValueError as e:
         print("LOI:", e)
         return 2
     if a.xem:
         print(f"SE LAM (chua chay): {a.loai} {'9:16' if a.doc else '16:9'} {a.giay:g}s {'png' if a.png else 'mov'} -> {a.ra}")
         print("  chu:", " | ".join(chu))
+        if nhan:
+            print("  anh o nhan:", ", ".join(p.name for p in nhan))
         if not a.png and not a.khong_tieng:
             print("  tieng:", ", ".join(f"{t:g}s {x}" for t, x in ke_am(a.loai, chu, a.giay)))
         return 0
-    xuat(a.loai, chu, a.giay, a.doc, a.png, a.ra, not a.khong_tieng, a.nen)
+    xuat(a.loai, chu, a.giay, a.doc, a.png, a.ra, not a.khong_tieng, a.nen, nhan, a.mau)
     return 0
 
 

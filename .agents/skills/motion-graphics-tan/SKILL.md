@@ -49,7 +49,7 @@ Ngoài phong cách, có 12 thẻ kỹ thuật học từ 86 video marketing, n�
 Kèm theo là nhịp chuẩn đo được (mỗi cảnh 1,5–2,5 s, chuyển mềm dưới 0,4 s). Xem [ky-thuat.md](references/ky-thuat.md).
 Thẻ bản đồ bất động sản `bds-radar-ban-kinh`, `bds-luong-sang`, `bds-toa-nha-moc` (radar + vòng bán kính, luồng sáng về tâm, tòa nhà mọc lên): xem mục "Hiệu ứng bản đồ bất động sản" trong ky-thuat.md. Render giống thẻ phong cách: `python scripts/render_mau.py <ten-ky-thuat>`.
 
-## Bộ chữ 63 kiểu và banner truyền hình 14 loại (chọn trước tiên)
+## Bộ chữ 63 kiểu và banner truyền hình 17 loại (chọn trước tiên)
 
 Cần chữ tiêu đề đẹp kiểu gói chữ CapCut (nét bút ký + chữ in kim loại, quang sáng; 13 kiểu có vật trang trí chuyển động như chìa khóa, vương miện, bướm, đồng hồ, xấp tiền) thì `python scripts/bo_chu.py --ds`; cần banner tên người, tên tin, tin nóng, điểm tin kiểu đài truyền hình thì `python scripts/banner_dai.py --ds`. Không giao banner đơn điệu (một màu phẳng, một dòng chữ). Bảng chọn và luật: [bo-chu-va-banner-dai.md](references/bo-chu-va-banner-dai.md).
 
