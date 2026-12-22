@@ -12,5 +12,8 @@
  "goc-man":   {"n": "Nhãn kênh góc màn hình", "chu": ["ATT NEWS", "TRỰC TIẾP", "20/12/2026"]},
  "hai-khach": {"n": "Hai người nói cùng khung", "chu": ["Ông Phạm Văn Mẫu", "Chi hội Nông dân", "Chị Võ Thị Mẫu", "Đoàn Thanh niên xã"]},
  "van-hoa":   {"n": "Văn hóa, lễ hội: đỏ son viền vàng", "chu": ["VĂN HÓA", "Lễ hội Kỳ yên đình An Thạnh", "Giữ gìn nét đẹp truyền thống quê hương"]},
- "nong-thon": {"n": "Nông nghiệp, nông thôn mới", "chu": ["NÔNG THÔN MỚI", "Vườn dừa xanh cho thu nhập ổn định", "Mô hình liên kết của 35 hộ dân"]}
+ "nong-thon": {"n": "Nông nghiệp, nông thôn mới", "chu": ["NÔNG THÔN MỚI", "Vườn dừa xanh cho thu nhập ổn định", "Mô hình liên kết của 35 hộ dân"]},
+ "tin-xa":    {"n": "Tên tin đài xã: thanh vát viền dày, ô trái ghi nhãn có vòng sáng quay hoặc ảnh chạy", "chu": ["TIN TỨC", "AN THẠNH THỦY: HỌP MẶT KỶ NIỆM NGÀY THÀNH LẬP QĐND VIỆT NAM"]},
+ "thuc-hien": {"n": "Người thực hiện (cuối tin)", "chu": ["TIN TỨC", "Thực hiện: Nguyễn Văn Mẫu – Trần Thị Mẫu"]},
+ "ket-thoi-su": {"n": "Kết bản tin: địa cầu xoay, sọc chéo, đầy khung", "chu": ["THỜI SỰ", "ATT NEWS · XÃ AN THẠNH THỦY"]}
 }

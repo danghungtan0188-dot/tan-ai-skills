@@ -1,4 +1,4 @@
-"""Bo chu 63 kieu va banner truyen hinh 14 loai (motion-graphics-tan): du lieu khop khung, font du dau Viet, tieng trong the, chay kho khong ghi.
+"""Bo chu 63 kieu va banner truyen hinh 17 loai (motion-graphics-tan): du lieu khop khung, font du dau Viet, tieng trong the, chay kho khong ghi.
 
 Khong render video (CI khong co trinh duyet): soi hinh bang --bang truoc khi giao.
 """
@@ -112,7 +112,7 @@ class TestBoChu(unittest.TestCase):
 class TestBanner(unittest.TestCase):
     def test_moi_loai_co_khung_va_nguoc_lai(self):
         self.assertEqual(set(bd.MAU), khoa(H_BAN, "BAN"))
-        self.assertEqual(len(bd.MAU), 14)
+        self.assertEqual(len(bd.MAU), 17)
 
     def test_bieu_tuong_trong_mau_co_that(self):
         icon = set(re.findall(r'^\s+(\w+): "M', H_BAN, re.M))
@@ -127,6 +127,30 @@ class TestBanner(unittest.TestCase):
 
     def test_chu_duoc_lam_sach_truoc_khi_vao_trang(self):
         self.assertNotRegex(H_BAN, r"\$\{(?:s|c\[\d\])\}")   # moi chu phai qua E() hoac chu()
+
+    def test_anh_nhan_chi_nhan_anh_that_cho_dung_loai(self):
+        with tempfile.TemporaryDirectory() as d:
+            a = Path(d) / "a.jpg"
+            a.write_bytes(b"x")
+            self.assertEqual(bd.doc_nhan("tin-xa", None), [])
+            self.assertEqual(bd.doc_nhan("tin-xa", f"{a}, {a}"), [a, a])
+            sai = (("phong-su", str(a)),                       # loai khong co o anh
+                   ("tin-xa", str(Path(d) / "khong-co.jpg")),   # file khong ton tai
+                   ("tin-xa", str(Path(d) / "a.txt")),          # sai duoi
+                   ("tin-xa", ",".join([str(a)] * 7)))          # qua 6 anh
+            for loai, s in sai:
+                with self.assertRaises(ValueError, msg=s):
+                    bd.doc_nhan(loai, s)
+
+    def test_bang_mau_tin_xa_khop_trang(self):
+        khoi = H_BAN[H_BAN.index("const MAU_XA"):H_BAN.index("const vienDay")]
+        self.assertEqual(set(re.findall(r"^\s+(\w+):\s*\{", khoi, re.M)), set(bd.MAU_XA))
+
+    def test_tin_xa_khong_anh_co_vong_quay_va_anh_chay_ca_banner(self):
+        self.assertIn('class="xoay"', H_BAN)
+        self.assertIn(".xoay", H_BAN[H_BAN.index("tl ="):])
+        # anh trong o chay tu 0 den het D, khong dung giua chung
+        self.assertRegex(H_BAN, r"tl\.fromTo\(e, \{ scale: [\d.]+, xPercent[^}]+\}, \{[^}]*duration: D, ease: \"none\" \}, 0\)")
 
 
 class TestChung(unittest.TestCase):

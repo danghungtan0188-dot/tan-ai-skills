@@ -39,6 +39,8 @@ export const BannerPhongSu: React.FC<z.infer<typeof bannerPhongSuSchema>> = (p) 
   const roi = interpolate(t, [het - 0.4, het], [0, 1], { ...kep, easing: Easing.in(Easing.cubic) });
 
   const vien = `${3 * s}px solid rgba(255,255,255,0.95)`;
+  // vong quanh chu: elip bao tron chu huy hieu, vet sang chay vong (1 vong / 2,6 s)
+  const VW = 186, VH = 82;
   const bong = `0 ${4 * s}px ${12 * s}px rgba(0,0,0,0.35)`;
 
   return (
@@ -65,17 +67,35 @@ export const BannerPhongSu: React.FC<z.infer<typeof bannerPhongSuSchema>> = (p) 
             position: "absolute",
             left: "50%",
             top: "50%",
-            width: 92 * s,
-            height: 92 * s,
-            marginLeft: -46 * s,
-            marginTop: -46 * s,
-            borderRadius: "50%",
-            border: `${2.5 * s}px solid rgba(255,255,255,0.85)`,
-            borderTopColor: "transparent",
+            width: VW * s,
+            height: VH * s,
+            marginLeft: (-VW / 2) * s,
+            marginTop: (-VH / 2) * s,
+            transform: "skewX(14deg)",
             scale: vong,
-            rotate: `${xoay}deg`,
           }}
-        />
+        >
+          {/* vanh mo co dinh */}
+          <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: `${2 * s}px solid #FFFFFF`, opacity: 0.45 }} />
+          {/* vet sang chay vong: hinh tron quay, ep det thanh elip */}
+          <div style={{ position: "absolute", inset: 0, transform: `scaleY(${VH / VW})`, transformOrigin: "center" }}>
+            <div
+              style={{
+                position: "absolute",
+                left: 0,
+                top: ((VH - VW) / 2) * s,
+                width: VW * s,
+                height: VW * s,
+                borderRadius: "50%",
+                rotate: `${xoay}deg`,
+                background: `conic-gradient(from 0deg, transparent 0 50%, rgba(255,255,255,0.33) 72%, #FFFFFF 97%, transparent 100%)`,
+                maskImage: `radial-gradient(farthest-side, transparent calc(100% - ${5 * s}px), #000 calc(100% - ${4 * s}px))`,
+                WebkitMaskImage: `radial-gradient(farthest-side, transparent calc(100% - ${5 * s}px), #000 calc(100% - ${4 * s}px))`,
+                filter: `drop-shadow(0 0 ${4 * s}px #FFFFFF)`,
+              }}
+            />
+          </div>
+        </div>
         <div
           style={{
             position: "absolute",
