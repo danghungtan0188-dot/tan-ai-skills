@@ -11,7 +11,7 @@
   "mau-video": "Mẫu video, thẻ đồ họa"
  },
  "dem": {
-  "chu": 121,
+  "chu": 124,
   "sticker": 142,
   "hieu-ung": 29,
   "chuyen-canh": 34,
@@ -1462,6 +1462,81 @@
    "nguon": "skills/motion-graphics-tan/assets/banner-dai/mau.json",
    "giay_phep": "Tự làm trong repo",
    "lenh": "python skills/motion-graphics-tan/scripts/banner_dai.py nong-thon",
+   "xem": "skills/motion-graphics-tan/assets/banner-dai/bang.jpg"
+  },
+  {
+   "id": "chu/banner-dai/tin-xa",
+   "nhom": "chu",
+   "loai": "banner-dai",
+   "ten": "tin-xa",
+   "mo_ta": "Tên tin đài xã: thanh vát viền dày, ô trái ghi nhãn có vòng sáng quay hoặc ảnh chạy",
+   "the": [
+    "anh",
+    "chay",
+    "co",
+    "dai",
+    "day",
+    "ghi",
+    "hoac",
+    "nhan",
+    "o",
+    "quay",
+    "sang",
+    "ten",
+    "thanh",
+    "tin",
+    "trai",
+    "vat",
+    "vien",
+    "vong",
+    "xa"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/banner-dai/mau.json",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/banner_dai.py tin-xa",
+   "xem": "skills/motion-graphics-tan/assets/banner-dai/bang.jpg"
+  },
+  {
+   "id": "chu/banner-dai/thuc-hien",
+   "nhom": "chu",
+   "loai": "banner-dai",
+   "ten": "thuc-hien",
+   "mo_ta": "Người thực hiện (cuối tin)",
+   "the": [
+    "cuoi",
+    "hien",
+    "nguoi",
+    "thuc",
+    "tin"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/banner-dai/mau.json",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/banner_dai.py thuc-hien",
+   "xem": "skills/motion-graphics-tan/assets/banner-dai/bang.jpg"
+  },
+  {
+   "id": "chu/banner-dai/ket-thoi-su",
+   "nhom": "chu",
+   "loai": "banner-dai",
+   "ten": "ket-thoi-su",
+   "mo_ta": "Kết bản tin: địa cầu xoay, sọc chéo, đầy khung",
+   "the": [
+    "ban",
+    "cau",
+    "cheo",
+    "day",
+    "dia",
+    "ket",
+    "khung",
+    "soc",
+    "su",
+    "thoi",
+    "tin",
+    "xoay"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/banner-dai/mau.json",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/banner_dai.py ket-thoi-su",
    "xem": "skills/motion-graphics-tan/assets/banner-dai/bang.jpg"
   },
   {
