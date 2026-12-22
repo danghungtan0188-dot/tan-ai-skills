@@ -37,6 +37,12 @@ Lưu ý:
 - Banner nằm ở 77–87,5% chiều cao, nên đè lên dòng phụ đề nếu phụ đề đặt cao. Khi có banner, hạ phụ đề xuống hoặc tắt phụ đề trong lúc banner hiện.
 - Tên và chức danh chỉ lấy từ kịch bản hoặc người dùng xác nhận.
 
+## Vòng sáng quanh chữ PHÓNG SỰ (2026-12-22)
+
+Người dùng duyệt: huy hiệu có vòng elip nghiêng theo huy hiệu bao quanh chữ, vành trắng mờ cố định
+và một vệt sáng trắng chạy vòng (140°/giây, ~2,6 s một vòng), bung ra lúc 0,3–0,6 s. Chỉ thêm vòng,
+màu và bố cục banner giữ nguyên. Sửa đúng `BannerPhongSu.tsx`, không làm bản sao ở chỗ khác.
+
 ## Tránh đè phụ đề (video5, 2026-10-09)
 
 Phụ đề lời bình hội nghị cỡ 58, có câu xuống 2 dòng. Banner đặt ở vị trí gốc (77–87,5 % cao) đè lên
