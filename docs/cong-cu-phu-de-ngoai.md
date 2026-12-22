@@ -29,6 +29,8 @@ Dùng sau khi máy tạo phụ đề (`.srt` của `att-news-graphics`, `video-u
 
 ## WhisperX: căn thời gian từng từ
 
+> **Cập nhật 22/12/2026:** `faster_whisper` ở Python 3.14 hệ thống **chạy được** (mô hình `base`/`small` trong cache, CPU int8, mốc từng chữ). Đã dùng trong `phu_de_kieu.py video.mp4 …` (karaoke một lệnh). WhisperX trong `.venv` riêng **chưa thử lại**.
+
 Cài đủ (`import whisperx` được) nhưng **chạy bị chặn**: Smart App Control chặn DLL chưa ký số của `ctranslate2` 4.9.0. Cùng lúc `faster_whisper` ở Python 3.14 hệ thống cũng bị chặn ở thư viện khác. Không tự tắt Smart App Control (cài đặt bảo mật, tắt rồi không bật lại được).
 
 Cách chạy được (người dùng quyết):

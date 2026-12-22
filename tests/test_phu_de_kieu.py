@@ -191,5 +191,63 @@ class KieuPhuDe(unittest.TestCase):
             self.assertIn("PlayResY: 1920", (Path(td) / "b.ass").read_text(encoding="utf-8"))
 
 
+NGHE_GIA = [{"start": 0.5, "end": 2.6, "text": "uu tien lam duong lien ap binh thuy",
+             "words": [{"word": w, "start": 0.5 + 0.3 * i, "end": 0.75 + 0.3 * i} for i, w in
+                       enumerate("uu tien lam duong lien ap binh thuy".split())]}]
+
+
+class NgheVaKichBan(unittest.TestCase):
+    """--nghe: video -> faster-whisper -> karaoke. Whisper gia lap (CI khong tai mo hinh)."""
+
+    def test_sua_theo_kich_ban_giu_moc_thay_chu(self):
+        nghe = [{"start": 0.5, "end": 2.6, "text": "", "words": [
+            {"word": w, "start": 0.5 + 0.3 * i, "end": 0.75 + 0.3 * i}
+            for i, w in enumerate("Ưu tiên làm đường liên ấp Bình Thủ".split())]}]
+        doan, khop = pd.sua_theo_kich_ban(nghe, "Ưu tiên làm đường liên ấp Bình Thủy. Nối dài hai cây số.")
+        self.assertEqual([d["text"] for d in doan], ["Ưu tiên làm đường liên ấp Bình Thủy.", "Nối dài hai cây số."])
+        tu = [w for d in doan for w in d["words"]]
+        self.assertEqual(tu[1]["word"], "tiên")
+        self.assertAlmostEqual(tu[1]["start"], 0.8, msg="chu khop: lay dung moc whisper")
+        self.assertEqual(tu[7]["word"], "Thủy.", "chu whisper nghe sai -> lay chu kich ban")
+        bd = [w["start"] for w in tu]
+        self.assertEqual(bd, sorted(bd), "moc tang dan")
+        self.assertTrue(all(w["end"] > w["start"] for w in tu))
+        self.assertGreater(khop, 0.4)
+
+    def test_kich_ban_lech_hoan_toan_bao_it_khop(self):
+        _, khop = pd.sua_theo_kich_ban(NGHE_GIA, "Hôm nay trời nắng đẹp")
+        self.assertLess(khop, 0.6)
+
+    def test_cli_video_vao_goi_nghe_ghi_loi_json(self):
+        goc = pd.nghe
+        goi = []
+        pd.nghe = lambda media, mo_hinh="base": goi.append((media, mo_hinh)) or json.loads(json.dumps(NGHE_GIA))
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                v = Path(td) / "v.mp4"
+                v.write_bytes(b"gia")
+                ra = Path(td) / "r.ass"
+                with contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(pd.main([str(v), str(ra), "--kieu", "karaoke-vang", "--mo-hinh", "small"]), 0)
+                self.assertEqual(goi[0][1], "small")
+                loi = json.loads(ra.with_suffix(".loi.json").read_text(encoding="utf-8"))
+                self.assertEqual(loi[0]["words"][0]["word"], "uu")
+                self.assertIn("\\kf", ra.read_text(encoding="utf-8"), "ra karaoke tung chu")
+                kb = Path(td) / "kb.txt"
+                kb.write_text("Ưu tiên làm đường liên ấp Bình Thủy", encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    pd.main([str(v), str(ra), "--kieu", "karaoke-vang", "--kich-ban", str(kb)])
+                self.assertIn("Thủy", ra.read_text(encoding="utf-8"), "chu lay tu kich ban, co dau")
+        finally:
+            pd.nghe = goc
+
+    def test_kich_ban_can_video_vao(self):
+        with tempfile.TemporaryDirectory() as td:
+            s = Path(td) / "a.srt"
+            s.write_text("1\n00:00:01,000 --> 00:00:02,000\nXin chào\n", encoding="utf-8")
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                pd.main([str(s), str(Path(td) / "b.ass"), "--kich-ban", str(s)])
+
+
 if __name__ == "__main__":
     unittest.main()
