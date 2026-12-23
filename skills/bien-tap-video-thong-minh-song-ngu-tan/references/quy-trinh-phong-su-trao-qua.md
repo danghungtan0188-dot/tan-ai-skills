@@ -5,6 +5,18 @@ Dự án mẫu: `kenh/du-an/tri-an-thuong-binh-vingroup/` (`lich.py`, `dung.py`,
 
 ## Chốt ngay đầu, trước khi dựng
 
+**Bắt buộc có phiếu chốt** `chot.json` trong thư mục dự án (bài học 23/12: các mục dưới chỉ ghi chữ nên vẫn bị làm sai, người dùng phải bắt sửa nhiều vòng):
+
+```bash
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py tao  kenh/du-an/<ten>   # phiếu mẫu, mặc định đúng luật đã chốt
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py kiem kenh/du-an/<ten>   # đủ mục + người dùng đã duyệt?
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py do   kenh/du-an/<ten> ra/BAN.mp4   # đo máy, ghi vào phiếu
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py giao kenh/du-an/<ten>   # mọi mục chấm PASS có số đo, điểm ≥ mức
+```
+
+Phiếu ghi: giọng (mặc định Bình Phan, file mẫu phải có thật; giọng khác chỉ khi người dùng chọn), kiểu chữ, banner, có tiếng thật không, tiếng đồ họa (`chi-laser`/`tat`), bộ lọc tạp âm (đúng bộ đã chốt, khác thì phải cho nghe so sánh), file gốc của từng thành phần dùng lại, mức điểm (≥ 9), lời duyệt nguyên văn của người dùng. Đưa người dùng duyệt phiếu **một lần trước khi dựng**.
+Hook `kenh/hooks/chan_phieu_chot.py` chặn `dung.py`/`tron.py`/`ghep.py` của dự án khi phiếu chưa đạt, và chặn lệnh xuất/chép `.mp4` ra Desktop khi cổng giao chưa đạt (còn mục FAIL, PASS không có số đo, điểm dưới mức). Chưa đạt thì sửa tiếp, không giao kèm lời xin lỗi.
+
 | Hỏi | Lần này chốt |
 |---|---|
 | Đoạn nào giữ **tiếng thật**, của ai, chức danh viết đúng thế nào | Bà Thảo (C0504), trao sổ (C0510), ông Tú (C0502), ông Lợi (C0511); chức danh người dùng sửa 2 lần ("ấp Bình Thọ", không phải "xã") |
