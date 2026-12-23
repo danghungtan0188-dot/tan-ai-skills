@@ -59,6 +59,7 @@ Mỗi script hỗ trợ `--help`.
 ## Giọng riêng dùng cho ATT NEWS trên máy này
 
 - `--voice mc-an-thanh-thuy` (hoặc `mc-att`) → hồ sơ **MC Đài An Thạnh Thủy**, chuyên đọc script MC/bản tin để lồng vào MP4 và clip video.
+- **Lời thuyết minh video kênh (bầu cử, phóng sự): mặc định giọng máy "Bình Phan"**, không thuộc skill này: VietVoice-TTS + mẫu `~/.codex/skills/giong-doc-binh-phan/assets/mau-giong.wav` (người dùng chốt 23/12). Chỉ dùng hồ sơ VieNeu bên dưới khi người dùng nói rõ.
 - `--voice hung-tan-chan-that` → hồ sơ **Giọng Hùng Tân chân thật**, chuyên đọc lời thuyết minh/kịch bản video; nhân bản từ mẫu WAV do người dùng cung cấp ngày 2026-09-29.
 
 Khi yêu cầu có MP4, clip, footage hoặc nói “đọc script cho video”, tạo voice-over bằng một trong hai giọng trên rồi chuyển sang workflow `video-thuyet-minh` để đồng bộ lời với hình và ghép video. Chỉ trả file audio riêng khi người dùng nói rõ không cần ghép vào video.
