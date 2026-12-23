@@ -3,6 +3,8 @@
 Nguồn: [yihui-dev/awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) (MIT), file `data/videos.json`, bản ngày 12/10/2026. Đọc ngày 07/11/2026.
 Prompt và video là **của từng tác giả** trên X. Ở đây chỉ rút cách viết và cách dựng, diễn đạt lại bằng lời của mình. Không chép prompt, không làm lại video của ai.
 
+Bản tiếp theo (Opus 5.6, 12/2026, thêm cách dựng/edit/hiệu ứng của video viral): [hoc-tu-prompt-opus-5-6.md](hoc-tu-prompt-opus-5-6.md).
+
 ## Kho có gì (đếm thật)
 
 | Loại | Số prompt | Công nghệ hay gặp |
