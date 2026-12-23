@@ -32,6 +32,10 @@ def phieu_dat(goc: Path) -> dict:
     for m in phieu_chot.MUC_CHAM:
         p["cham"][m] = {"ket_qua": "PASS", "bang_chung": "-14.5 LUFS"}
     p["cham"]["diem"] = 9.2
+    video = goc / "ra" / "ban.mp4"
+    video.parent.mkdir(exist_ok=True)
+    video.write_bytes(b"ban dung 1")
+    phieu_chot.gan_file(p, video)
     return p
 
 
@@ -106,6 +110,29 @@ class TestCongGiao(unittest.TestCase):
     def test_pass_khong_so_do(self):
         self.p["cham"]["thanh_phan_dung_lai"] = {"ket_qua": "PASS", "bang_chung": "nhìn ổn"}
         self.assertTrue(any("số đo" in x for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+    def test_render_lai_sau_khi_cham_bi_chan(self):
+        (self.goc / "ra" / "ban.mp4").write_bytes(b"ban dung 2, da render lai")
+        self.assertTrue(any("đã đổi sau khi chấm" in x for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+    def test_chua_gan_file(self):
+        self.p["cham"]["file"] = {"duong": "", "dau_van": ""}
+        self.assertTrue(any(x.startswith("cham.file") for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+    def test_thoi_luong_lech_so_voi_tham_khao(self):
+        self.p["tham_khao"] = {"video": "mau.mp4", "thoi_luong": 60}
+        self.assertTrue(any(x.startswith("cham.thoi_luong") for x in phieu_chot.kiem_giao(self.p, self.goc)))
+        self.p["cham"]["thoi_luong"] = {"ket_qua": "PASS", "bang_chung": "62.0 s so với 60 s, lệch 3.3%"}
+        self.assertEqual(phieu_chot.kiem_giao(self.p, self.goc), [])
+
+    def test_dau_van_file_lon_doi_o_cuoi(self):
+        f = self.goc / "lon.mp4"
+        f.write_bytes(b"a" * (20 << 20))
+        truoc = phieu_chot.dau_van(f)
+        with f.open("r+b") as g:
+            g.seek(-10, 2)
+            g.write(b"b" * 10)
+        self.assertNotEqual(truoc, phieu_chot.dau_van(f))
 
     def test_chua_tu_cham(self):
         self.p["cham"]["diem"] = None
