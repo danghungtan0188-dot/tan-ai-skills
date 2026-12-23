@@ -31,6 +31,7 @@ Có bài học mới: thêm một dòng vào đây. Nếu là loại "máy" thì
 | VieNeu-TTS: số phải viết thành chữ | máy | Chuẩn hóa số trước khi đọc | `code:tan_studio/normalize.py` `test:TestSoThanhChu` `test:TestNormalizeNumbers` |
 | Đo bằng ASR phải nghe nhiều lần | máy | Chấm TTS nghe ở nhiều temperature | `code:tan_studio/evaluation.py` `test:TestDanhGiaTTS` |
 | Rút kinh nghiệm sau mỗi video | máy | Mỗi dòng nhật ký bản tin phải trỏ tới test/script/tài liệu có thật | `test:TestNhatKyBanTin` |
+| Chốt đầu mỗi video (giọng, chữ, banner, tiếng thật, chỉ tiếng laser, lọc tạp âm, file gốc dùng lại) và tự chấm ≥ 9 có số đo trước khi giao | máy | Phiếu `chot.json` phải đủ mục, người dùng duyệt (hook chặn chỉ có ở att-news) | `code:skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py` `test:TestPhieuChotDau` `test:TestCongGiao` |
 | Đọc giọng AI làm máy sập: ép nhân tiết kiệm điện, đoạn ngắn, dùng lại câu đã đọc | máy | `doc_giong_nhe.py` mặc định ép nhân E, 2 luồng, lưu từng đoạn; `ghep_giong.py` ghép câu cũ với câu mới | `code:scripts/doc_giong_nhe.py` `test:TestGhepGiong` |
 | Video tiểu sử ứng cử: không đọc phần gia đình; thông tin thiếu thì hỏi | người | Quy trình ở `docs/video-tieu-su-ung-cu.md` | memory |
 | Script chạy nền phải lưu từng bước | người | Cách viết script, không dò được bằng lệnh | memory |
