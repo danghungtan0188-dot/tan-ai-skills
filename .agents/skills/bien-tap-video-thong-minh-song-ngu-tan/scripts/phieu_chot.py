@@ -9,6 +9,7 @@ nam trong tai lieu nhung khong gi chan -> nguoi dung phai bat sua nhieu vong. Ph
     python phieu_chot.py kiem kenh/du-an/<ten>            # truoc khi dung: phieu du muc + nguoi dung da duyet
     python phieu_chot.py do   kenh/du-an/<ten> BAN.mp4    # do may (video_qa, tieng cam, lap canh) ghi vao phieu
     python phieu_chot.py giao kenh/du-an/<ten>            # truoc khi giao: moi muc cham PASS co so do, diem >= muc
+                                                          # va ket qua cham gan dung file (render lai -> cham lai)
 
 Exit 0 = dat; 1 = chua dat (in tung loi); 2 = khong doc duoc phieu.
 Hook kenh/hooks/chan_phieu_chot.py goi kiem/giao de chan lenh dung va lenh xuat ra Desktop.
@@ -16,6 +17,7 @@ Hook kenh/hooks/chan_phieu_chot.py goi kiem/giao de chan lenh dung va lenh xuat 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -48,6 +50,7 @@ MUC_CHAM = {
     "thanh_phan_dung_lai": "soi phóng to logo/thẻ mở/kết so với file gốc (đủ màu, đúng file)",
 }
 MUC_MAY_DO = {"do_to", "lap_canh", "tieng_cam"}
+SAI_SO_THOI_LUONG = 0.10   # Popost: lech qua 10% so voi video tham khao / do dai da chot = hong (muc tieu 3%)
 
 
 def phieu_mau() -> dict:
@@ -69,9 +72,11 @@ def phieu_mau() -> dict:
             {"ten": "thẻ mở/kết laser", "file_goc": ""},
             {"ten": "logo", "file_goc": ""},
         ],
+        "tham_khao": {"video": "", "thoi_luong": None},
         "muc_diem": DIEM_TOI_THIEU,
         "duyet": {"nguoi_dung": False, "ngay": "", "loi_duyet": ""},
-        "cham": {**{m: {"ket_qua": "", "bang_chung": ""} for m in MUC_CHAM}, "diem": None},
+        "cham": {**{m: {"ket_qua": "", "bang_chung": ""} for m in MUC_CHAM}, "diem": None,
+                 "file": {"duong": "", "dau_van": ""}},
     }
 
 
@@ -130,6 +135,33 @@ def kiem_phieu(phieu: dict, goc: Path) -> list[str]:
     return loi
 
 
+def dau_van(video: Path) -> str:
+    """Dau van re cua file: kich thuoc + sha256 cua 8 MB dau va 8 MB cuoi. Render lai la doi."""
+    n = video.stat().st_size
+    h = hashlib.sha256()
+    with video.open("rb") as f:
+        h.update(f.read(8 << 20))
+        if n > 16 << 20:
+            f.seek(-(8 << 20), 2)
+            h.update(f.read())
+    return f"{n}:{h.hexdigest()[:16]}"
+
+
+def gan_file(phieu: dict, video: Path) -> None:
+    """Gan ket qua cham vao DUNG file nay (Popost: ket luan buoc vao ban da render, render lai thi het hieu luc)."""
+    phieu.setdefault("cham", {})["file"] = {"duong": str(video.resolve()), "dau_van": dau_van(video)}
+
+
+def kiem_file_cham(phieu: dict) -> list[str]:
+    f = (phieu.get("cham") or {}).get("file") or {}
+    p = Path(f.get("duong") or "")
+    if not f.get("duong") or not p.is_file():
+        return ["cham.file: chưa gắn kết quả chấm vào file video nào (chạy `phieu_chot.py do <du_an> <video>`)"]
+    if dau_van(p) != f.get("dau_van"):
+        return [f"cham.file: {p.name} đã đổi sau khi chấm (render lại) -> chạy lại `do` và chấm lại các mục tay"]
+    return []
+
+
 def kiem_giao(phieu: dict, goc: Path) -> list[str]:
     """Loi cua cong truoc khi giao. Rong = duoc giao."""
     loi = kiem_phieu(phieu, goc)
@@ -140,6 +172,9 @@ def kiem_giao(phieu: dict, goc: Path) -> list[str]:
             loi.append(f"cham.{m}: {c.get('ket_qua') or 'chưa chấm'} ({cach})")
         elif _trong(c.get("bang_chung")) or not re.search(r"\d", c["bang_chung"]):
             loi.append(f"cham.{m}: PASS nhưng không có số đo thật trong bang_chung")
+    loi += kiem_file_cham(phieu)
+    if ((phieu.get("tham_khao") or {}).get("thoi_luong")) and (cham.get("thoi_luong") or {}).get("ket_qua") != "PASS":
+        loi.append(f"cham.thoi_luong: lệch quá {SAI_SO_THOI_LUONG:.0%} so với thời lượng tham khảo hoặc chưa đo")
     diem, muc = cham.get("diem"), phieu.get("muc_diem", DIEM_TOI_THIEU)
     if not isinstance(diem, (int, float)):
         loi.append("cham.diem: chưa tự chấm điểm")
@@ -175,6 +210,16 @@ def do_may(du_an: Path, video: Path) -> dict:
         cham[muc] = {"ket_qua": "PASS" if r.returncode == 0 else "FAIL",
                      "bang_chung": f"exit {r.returncode}: {_dong_cuoi(r.stdout + r.stderr)}"}
         print(f"{cham[muc]['ket_qua']}  {muc}  {cham[muc]['bang_chung']}")
+    goc_tl = (phieu.get("tham_khao") or {}).get("thoi_luong")
+    if goc_tl:
+        r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                            str(video)], capture_output=True, text=True)
+        tl = float(r.stdout.strip() or 0)
+        lech = abs(tl - goc_tl) / goc_tl
+        cham["thoi_luong"] = {"ket_qua": "PASS" if lech <= SAI_SO_THOI_LUONG else "FAIL",
+                              "bang_chung": f"{tl:.2f} s so với {goc_tl:g} s, lệch {lech:.1%}"}
+        print(f"{cham['thoi_luong']['ket_qua']}  thoi_luong  {cham['thoi_luong']['bang_chung']}")
+    gan_file(phieu, video)
     ghi_phieu(du_an, phieu)
     return phieu
 
