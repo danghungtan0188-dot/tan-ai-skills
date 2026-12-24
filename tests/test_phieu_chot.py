@@ -28,6 +28,9 @@ def phieu_dat(goc: Path) -> dict:
     p["banner"] = "banner_dai do"
     p["tieng_that"] = True
     p["thanh_phan_dung_lai"] = [{"ten": "logo", "file_goc": "logo.png"}]
+    # Bai hoc 23/12 vong (1) + (3): canh trao khong chu, chu banner dung nguyen van da duyet.
+    p["canh_sach"] = [{"t0": 60, "t1": 75, "ly_do": "trao sổ tiết kiệm"}]
+    p["ten_chuc_danh"] = ["Ông Ngô Văn Sơn – Thương binh, ấp Bình Thọ"]
     p["duyet"] = {"nguoi_dung": True, "ngay": "2026-12-24", "loi_duyet": "Làm luôn"}
     for m in phieu_chot.MUC_CHAM:
         p["cham"][m] = {"ket_qua": "PASS", "bang_chung": "-14.5 LUFS"}
@@ -36,7 +39,18 @@ def phieu_dat(goc: Path) -> dict:
     video.parent.mkdir(exist_ok=True)
     video.write_bytes(b"ban dung 1")
     phieu_chot.gan_file(p, video)
+    ghi_lop_chu(goc, [
+        {"loai": "capcut", "t0": 10, "t1": 13, "chu": "Uống nước nhớ nguồn"},
+        {"loai": "banner", "t0": 40, "t1": 46, "chu": "Ông  Ngô Văn Sơn – Thương binh, ấp Bình Thọ"},
+    ])
+    nhap = goc / "ra" / "nhap.mp4"
+    nhap.write_bytes(b"ban nhap")
+    p["ban_nhap"] = {"file": "ra/nhap.mp4", "nguoi_dung_duyet": True, "gop_y": "ok, làm bản đẹp"}
     return p
+
+
+def ghi_lop_chu(goc: Path, lop: list) -> None:
+    (goc / "lop_chu.json").write_text(json.dumps(lop, ensure_ascii=False), encoding="utf-8")
 
 
 class TestPhieuChotDau(unittest.TestCase):
@@ -84,6 +98,20 @@ class TestPhieuChotDau(unittest.TestCase):
     def test_muc_diem_duoi_9(self):
         self.p["muc_diem"] = 8
         self.assertTrue(any(x.startswith("muc_diem") for x in phieu_chot.kiem_phieu(self.p, self.goc)))
+
+    def test_canh_sach_va_ten_chua_chot(self):
+        p = phieu_chot.phieu_mau()
+        loi = phieu_chot.kiem_phieu(p, self.goc)
+        self.assertTrue(any(x.startswith("canh_sach") for x in loi))
+        self.assertTrue(any(x.startswith("ten_chuc_danh") for x in loi))
+        # Ghi ro "khong co" ([]) la da chot.
+        self.p["canh_sach"] = []
+        self.p["ten_chuc_danh"] = []
+        self.assertFalse(any(x.startswith(("canh_sach", "ten_chuc_danh")) for x in phieu_chot.kiem_phieu(self.p, self.goc)))
+
+    def test_canh_sach_sai_dang(self):
+        self.p["canh_sach"] = [{"t0": 75, "t1": 60}]
+        self.assertTrue(any(x.startswith("canh_sach") for x in phieu_chot.kiem_phieu(self.p, self.goc)))
 
     def test_chua_duyet(self):
         self.p["duyet"]["loi_duyet"] = ""
@@ -134,9 +162,47 @@ class TestCongGiao(unittest.TestCase):
             g.write(b"b" * 10)
         self.assertNotEqual(truoc, phieu_chot.dau_van(f))
 
+    def test_chu_de_len_canh_sach(self):
+        """Vong (1) video 23/12: chu CapCut de len tam bang do dang trao."""
+        ghi_lop_chu(self.goc, [{"loai": "capcut", "t0": 70, "t1": 73, "chu": "Nghĩa tình"}])
+        self.assertTrue(any(x.startswith("lop_chu") and "trao sổ" in x for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+    def test_chu_capcut_qua_day(self):
+        ghi_lop_chu(self.goc, [{"loai": "capcut", "t0": t, "t1": t + 2, "chu": "x"} for t in (100, 110, 120, 130)])
+        self.assertTrue(any("quá dày" in x for x in phieu_chot.kiem_giao(self.p, self.goc)))
+        ghi_lop_chu(self.goc, [{"loai": "capcut", "t0": t, "t1": t + 2, "chu": "x"} for t in (100, 125, 150, 175)])
+        self.assertEqual(phieu_chot.kiem_giao(self.p, self.goc), [])
+
+    def test_banner_sai_chuc_danh(self):
+        """Vong (3) video 23/12: chuc danh sai 2 lan."""
+        ghi_lop_chu(self.goc, [{"loai": "banner", "t0": 40, "t1": 46, "chu": "Ông Ngô Văn Sơn – Thương binh, ấp Bình Thạnh"}])
+        self.assertTrue(any("chưa duyệt" in x for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+    def test_thieu_lop_chu(self):
+        (self.goc / "lop_chu.json").unlink()
+        self.assertTrue(any(x.startswith("lop_chu") for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+    def test_ban_nhap_chua_duyet(self):
+        self.p["ban_nhap"]["nguoi_dung_duyet"] = False
+        self.assertTrue(any(x.startswith("ban_nhap") for x in phieu_chot.kiem_giao(self.p, self.goc)))
+        self.p["ban_nhap"] = {"file": "ra/khong-co.mp4", "nguoi_dung_duyet": True, "gop_y": "ok"}
+        self.assertTrue(any(x.startswith("ban_nhap") for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
     def test_chua_tu_cham(self):
         self.p["cham"]["diem"] = None
         self.assertTrue(any(x.startswith("cham.diem") for x in phieu_chot.kiem_giao(self.p, self.goc)))
+
+
+class TestBanNhap(unittest.TestCase):
+    def test_lenh_nhap_540p_va_bang_khung(self):
+        cmds = phieu_chot.lenh_nhap(Path("ban.mp4"), Path("ra/ban-nhap.mp4"))
+        self.assertIn("scale=-2:540", cmds[0])
+        self.assertTrue(cmds[1][-1].endswith("ban-nhap.jpg"))
+
+    def test_xem_khong_xuat_gi(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(phieu_chot.lam_nhap(Path(d), Path("ban.mp4"), xem=True), 0)
+            self.assertFalse((Path(d) / "ra").exists())
 
 
 @unittest.skipUnless(HOOK.exists(), "hook chi co trong att-news (kenh/)")

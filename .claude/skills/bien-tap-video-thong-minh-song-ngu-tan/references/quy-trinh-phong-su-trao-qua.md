@@ -10,11 +10,23 @@ Dự án mẫu: `kenh/du-an/tri-an-thuong-binh-vingroup/` (`lich.py`, `dung.py`,
 ```bash
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py tao  kenh/du-an/<ten>   # phiếu mẫu, mặc định đúng luật đã chốt
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py kiem kenh/du-an/<ten>   # đủ mục + người dùng đã duyệt?
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py nhap kenh/du-an/<ten> ra/BAN.mp4 [--xem]   # bản nháp 540p + bảng khung, gửi anh xem cả phim
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py do   kenh/du-an/<ten> ra/BAN.mp4   # đo máy, ghi vào phiếu
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py giao kenh/du-an/<ten>   # mọi mục chấm PASS có số đo, điểm ≥ mức
 ```
 
 Phiếu ghi: giọng (mặc định Bình Phan, file mẫu phải có thật; giọng khác chỉ khi người dùng chọn), kiểu chữ, banner, có tiếng thật không, tiếng đồ họa (`chi-laser`/`tat`), bộ lọc tạp âm (đúng bộ đã chốt, khác thì phải cho nghe so sánh), file gốc của từng thành phần dùng lại, mức điểm (≥ 9), lời duyệt nguyên văn của người dùng. Đưa người dùng duyệt phiếu **một lần trước khi dựng**.
+Thêm 25/12 (hai vòng sửa video 23/12 chưa có gì chặn, và để gom góp ý vào một vòng):
+
+| Mục phiếu | Hỏi anh lúc nhận lệnh | Máy chặn khi giao |
+|---|---|---|
+| `canh_sach` | Khoảnh khắc chính nào không đặt chữ (trao sổ, trao bảng), giây trên bản cuối; không có thì `[]` | Chữ/banner/thẻ nào trùng khoảng đó |
+| `chu_toi_da_moi_phut` | Mặc định 3 chữ CapCut trong 60 s bất kỳ | Đặt dày hơn |
+| `ten_chuc_danh` | Nguyên văn mọi tên, chức danh, địa danh trên banner; không có banner tên thì `[]` | Banner lệch một chữ so với bản đã duyệt |
+| `ban_nhap` | — | Chưa có bản nháp, hoặc anh chưa xem và góp ý |
+
+Người dựng ghi mọi lớp chữ đã đặt vào `lop_chu.json` trong thư mục dự án: `[{"loai": "capcut|banner|the|chu", "t0": giây, "t1": giây, "chu": "..."}]`. Thứ tự: dựng → `nhap` → anh xem bản nháp, góp ý một lần → sửa → bản đẹp → `do` → `giao`.
+
 Hook `kenh/hooks/chan_phieu_chot.py` chặn `dung.py`/`tron.py`/`ghep.py` của dự án khi phiếu chưa đạt, và chặn lệnh xuất/chép `.mp4` ra Desktop khi cổng giao chưa đạt (còn mục FAIL, PASS không có số đo, điểm dưới mức). Chưa đạt thì sửa tiếp, không giao kèm lời xin lỗi.
 
 | Hỏi | Lần này chốt |
