@@ -44,7 +44,7 @@ Ngoài phong cách, có 12 thẻ kỹ thuật học từ 86 video marketing, n�
 - khung điện thoại, ô "?" lật dần, chia đôi màn hình;
 - thẻ kiến thức "Giai đoạn", mốc giờ, khoanh đỏ vẽ tay;
 - chữ mờ phía sau, con trỏ chuột giả, số đếm chạy, ô bình luận gõ từ khóa;
-- thêm 3 thẻ học từ 703 prompt video Opus 5.5: giải thích 5 cảnh, công thức từng bước, hình biến giao diện. Khung viết prompt motion: [hoc-tu-prompt-opus.md](references/hoc-tu-prompt-opus.md). Cách dựng, edit, 40 hiệu ứng rút từ 141 prompt viral Opus 5.6 (tài liệu, biểu đồ báo chí, bản đồ lộ trình, chữ máy đánh bạc…): [hoc-tu-prompt-opus-5-6.md](references/hoc-tu-prompt-opus-5-6.md).
+- thêm 3 thẻ học từ 703 prompt video Opus 5.5: giải thích 5 cảnh, công thức từng bước, hình biến giao diện. Khung viết prompt motion: [hoc-tu-prompt-opus.md](references/hoc-tu-prompt-opus.md). Cách dựng, edit, 40 hiệu ứng rút từ 141 prompt viral Opus 5.6 (tài liệu, biểu đồ báo chí, bản đồ lộ trình, chữ máy đánh bạc…): [hoc-tu-prompt-opus-5-6.md](references/hoc-tu-prompt-opus-5-6.md). Ruy băng vàng kim chéo góc, mở vạch ngang, lóa trắng chuyển cảnh, intro logo sân khấu với chữ pháo bông (học từ 2 video Facebook): [hoc-tu-video-mau-fb.md](references/hoc-tu-video-mau-fb.md).
 
 Kèm theo là nhịp chuẩn đo được (mỗi cảnh 1,5–2,5 s, chuyển mềm dưới 0,4 s). Xem [ky-thuat.md](references/ky-thuat.md).
 Thẻ bản đồ bất động sản `bds-radar-ban-kinh`, `bds-luong-sang`, `bds-toa-nha-moc` (radar + vòng bán kính, luồng sáng về tâm, tòa nhà mọc lên): xem mục "Hiệu ứng bản đồ bất động sản" trong ky-thuat.md. Render giống thẻ phong cách: `python scripts/render_mau.py <ten-ky-thuat>`.
