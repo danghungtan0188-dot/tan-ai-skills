@@ -117,8 +117,23 @@ Học từ trailer, phóng sự và ident của Truyền hình Đồng Tháp (`h
 | `dai-thoi-tiet` | Thời tiết 4 vùng: biểu tượng nắng / mưa vẽ bằng CSS, nhiệt độ | 7 s | `tieu-de` `vung-1..4` `nhiet-1..4` |
 | `dai-nhan-nguon` | **Nhãn nghề báo** góc dưới phải: "ẢNH TƯ LIỆU" / "CLIP DO NGƯỜI DÂN CUNG CẤP" + dòng nguồn. **Bắt buộc** khi dùng hình không tự quay | 5 s | `nhan` `nguon` |
 | `dai-truc-tiep` | Nhãn **TRỰC TIẾP** góc trên trái, chấm đỏ nhấp nháy + nơi phát; phát lại thì đổi chữ thành "PHÁT LẠI" | 6 s | `nhan` `noi` |
+| `dai-intro-san-khau` | Intro chương trình kiểu sân khấu (học từ reel PCCC 24/12/2026): nền xanh tia sáng + 2 dải phim chở ảnh, 2 vệt vàng bay lên gặp nhau, nổ cầu sáng, khiên logo bật ra kèm hạt lấp lánh, vệt sáng quét, sao chổi vòng quanh, tối dần | 8 s | `don-vi` `ten` `bang` `khau-hieu`; ảnh: `logo` `anh-1..4` |
+| `dai-chu-phao-bong` | Tiêu đề kiểu que pháo bông viết chữ: chùm tia lửa vàng chạy trái → phải, tới đâu chữ lộ tới đó; quầng sáng dịu dần, tuyết rơi, vệt sáng quét. Xuất `--trong-suot` để đặt lên cảnh thật | 5 s | `dong-1` `dong-2` |
+| `dai-chuyen-giot-nuoc` | Chuyển cảnh: 6 giọt nước rơi, mỗi giọt gợn ra một vòng, cảnh sau lộ ra trong vòng (mép méo như mặt nước) và đầy khung lúc 1,85 s | 2 s | ảnh: `canh-truoc` `canh-sau` |
+| `dai-ruy-bang-vang` | Lớp phủ: ruy băng vàng kim chéo hai góc (dưới phải, trên trái), lưới chấm, sợi sáng, bụi sáng; giữa khung để trống; lặp liền 8 s | 8 s | không biến; xuất `--trong-suot` rồi phủ lên cảnh |
+| `dai-ruy-bang-trang` | Như trên, bản trắng bạc kèm 30 giọt nước nhỏ (vòng viền sáng, lòng trong) đọng và trôi dọc dải lụa | 8 s | không biến; xuất `--trong-suot` |
 
 **Chuẩn quốc tế đã áp (EBU R95, ITU-R BT.1848):** ở khung 1920×1080, mọi chữ và logo nằm trong **vùng an toàn đồ họa 90%**, tức cách mép trái/phải ≥ 96 px, trên/dưới ≥ 54 px. Nền và băng màu được tràn ra mép (vùng an toàn hành động 93%: 67/38 px). Ngày 15/11 đã kéo 4 thẻ vào trong vùng này: logo góc, định vị, băng chữ chạy, hai khung. Âm thanh phát sóng: châu Âu EBU R128 −23 LUFS, đỉnh −1 dBTP; Mỹ ATSC A/85 −24 LKFS. Chuẩn ở Việt Nam chưa xác minh: hỏi đài nhận bài.
+
+**Thay chữ, logo, ảnh khi render** (3 thẻ trên, và mọi thẻ có biến): `--kem` chép ảnh vào dự án tạm thành `assets/kem/<tên file>`, `--bien` đổi biến:
+
+```powershell
+python scripts/render_mau.py dai-intro-san-khau --kem D:/logo.png --kem D:/anh1.jpg --bien logo=assets/kem/logo.png --bien anh-1=assets/kem/anh1.jpg --bien ten="ATT NEWS"
+python scripts/render_mau.py dai-chu-phao-bong --trong-suot --bien dong-1="AN TOÀN GIAO THÔNG" --bien dong-2="DỊP TẾT"
+python scripts/render_mau.py dai-chuyen-giot-nuoc --kem D:/cuoi-canh-1.png --kem D:/dau-canh-2.png --bien canh-truoc=assets/kem/cuoi-canh-1.png --bien canh-sau=assets/kem/dau-canh-2.png
+```
+
+Ảnh chuyển cảnh: chụp khung cuối cảnh trước và khung đầu cảnh sau bằng ffmpeg, rồi ghép đoạn 2 s này vào giữa hai cảnh. Logo, ảnh dải phim phải là của kênh mình; không dùng logo, ảnh của video đã học. Mẫu học: `references/hoc-tu-video-mau-fb.md`.
 
 - **Không thay bản ATT đang dùng.** Bản tin ATT NEWS vẫn dùng lower-third Remotion và kết tia laser (`tan_studio do-hoa`). Theo luật phong cách ATT phải "áp dụng y nguyên". Bộ thẻ này dùng cho khách khác, chương trình mới, hoặc khi Tân muốn đổi.
 - `dai-tai-tro` đang dùng chữ thay logo. Có logo thật thì đặt ảnh vào ô, giữ hiệu ứng.

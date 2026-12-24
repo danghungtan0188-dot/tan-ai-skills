@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi" data-resolution="landscape" data-composition-variables='[]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Ruy bang trang + giot nuoc 8 s (hoc tu phong su Luong Hoa 24/12/2026): dai lua trang bac trong mo cheo o hai goc,
+         giot nuoc nho (vong tron vien sang, long trong) dong va troi tren dai, soi sang doc manh, luoi cham bac. Giua khung de trong.
+         Xuat --trong-suot roi phu len canh; 8 s lap lien (moi chuyen dong ve dung vi tri dau luc 8 s). */
+      :root { --nen: #8a8f96; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--nen); }
+      #root { position: relative; width: 100%; height: 100%; }
+      #rb { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+      .goc { position: absolute; left: 0; top: 0; }
+      .cham { position: absolute; background-image: radial-gradient(circle, rgba(240,246,255,0.75) 0 2.4px, rgba(240,246,255,0) 3px);
+        background-size: 13px 13px; }
+      #cham-duoi { left: 1400px; top: 680px; width: 520px; height: 400px;
+        -webkit-mask-image: radial-gradient(ellipse at 100% 100%, #000 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 72%);
+        mask-image: radial-gradient(ellipse at 100% 100%, #000 0%, rgba(0,0,0,0.6) 40%, rgba(0,0,0,0) 72%); }
+      #cham-tren { left: 0; top: 0; width: 400px; height: 300px;
+        -webkit-mask-image: radial-gradient(ellipse at 0% 0%, #000 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%);
+        mask-image: radial-gradient(ellipse at 0% 0%, #000 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0) 72%); }
+      .soi { position: absolute; width: 1100px; height: 2px; border-radius: 1px;
+        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.9) 45%, rgba(255,255,255,0) 100%);
+        box-shadow: 0 0 6px rgba(220,235,255,0.7); transform-origin: 50% 50%; }
+      .giot { position: absolute; left: 0; top: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,0.9);
+        background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.12) 30%, rgba(200,225,255,0.08) 65%, rgba(255,255,255,0.35) 100%);
+        box-shadow: 0 0 6px rgba(255,255,255,0.55); }
+      .bui { position: absolute; left: 0; top: 0; width: 8px; height: 8px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,0.95) 0%, rgba(225,238,255,0.6) 45%, rgba(225,238,255,0) 72%); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+      <div id="rb" class="clip" data-start="0" data-duration="8" data-track-index="1" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div class="cham" id="cham-duoi" data-layout-allow-occlusion></div>
+        <div class="cham" id="cham-tren" data-layout-allow-occlusion></div>
+        <svg class="goc" id="goc-duoi" data-layout-allow-occlusion data-layout-allow-overflow width="1920" height="1080" viewBox="0 0 1920 1080">
+          <defs>
+            <linearGradient id="bac-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#cfd8e3" stop-opacity="0.15" /><stop offset="0.3" stop-color="#f4f7fb" stop-opacity="0.8" /><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.95" /><stop offset="0.75" stop-color="#c9d3df" stop-opacity="0.7" /><stop offset="1" stop-color="#f4f7fb" stop-opacity="0.25" /></linearGradient>
+            <linearGradient id="bac-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.1" /><stop offset="0.45" stop-color="#ffffff" stop-opacity="0.7" /><stop offset="1" stop-color="#b9c6d6" stop-opacity="0.2" /></linearGradient>
+            <filter id="mem" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2" /></filter>
+            <filter id="loa" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" /></filter>
+          </defs>
+          <!-- dai lon: hai mep cong lech nhau thanh mot dai lua -->
+          <path d="M 1180 1120 C 1420 960, 1560 820, 1960 560 L 1960 660 C 1620 860, 1470 1000, 1300 1120 Z" fill="url(#bac-a)" filter="url(#mem)" />
+          <path d="M 1340 1120 C 1520 1010, 1700 900, 1960 760 L 1960 800 C 1720 930, 1560 1030, 1420 1120 Z" fill="url(#bac-b)" filter="url(#mem)" />
+          <path d="M 1200 1110 C 1430 960, 1570 830, 1960 580" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity="0.9" filter="url(#loa)" />
+          <path d="M 1200 1110 C 1430 960, 1570 830, 1960 580" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.95" />
+        </svg>
+        <svg class="goc" id="goc-tren" data-layout-allow-occlusion data-layout-allow-overflow width="1920" height="1080" viewBox="0 0 1920 1080">
+          <path d="M -40 470 C 200 330, 380 190, 640 -40 L 540 -40 C 320 150, 160 290, -40 390 Z" fill="url(#bac-a)" filter="url(#mem)" />
+          <path d="M -40 300 C 140 200, 260 100, 420 -40 L 380 -40 C 230 80, 110 170, -40 260 Z" fill="url(#bac-b)" filter="url(#mem)" />
+          <path d="M -30 455 C 210 320, 390 180, 630 -30" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.9" />
+        </svg>
+        <div id="soi" data-layout-allow-occlusion data-layout-allow-overflow></div>
+        <div id="bui" data-layout-allow-occlusion data-layout-allow-overflow></div>
+        <div id="giot" data-layout-allow-occlusion data-layout-allow-overflow></div>
+      </div>
+    </div>
+    <script>
+      const so = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+      // 5 soi sang song song, cung goc voi ruy bang (khoang -38 do), 3 o goc duoi phai, 2 o goc tren trai.
+      const SOI = [[1260, 820], [1330, 880], [1400, 950], [-180, 140], [-120, 210]];
+      const soiBox = document.getElementById("soi");
+      SOI.forEach(([x, y]) => { const s = document.createElement("div"); s.className = "soi";
+        Object.assign(s.style, { left: x + "px", top: y + "px" }); soiBox.appendChild(s); });
+      const buiBox = document.getElementById("bui");
+      for (let k = 0; k < 24; k++) { const b = document.createElement("div"); b.className = "bui"; buiBox.appendChild(b); }
+
+      const tl = gsap.timeline({ paused: true });
+      // Moi chuyen dong di roi ve (yoyo 1 lan, 4 s + 4 s) -> khung 8 s trung khung 0, lap lien.
+      tl.fromTo("#goc-duoi", { x: 0, y: 0, rotation: 0 }, { x: -38, y: 26, rotation: -1.2, duration: 4, ease: "sine.inOut", yoyo: true, repeat: 1, transformOrigin: "100% 100%" }, 0)
+        .fromTo("#goc-tren", { x: 0, y: 0, rotation: 0 }, { x: 30, y: -22, rotation: 1.2, duration: 4, ease: "sine.inOut", yoyo: true, repeat: 1, transformOrigin: "0% 0%" }, 0)
+        .fromTo(".cham", { opacity: 0.55 }, { opacity: 0.9, duration: 4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      [...soiBox.children].forEach((s, k) => {
+        tl.fromTo(s, { rotation: -38, x: 0, y: 0, opacity: 0.35 },
+                  { x: 120 * (k < 3 ? -1 : 1), y: 92 * (k < 3 ? 1 : -1), opacity: 0.95, duration: 4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      });
+      [...buiBox.children].forEach((b, k) => {
+        // bui chi o hai goc (gan ruy bang), troi len cheo roi ve
+        const duoi = k % 2 === 0; const x = duoi ? 1300 + so(k, 1) * 600 : so(k, 1) * 560; const y = duoi ? 640 + so(k, 2) * 420 : so(k, 2) * 420;
+        tl.fromTo(b, { x: x, y: y, scale: 0.4 + so(k, 3) * 1.2, opacity: 0.2 },
+                  { x: x + 40 - so(k, 4) * 80, y: y - 30 - so(k, 5) * 50, opacity: 0.6 + so(k, 6) * 0.4, duration: 4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      });
+      // 30 giot nuoc nho: 2/3 dong doc dai lua (hai goc), 1/3 roi rac gan mep; troi rat cham, lap lanh nhe.
+      const giotBox = document.getElementById("giot");
+      for (let k = 0; k < 30; k++) {
+        const g = document.createElement("div"); g.className = "giot"; const d = 10 + so(k, 11) * 28;
+        Object.assign(g.style, { width: d + "px", height: d + "px" }); giotBox.appendChild(g);
+        const t = so(k, 12); const duoi = k % 3 !== 2;
+        // diem tren duong cong giua dai (xap xi thang): goc duoi tu (1220,1100) toi (1900,600); goc tren tu (0,420) toi (600,0)
+        const x = duoi ? 1220 + t * 680 + (so(k, 13) - 0.5) * 120 : (k % 2 ? 60 + so(k, 14) * 380 : 1500 + so(k, 14) * 380);
+        const y = duoi ? 1100 - t * 500 + (so(k, 15) - 0.5) * 120 : (k % 2 ? 20 + so(k, 16) * 330 : 700 + so(k, 16) * 330);
+        tl.fromTo(g, { x: x, y: y, opacity: 0.45 + so(k, 17) * 0.3, scale: 1 },
+                  { x: x - 14 + so(k, 18) * 28, y: y + 10 + so(k, 19) * 18, opacity: 0.85 + so(k, 20) * 0.15, scale: 1.06,
+                    duration: 4, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+      }
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

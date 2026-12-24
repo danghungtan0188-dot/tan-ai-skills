@@ -1,5 +1,7 @@
 """skills/motion-graphics-tan/assets/ky-thuat: 12 the hoc tu 86 video marketing + 3 the hoc tu prompt Opus 5.5
-+ 20 the do hoa dai khung ngang (dai-*, hoc tu Truyen hinh Dong Thap, vung an toan EBU R95) + 3 the ban do bat dong san (bds-*) + 5 the video marketing (mk-*).
++ 20 the do hoa dai khung ngang (dai-*, hoc tu Truyen hinh Dong Thap, vung an toan EBU R95) + 3 the ban do bat dong san (bds-*) + 5 the video marketing (mk-*)
++ 5 the hoc tu 2 video Facebook 24/12/2026 (dai-intro-san-khau, dai-chu-phao-bong, dai-chuyen-giot-nuoc,
+  dai-ruy-bang-vang, dai-ruy-bang-trang).
 
 Cung hop dong voi the phong cach (tests/test_motion_graphics.py), nhung thoi luong 3-8 s theo tung ky thuat (giai-thich-5-canh dai 8 s vi co 5 canh).
 Khong render -- render that bang `python scripts/render_mau.py <ten>`.
@@ -26,7 +28,9 @@ TEN = {"phu-de-to-tu", "tieu-de-mo-dau", "so-muc-to", "khung-dien-thoai", "o-hoi
        "dai-diem-tin", "dai-chuyen-muc", "dai-dinh-vi", "dai-trich-dan", "dai-e-kip", "dai-tiep-theo",
        "dai-gia-nong-san", "dai-dem-nguoc", "dai-tin-nong", "dai-hai-khung", "dai-dien-thoai", "dai-thoi-tiet",
        "dai-nhan-nguon", "dai-truc-tiep", "bds-radar-ban-kinh", "bds-luong-sang", "bds-toa-nha-moc",
-       "mk-hoi-dap", "mk-vat-the-gia", "mk-ong-han-muc", "mk-dien-thoai-ui", "mk-ket-vong"}
+       "mk-hoi-dap", "mk-vat-the-gia", "mk-ong-han-muc", "mk-dien-thoai-ui", "mk-ket-vong",
+       "dai-intro-san-khau", "dai-chu-phao-bong", "dai-chuyen-giot-nuoc",
+       "dai-ruy-bang-vang", "dai-ruy-bang-trang"}
 
 
 class TestThuVienKyThuat(unittest.TestCase):
@@ -49,7 +53,9 @@ class TestTheKyThuat(unittest.TestCase):
         for p in KY_THUAT:
             with self.subTest(p.name):
                 html = (p / "index.html").read_text(encoding="utf-8")
-                self.assertTrue(3.0 <= render_mau.thoi_luong_goc(html) <= 8.0)
+                # Chuyen canh (dai-chuyen-*) ngan hon: 1,5-3 s.
+                thap = 1.5 if p.name.startswith("dai-chuyen-") else 3.0
+                self.assertTrue(thap <= render_mau.thoi_luong_goc(html) <= 8.0)
                 self.assertIn('window.__timelines["main"] = tl', html)
                 self.assertNotRegex(html, r"repeat:\s*-1|Math\.random|Date\.now")
                 self.assertEqual(html.count('class="clip"'), 1)
@@ -61,7 +67,9 @@ class TestTheKyThuat(unittest.TestCase):
                 html = (p / "index.html").read_text(encoding="utf-8")
                 bien = {b["id"] for b in json.loads(re.search(r"data-composition-variables='(.*?)'", html, re.S).group(1))}
                 self.assertEqual(bien & set(re.findall(r"--([a-z0-9-]+)\s*:", html)), set())
-                self.assertEqual(bien, set(re.findall(r'data-var-text="([^"]+)"', html)))
+                # Bien chu (data-var-text) hoac anh (data-var-src), khong bien nao bo khong.
+                gan = set(re.findall(r'data-var-(?:text|src)="([^"]+)"', html))
+                self.assertEqual(bien, gan)
 
     def test_xuat_trong_suot_duoc(self):
         for p in KY_THUAT:

@@ -5,6 +5,8 @@ Chi render TREN MAY (`hyperframes render`), khong bao gio `cloud render` (dich v
     python render_mau.py swiss                 # -> <ra>/swiss.mp4 + <ra>/swiss.soi.png
     python render_mau.py swiss --ra D:/tam
     python render_mau.py swiss --trong-suot    # -> swiss.webm nen trong suot, de dua vao ghep_lop.py cua video-marketing
+    python render_mau.py dai-intro-san-khau --bien ten="ATT NEWS" --kem D:/logo.png --bien logo=assets/kem/logo.png
+                                               # doi chu/anh: --kem chep anh vao du an (assets/kem/<ten file>)
 
 Exit 0 = check ok + render dung thoi luong; 1 = co loi (in ra).
 """
@@ -50,6 +52,17 @@ def bo_nen(html: str) -> str:
     return html.replace("--nen: #8a8f96", "--nen: transparent", 1)
 
 
+def doc_bien(cap: list[str]) -> dict:
+    """['ten=ATT NEWS', 'logo=assets/kem/logo.png'] -> {'ten': 'ATT NEWS', ...}."""
+    ket = {}
+    for c in cap:
+        if "=" not in c:
+            raise SystemExit(f"--bien can dang ID=GIA_TRI, nhan: {c}")
+        k, v = c.split("=", 1)
+        ket[k.strip()] = v
+    return ket
+
+
 def la_khung_ngang(html: str) -> bool:
     """The 1920x1080 (do hoa dai, data-resolution="landscape") thay vi 1080x1920."""
     return 'data-resolution="landscape"' in html
@@ -78,7 +91,15 @@ def main() -> int:
     ap.add_argument("ten", help="ten thu muc trong assets/mau/ hoac assets/ky-thuat/")
     ap.add_argument("--ra", type=Path, default=Path(tempfile.gettempdir()) / "motion-graphics-tan")
     ap.add_argument("--trong-suot", action="store_true", help="xuat .webm VP9 alpha thay vi .mp4 nen xam")
+    ap.add_argument("--bien", action="append", default=[], metavar="ID=GIA_TRI",
+                    help="doi bien cua the (chu, duong dan anh), lap lai duoc")
+    ap.add_argument("--kem", action="append", default=[], type=Path, metavar="ANH",
+                    help="chep anh vao du an thanh assets/kem/<ten file>, de dung trong --bien")
     a = ap.parse_args()
+    bien = doc_bien(a.bien)
+    for anh in a.kem:
+        if not anh.is_file():
+            raise SystemExit(f"khong thay anh: {anh}")
     nguon = tim_the(a.ten)
     html = nguon.read_text(encoding="utf-8")
     giay = thoi_luong_goc(html)
@@ -91,6 +112,9 @@ def main() -> int:
         (du_an / "index.html").write_text(html, encoding="utf-8")
         shutil.copytree(FONT, du_an / "assets" / "fonts", ignore=shutil.ignore_patterns("*.json"))
         (du_an / "hyperframes.json").write_text(json.dumps(CAU_HINH), encoding="utf-8")
+        for anh in a.kem:
+            (du_an / "assets" / "kem").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(anh, du_an / "assets" / "kem" / anh.name)
         kiem = _npx("check", "--json", cwd=du_an)
         try:
             ket = json.loads(kiem.stdout)
@@ -108,7 +132,8 @@ def main() -> int:
             return 1
         mp4 = a.ra / f"{a.ten}.{'webm' if a.trong_suot else 'mp4'}"
         dinh_dang = ["--format", "webm"] if a.trong_suot else []
-        r = _npx("render", "--quality", "draft", *dinh_dang, "-o", str(mp4), cwd=du_an)
+        doi = ["--variables", json.dumps(bien, ensure_ascii=False)] if bien else []
+        r = _npx("render", "--quality", "draft", *dinh_dang, *doi, "-o", str(mp4), cwd=du_an)
         if r.returncode or not mp4.exists():
             print(r.stdout[-1200:], r.stderr[-1200:])
             return 1

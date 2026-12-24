@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi" data-resolution="landscape"
+  data-composition-variables='[{"id": "canh-truoc", "type": "string", "label": "Ảnh cảnh trước (khung cuối của cảnh cũ)", "default": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}, {"id": "canh-sau", "type": "string", "label": "Ảnh cảnh sau (khung đầu của cảnh mới)", "default": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Chuyen canh giot nuoc 2 s: 6 giot nho roi xuong, moi giot go ra 2 vong dong tam; canh sau lo ra trong cac vong,
+         mep vong meo nhe nhu mat nuoc, lan dan toi day khung. Anh hai canh: bien canh-truoc, canh-sau. */
+      :root { --nen: #8a8f96; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--nen); }
+      #root { position: relative; width: 100%; height: 100%; }
+      #gn { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; }
+      .canh { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .canh img { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #canh-a { background: linear-gradient(160deg, #d98b3a 0%, #8a3b1c 55%, #2b1410 100%); }
+      .canh-b { background: linear-gradient(160deg, #6fc3e8 0%, #1d6fa8 50%, #0a2a4a 100%); }
+      #canh-b-meo { filter: url(#gon); }
+      #loc { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+      .vong { position: absolute; left: 0; top: 0; width: 200px; height: 200px; margin: -100px 0 0 -100px; border-radius: 50%;
+        border: 4px solid rgba(255,255,255,0.7); box-shadow: 0 0 18px rgba(255,255,255,0.55), inset 0 0 14px rgba(255,255,255,0.4); }
+      .giot { position: absolute; left: 0; top: 0; width: 26px; height: 34px; margin: -17px 0 0 -13px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: radial-gradient(circle at 38% 32%, #ffffff 0%, rgba(220,240,255,0.9) 25%, rgba(140,200,240,0.45) 60%, rgba(140,200,240,0.1) 100%);
+        box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="2" data-width="1920" data-height="1080">
+      <div id="gn" class="clip" data-start="0" data-duration="2" data-track-index="1" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div class="canh" id="canh-a" data-layout-allow-occlusion><img data-var-src="canh-truoc" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></div>
+        <div class="canh canh-b" id="canh-b" data-layout-allow-occlusion><img data-var-src="canh-sau" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></div>
+        <div class="canh canh-b" id="canh-b-meo" data-layout-allow-occlusion><img data-var-src="canh-sau" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" /></div>
+        <svg id="loc" width="0" height="0">
+          <filter id="gon" x="0" y="0" width="100%" height="100%">
+            <feTurbulence id="gon-song" type="turbulence" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="song" />
+            <feDisplacementMap id="gon-meo" in="SourceGraphic" in2="song" scale="28" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        </svg>
+        <div id="vong" data-layout-allow-occlusion data-layout-allow-overflow></div>
+        <div id="giot" data-layout-allow-occlusion data-layout-allow-overflow></div>
+      </div>
+    </div>
+    <script>
+      // 6 giot: vi tri, luc cham (giay) co dinh; giot sau lan nhanh hon de day khung dung 1,85 s.
+      const GIOT = [[640, 420, 0.10], [1290, 610, 0.22], [930, 760, 0.34], [420, 800, 0.46], [1530, 300, 0.58], [1100, 250, 0.70]];
+      const R_DAY = 2250;  // ban kinh du phu ca khung tu bat ky diem nao
+      const vongBox = document.getElementById("vong"), giotBox = document.getElementById("giot");
+      const ban = GIOT.map(() => ({ r: 0 }));
+      GIOT.forEach(() => { for (let n = 0; n < 2; n++) { const v = document.createElement("div"); v.className = "vong"; vongBox.appendChild(v); }
+        const g = document.createElement("div"); g.className = "giot"; giotBox.appendChild(g); });
+      const vong = [...vongBox.children], giot = [...giotBox.children];
+      const lopB = [document.getElementById("canh-b"), document.getElementById("canh-b-meo")];
+      // Mat na: hop cac vong tron; ve lai theo ban kinh hien tai (chi phu thuoc thoi gian -> tat dinh).
+      const veMatNa = () => {
+        const lop = GIOT.map(([x, y], k) => `radial-gradient(circle at ${x}px ${y}px, #000 ${ban[k].r}px, rgba(0,0,0,0) ${ban[k].r + 3}px)`).join(", ");
+        lopB.forEach((b) => { b.style.webkitMaskImage = lop; b.style.maskImage = lop; });
+        // 2 vong dong tam moi giot: vong ngoai la mep canh moi, vong trong nho hon 0,62 lan va mo hon.
+        vong.forEach((v, j) => { const k = j >> 1, trong = j & 1; const r = ban[k].r * (trong ? 0.62 : 1);
+          v.style.transform = `translate(${GIOT[k][0]}px, ${GIOT[k][1]}px) scale(${r / 100})`;
+          v.style.opacity = r < 2 ? 0 : Math.max(0, 1 - r / 900) * (trong ? 0.55 : 1); });
+      };
+      veMatNa();
+
+      const tl = gsap.timeline({ paused: true });
+      GIOT.forEach(([x, y, cham], k) => {
+        // giot roi 0,2 s tu tren xuong diem cham, roi tan
+        tl.fromTo(giot[k], { x: x, y: y - 260, opacity: 0, scaleY: 1.3 }, { y: y, opacity: 1, duration: 0.2, ease: "power2.in" }, Math.max(0, cham - 0.2))
+          .to(giot[k], { opacity: 0, scale: 0.3, duration: 0.1 }, cham)
+          // vong go lan: cham dau, nhanh dan, kip day khung luc 1,85 s
+          .fromTo(ban[k], { r: 0 }, { r: R_DAY, duration: 1.85 - cham, ease: "power2.in", onUpdate: veMatNa }, cham);
+      });
+      // Meo mat nuoc: lop meo (loc SVG co dinh) phu tren lop phang, mo dan de canh moi phang lai luc 1,85 s.
+      // Khong tween thuoc tinh cua bo loc SVG: trinh render khong ve lai, canh cuoi con meo (loi that 24/12).
+      tl.fromTo("#canh-b-meo", { opacity: 1 }, { opacity: 0, duration: 0.95, ease: "power1.inOut" }, 0.9);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
