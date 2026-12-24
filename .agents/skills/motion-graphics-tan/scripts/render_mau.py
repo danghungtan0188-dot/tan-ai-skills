@@ -7,6 +7,8 @@ Chi render TREN MAY (`hyperframes render`), khong bao gio `cloud render` (dich v
     python render_mau.py swiss --trong-suot    # -> swiss.webm nen trong suot, de dua vao ghep_lop.py cua video-marketing
     python render_mau.py dai-intro-san-khau --bien ten="ATT NEWS" --kem D:/logo.png --bien logo=assets/kem/logo.png
                                                # doi chu/anh: --kem chep anh vao du an (assets/kem/<ten file>)
+    python render_mau.py dai-logo-lap-manh --nhan-dien          # nap logo/mau/chu tu assets/nhan-dien.json
+    python render_mau.py dai-logo-ve-net --nhan-dien D:/don-vi-khac.json --bien ten="TÊN KHÁC"
 
 Exit 0 = check ok + render dung thoi luong; 1 = co loi (in ra).
 """
@@ -63,6 +65,30 @@ def doc_bien(cap: list[str]) -> dict:
     return ket
 
 
+NHAN_DIEN = MAU.parent / "nhan-dien.json"  # bo nhan dien dung chung (logo, mau, ten, khau hieu)
+
+
+def nap_nhan_dien(tep: Path, html: str) -> tuple[dict, list[Path]]:
+    """Lay cac khoa cua file nhan dien trung ID bien cua the. Tra (bien, anh can chep vao du an).
+
+    logo la duong dan anh -> chep vao assets/kem/ va doi gia tri thanh duong dan trong du an; null -> bo qua."""
+    m = re.search(r"data-composition-variables='(.*?)'", html, re.S)
+    co = {b["id"] for b in json.loads(m.group(1).replace("&#39;", "'"))} if m else set()
+    du_lieu = json.loads(tep.read_text(encoding="utf-8"))
+    bien, anh = {}, []
+    for k, v in du_lieu.items():
+        if k.startswith("_") or k not in co or v in (None, ""):
+            continue
+        if k == "logo":
+            duong = Path(v) if Path(v).is_absolute() else tep.parent / v
+            if not duong.is_file():
+                raise SystemExit(f"nhan dien: khong thay logo {duong}")
+            anh.append(duong)
+            v = f"assets/kem/{duong.name}"
+        bien[k] = v
+    return bien, anh
+
+
 def la_khung_ngang(html: str) -> bool:
     """The 1920x1080 (do hoa dai, data-resolution="landscape") thay vi 1080x1920."""
     return 'data-resolution="landscape"' in html
@@ -95,13 +121,20 @@ def main() -> int:
                     help="doi bien cua the (chu, duong dan anh), lap lai duoc")
     ap.add_argument("--kem", action="append", default=[], type=Path, metavar="ANH",
                     help="chep anh vao du an thanh assets/kem/<ten file>, de dung trong --bien")
+    ap.add_argument("--nhan-dien", nargs="?", const=NHAN_DIEN, type=Path, metavar="JSON",
+                    help="nap logo/mau/chu dung chung (mac dinh assets/nhan-dien.json); --bien viet de len")
     a = ap.parse_args()
     bien = doc_bien(a.bien)
+    nguon = tim_the(a.ten)
+    html = nguon.read_text(encoding="utf-8")
+    if a.nhan_dien:
+        nd, anh_nd = nap_nhan_dien(a.nhan_dien, html)
+        bien = {**nd, **bien}
+        a.kem += anh_nd
+        print("nhan dien:", ", ".join(f"{k}={v}" for k, v in nd.items()) or "khong khoa nao trung bien cua the")
     for anh in a.kem:
         if not anh.is_file():
             raise SystemExit(f"khong thay anh: {anh}")
-    nguon = tim_the(a.ten)
-    html = nguon.read_text(encoding="utf-8")
     giay = thoi_luong_goc(html)
     if a.trong_suot:
         html = bo_nen(html)

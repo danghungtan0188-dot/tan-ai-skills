@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi" data-resolution="landscape"
+  data-composition-variables='[{"id": "logo", "type": "string", "label": "Logo (PNG/SVG nền trong, vuông)", "default": "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22v%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f2c230%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a87412%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22d%22 cx=%22.4%22 cy=%22.35%22 r=%22.75%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8323f%22/%3E%3Cstop offset=%221%22 stop-color=%22%238e0b16%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22246%22 fill=%22url(%23v)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22214%22 fill=%22url(%23d)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22198%22 fill=%22none%22 stroke=%22url(%23v)%22 stroke-width=%226%22/%3E%3Cpath d=%22M256 92 L285 182 L380 182 L303 238 L332 328 L256 272 L180 328 L209 238 L132 182 L227 182 Z%22 fill=%22url(%23v)%22/%3E%3Ctext x=%22256%22 y=%22420%22 text-anchor=%22middle%22 font-family=%22Arial Black,Arial%22 font-weight=%22900%22 font-size=%2278%22 fill=%22url(%23v)%22%3EATT%3C/text%3E%3C/svg%3E"}, {"id": "ten", "type": "string", "label": "Tên dưới logo", "default": "ATT NEWS"}, {"id": "khau-hieu", "type": "string", "label": "Khẩu hiệu", "default": "Gần dân · Nhanh · Chính xác"}, {"id": "mau-chinh", "type": "color", "label": "Màu chủ đạo (nền, vòng)", "default": "#C8102E"}, {"id": "mau-nhan", "type": "color", "label": "Màu nhấn (chữ, nét vẽ)", "default": "#FFCD2D"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: 'Montserrat VN'; font-style: normal; font-weight: 400 900; src: url('assets/fonts/montserrat-vn-normal-vietnamese.woff2') format('woff2'); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+      @font-face { font-family: 'Montserrat VN'; font-style: normal; font-weight: 400 900; src: url('assets/fonts/montserrat-vn-normal-latin-ext.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: 'Montserrat VN'; font-style: normal; font-weight: 400 900; src: url('assets/fonts/montserrat-vn-normal-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      /* Intro logo 4 s: vong va vien logo ve dan nhu net but, roi mau tran ra tu tam, ten + khau hieu.
+         Doi logo/mau/chu: --bien hoac --nhan-dien (assets/nhan-dien.json). Logo ket thuc dung yen ro net >= 1,4 s. */
+      :root { --nen: #8a8f96; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--nen); }
+      #root { position: relative; width: 100%; height: 100%; }
+      #san { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+        background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--mau-chinh, #C8102E) 55%, #1a0306) 0%, #12030a 62%, #050104 100%); }
+      #hao-quang { position: absolute; left: 610px; top: 90px; width: 700px; height: 700px; border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--mau-nhan, #FFCD2D) 55%, transparent) 0%, transparent 65%); opacity: 0; }
+      #ten { position: absolute; left: 160px; top: 760px; width: 1600px; text-align: center; font-family: 'Montserrat VN';
+        font-weight: 900; font-size: 92px; color: var(--mau-nhan, #FFCD2D); white-space: nowrap;
+        text-shadow: 0 4px 18px rgba(0,0,0,0.65); opacity: 0; }
+      #khau { position: absolute; left: 160px; top: 880px; width: 1600px; text-align: center; font-family: 'Montserrat VN';
+        font-weight: 600; font-size: 40px; color: #ffffff; white-space: nowrap; text-shadow: 0 3px 12px rgba(0,0,0,0.7); opacity: 0; }
+      #vong { position: absolute; left: 0; top: 0; }
+      #vong circle, #vong line { fill: none; stroke: var(--mau-nhan, #FFCD2D); stroke-linecap: round; }
+      #vien-hop, #mau-hop { position: absolute; left: 700px; top: 170px; width: 520px; height: 520px; }
+      #vien-hop img, #mau-hop img { position: absolute; left: 0; top: 0; width: 520px; height: 520px; object-fit: contain; }
+      /* Vien: bong logo den + 3 lop bong sang -> chi con duong vien sang quanh logo. Khong dung loc SVG
+         (feMorphology tren anh khong ve khi render, 25/12/2026). */
+      #vien-hop { mix-blend-mode: screen; }  /* den -> trong suot, chi con net sang */
+      #vien-hop .bong { filter: brightness(0) drop-shadow(0 0 1.5px #FFE9A0) drop-shadow(0 0 1.5px #FFE9A0) drop-shadow(0 0 6px #FFCD2D); }
+      #vien-hop .phac { filter: grayscale(1) contrast(3) brightness(0.85) sepia(1) saturate(3); opacity: 0.6; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1920" data-height="1080">
+      <div id="san" class="clip" data-start="0" data-duration="4" data-track-index="1" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div id="hao-quang" data-layout-allow-occlusion></div>
+        <svg id="vong" width="1920" height="1080" viewBox="0 0 1920 1080" data-layout-allow-occlusion data-layout-allow-overflow>
+          <circle id="vong-ngoai" cx="960" cy="430" r="288" stroke-width="6" pathLength="1" />
+          <circle id="vong-trong" cx="960" cy="430" r="272" stroke-width="2" pathLength="1" />
+          <line pathLength="1" x1="1260.0" y1="430.0" x2="1300.0" y2="430.0" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="1172.1" y1="642.1" x2="1200.4" y2="670.4" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="960.0" y1="730.0" x2="960.0" y2="770.0" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="747.9" y1="642.1" x2="719.6" y2="670.4" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="660.0" y1="430.0" x2="620.0" y2="430.0" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="747.9" y1="217.9" x2="719.6" y2="189.6" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="960.0" y1="130.0" x2="960.0" y2="90.0" stroke-width="5" class="tia" />
+          <line pathLength="1" x1="1172.1" y1="217.9" x2="1200.4" y2="189.6" stroke-width="5" class="tia" />
+        </svg>
+        <div id="vien-hop" data-layout-allow-occlusion><img class="bong" data-var-src="logo" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22v%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f2c230%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a87412%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22d%22 cx=%22.4%22 cy=%22.35%22 r=%22.75%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8323f%22/%3E%3Cstop offset=%221%22 stop-color=%22%238e0b16%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22246%22 fill=%22url(%23v)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22214%22 fill=%22url(%23d)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22198%22 fill=%22none%22 stroke=%22url(%23v)%22 stroke-width=%226%22/%3E%3Cpath d=%22M256 92 L285 182 L380 182 L303 238 L332 328 L256 272 L180 328 L209 238 L132 182 L227 182 Z%22 fill=%22url(%23v)%22/%3E%3Ctext x=%22256%22 y=%22420%22 text-anchor=%22middle%22 font-family=%22Arial Black,Arial%22 font-weight=%22900%22 font-size=%2278%22 fill=%22url(%23v)%22%3EATT%3C/text%3E%3C/svg%3E" alt="" /><img class="phac" data-var-src="logo" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22v%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f2c230%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a87412%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22d%22 cx=%22.4%22 cy=%22.35%22 r=%22.75%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8323f%22/%3E%3Cstop offset=%221%22 stop-color=%22%238e0b16%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22246%22 fill=%22url(%23v)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22214%22 fill=%22url(%23d)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22198%22 fill=%22none%22 stroke=%22url(%23v)%22 stroke-width=%226%22/%3E%3Cpath d=%22M256 92 L285 182 L380 182 L303 238 L332 328 L256 272 L180 328 L209 238 L132 182 L227 182 Z%22 fill=%22url(%23v)%22/%3E%3Ctext x=%22256%22 y=%22420%22 text-anchor=%22middle%22 font-family=%22Arial Black,Arial%22 font-weight=%22900%22 font-size=%2278%22 fill=%22url(%23v)%22%3EATT%3C/text%3E%3C/svg%3E" alt="" /></div>
+        <div id="mau-hop" data-layout-allow-occlusion><img data-var-src="logo" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22v%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fff3b0%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23f2c230%22/%3E%3Cstop offset=%221%22 stop-color=%22%23a87412%22/%3E%3C/linearGradient%3E%3CradialGradient id=%22d%22 cx=%22.4%22 cy=%22.35%22 r=%22.75%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8323f%22/%3E%3Cstop offset=%221%22 stop-color=%22%238e0b16%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22246%22 fill=%22url(%23v)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22214%22 fill=%22url(%23d)%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22198%22 fill=%22none%22 stroke=%22url(%23v)%22 stroke-width=%226%22/%3E%3Cpath d=%22M256 92 L285 182 L380 182 L303 238 L332 328 L256 272 L180 328 L209 238 L132 182 L227 182 Z%22 fill=%22url(%23v)%22/%3E%3Ctext x=%22256%22 y=%22420%22 text-anchor=%22middle%22 font-family=%22Arial Black,Arial%22 font-weight=%22900%22 font-size=%2278%22 fill=%22url(%23v)%22%3EATT%3C/text%3E%3C/svg%3E" alt="" /></div>
+        <div id="ten" data-vua="1600" data-var-text="ten">ATT NEWS</div>
+        <div id="khau" data-vua="1600" data-var-text="khau-hieu">Gần dân · Nhanh · Chính xác</div>
+      </div>
+    </div>
+    <script>
+      const so = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+      // Chu dai tu co cho vua o (data-vua = be ngang toi da, px).
+      document.querySelectorAll("[data-vua]").forEach((el) => {
+        const toi = +el.dataset.vua; let co = parseFloat(getComputedStyle(el).fontSize);
+        const s = document.createElement("span"); s.style.font = getComputedStyle(el).font; s.style.whiteSpace = "nowrap";
+        s.style.position = "absolute"; s.style.visibility = "hidden"; s.textContent = el.textContent; document.body.appendChild(s);
+        while (s.offsetWidth > toi && co > 18) { co -= 2; s.style.fontSize = co + "px"; }
+        el.style.fontSize = co + "px"; s.remove();
+      });
+      const tl = gsap.timeline({ paused: true });
+      // 0,15-1,25 s: vong ngoai ve theo chieu kim dong ho, vong trong nguoc lai, 8 tia ve dan.
+      tl.fromTo("#vong-ngoai", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut" }, 0.15)
+        .fromTo("#vong-trong", { strokeDasharray: 1, strokeDashoffset: -1 }, { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut" }, 0.3)
+        .fromTo(".tia", { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.35, ease: "power1.out", stagger: 0.07 }, 0.75)
+        // 0,3-1,3 s: duong vien logo hien dan tu trai sang (nhu ngoi but ve).
+        .fromTo("#vien-hop", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0, ease: "power1.inOut" }, 0.3)
+        // 1,3-1,95 s: mau tran ra tu tam logo, vien mo di.
+        .fromTo("#mau-hop", { clipPath: "circle(0% at 50% 50%)" }, { clipPath: "circle(75% at 50% 50%)", duration: 0.65, ease: "power2.in" }, 1.3)
+        .to("#vien-hop", { opacity: 0, duration: 0.4 }, 1.75)
+        .fromTo("#hao-quang", { opacity: 0, scale: 0.7 }, { opacity: 0.9, scale: 1, duration: 0.6, ease: "power2.out" }, 1.85)
+        .fromTo("#mau-hop", { scale: 1 }, { scale: 1.04, duration: 0.18, ease: "power1.out", yoyo: true, repeat: 1 }, 1.95);
+      // Chu: ten bat len, khau hieu theo sau; tu 2,6 s moi thu dung yen.
+      tl.fromTo("#ten", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 1.95)
+        .fromTo("#khau", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 2.1);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

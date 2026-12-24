@@ -18,7 +18,7 @@
   "phu-de": 27,
   "loc-mau": 32,
   "chinh-mau": 9,
-  "mau-video": 108
+  "mau-video": 110
  },
  "tai_nguyen": [
   {
@@ -9845,6 +9845,48 @@
    "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-logo-goc/index.html",
    "giay_phep": "Tự làm trong repo",
    "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-logo-goc",
+   "xem": null
+  },
+  {
+   "id": "mau-video/the-ky-thuat/dai-logo-lap-manh",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-logo-lap-manh",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "dai",
+    "hyperframes",
+    "ky",
+    "lap",
+    "logo",
+    "manh",
+    "the",
+    "thuat"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-logo-lap-manh/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-logo-lap-manh",
+   "xem": null
+  },
+  {
+   "id": "mau-video/the-ky-thuat/dai-logo-ve-net",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-logo-ve-net",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "dai",
+    "hyperframes",
+    "ky",
+    "logo",
+    "net",
+    "the",
+    "thuat",
+    "ve"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-logo-ve-net/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-logo-ve-net",
    "xem": null
   },
   {
