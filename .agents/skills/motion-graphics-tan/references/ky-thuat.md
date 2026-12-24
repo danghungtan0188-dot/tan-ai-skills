@@ -122,8 +122,12 @@ Học từ trailer, phóng sự và ident của Truyền hình Đồng Tháp (`h
 | `dai-chuyen-giot-nuoc` | Chuyển cảnh: 6 giọt nước rơi, mỗi giọt gợn ra một vòng, cảnh sau lộ ra trong vòng (mép méo như mặt nước) và đầy khung lúc 1,85 s | 2 s | ảnh: `canh-truoc` `canh-sau` |
 | `dai-ruy-bang-vang` | Lớp phủ: ruy băng vàng kim chéo hai góc (dưới phải, trên trái), lưới chấm, sợi sáng, bụi sáng; giữa khung để trống; lặp liền 8 s | 8 s | không biến; xuất `--trong-suot` rồi phủ lên cảnh |
 | `dai-ruy-bang-trang` | Như trên, bản trắng bạc kèm 30 giọt nước nhỏ (vòng viền sáng, lòng trong) đọng và trôi dọc dải lụa | 8 s | không biến; xuất `--trong-suot` |
+| `dai-logo-lap-manh` | Intro logo: 25 mảnh logo bay từ ngoài vào ghép lại, vòng loé, vệt sáng quét, tên + khẩu hiệu; logo đứng yên rõ nét 1,4 s cuối | 4 s | `logo` `ten` `khau-hieu` `mau-chinh` `mau-nhan` |
+| `dai-logo-ve-net` | Intro logo: vòng và viền logo vẽ dần như nét bút, rồi màu tràn ra từ tâm, tên + khẩu hiệu | 4 s | như trên |
 
-**Chuẩn quốc tế đã áp (EBU R95, ITU-R BT.1848):** ở khung 1920×1080, mọi chữ và logo nằm trong **vùng an toàn đồ họa 90%**, tức cách mép trái/phải ≥ 96 px, trên/dưới ≥ 54 px. Nền và băng màu được tràn ra mép (vùng an toàn hành động 93%: 67/38 px). Ngày 15/11 đã kéo 4 thẻ vào trong vùng này: logo góc, định vị, băng chữ chạy, hai khung. Âm thanh phát sóng: châu Âu EBU R128 −23 LUFS, đỉnh −1 dBTP; Mỹ ATSC A/85 −24 LKFS. Chuẩn ở Việt Nam chưa xác minh: hỏi đài nhận bài.
+****Bộ nhận diện chung** `assets/nhan-dien.json` (logo, tên, khẩu hiệu, màu chủ đạo, màu nhấn): thêm `--nhan-dien` khi render, khóa nào trùng tên biến của thẻ thì tự điền (ví dụ `don-vi`, `ten`, `khau-hieu` của `dai-intro-san-khau`; cả 5 khóa của 2 thẻ intro logo). Đơn vị khác: chép file ra chỗ khác, sửa, rồi `--nhan-dien D:/don-vi-khac.json`. `--bien` viết sau đè lên file. Màu chỉ đổi được ở thẻ có biến màu (2 thẻ intro logo); thẻ cũ vẫn dùng màu đài trong thẻ.
+
+Chuẩn quốc tế đã áp (EBU R95, ITU-R BT.1848):** ở khung 1920×1080, mọi chữ và logo nằm trong **vùng an toàn đồ họa 90%**, tức cách mép trái/phải ≥ 96 px, trên/dưới ≥ 54 px. Nền và băng màu được tràn ra mép (vùng an toàn hành động 93%: 67/38 px). Ngày 15/11 đã kéo 4 thẻ vào trong vùng này: logo góc, định vị, băng chữ chạy, hai khung. Âm thanh phát sóng: châu Âu EBU R128 −23 LUFS, đỉnh −1 dBTP; Mỹ ATSC A/85 −24 LKFS. Chuẩn ở Việt Nam chưa xác minh: hỏi đài nhận bài.
 
 **Thay chữ, logo, ảnh khi render** (3 thẻ trên, và mọi thẻ có biến): `--kem` chép ảnh vào dự án tạm thành `assets/kem/<tên file>`, `--bien` đổi biến:
 

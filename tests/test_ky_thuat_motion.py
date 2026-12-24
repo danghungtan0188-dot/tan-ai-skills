@@ -1,7 +1,8 @@
 """skills/motion-graphics-tan/assets/ky-thuat: 12 the hoc tu 86 video marketing + 3 the hoc tu prompt Opus 5.5
 + 20 the do hoa dai khung ngang (dai-*, hoc tu Truyen hinh Dong Thap, vung an toan EBU R95) + 3 the ban do bat dong san (bds-*) + 5 the video marketing (mk-*)
 + 5 the hoc tu 2 video Facebook 24/12/2026 (dai-intro-san-khau, dai-chu-phao-bong, dai-chuyen-giot-nuoc,
-  dai-ruy-bang-vang, dai-ruy-bang-trang).
+  dai-ruy-bang-vang, dai-ruy-bang-trang) + 2 intro logo 25/12/2026 (dai-logo-lap-manh, dai-logo-ve-net)
+  dung bo nhan dien chung assets/nhan-dien.json (render_mau.py --nhan-dien).
 
 Cung hop dong voi the phong cach (tests/test_motion_graphics.py), nhung thoi luong 3-8 s theo tung ky thuat (giai-thich-5-canh dai 8 s vi co 5 canh).
 Khong render -- render that bang `python scripts/render_mau.py <ten>`.
@@ -30,7 +31,7 @@ TEN = {"phu-de-to-tu", "tieu-de-mo-dau", "so-muc-to", "khung-dien-thoai", "o-hoi
        "dai-nhan-nguon", "dai-truc-tiep", "bds-radar-ban-kinh", "bds-luong-sang", "bds-toa-nha-moc",
        "mk-hoi-dap", "mk-vat-the-gia", "mk-ong-han-muc", "mk-dien-thoai-ui", "mk-ket-vong",
        "dai-intro-san-khau", "dai-chu-phao-bong", "dai-chuyen-giot-nuoc",
-       "dai-ruy-bang-vang", "dai-ruy-bang-trang"}
+       "dai-ruy-bang-vang", "dai-ruy-bang-trang", "dai-logo-lap-manh", "dai-logo-ve-net"}
 
 
 class TestThuVienKyThuat(unittest.TestCase):
@@ -67,9 +68,14 @@ class TestTheKyThuat(unittest.TestCase):
                 html = (p / "index.html").read_text(encoding="utf-8")
                 bien = {b["id"] for b in json.loads(re.search(r"data-composition-variables='(.*?)'", html, re.S).group(1))}
                 self.assertEqual(bien & set(re.findall(r"--([a-z0-9-]+)\s*:", html)), set())
-                # Bien chu (data-var-text) hoac anh (data-var-src), khong bien nao bo khong.
+                # Bien chu (data-var-text), anh (data-var-src) hoac mau (var(--id, du phong)), khong bien nao bo khong.
                 gan = set(re.findall(r'data-var-(?:text|src)="([^"]+)"', html))
-                self.assertEqual(bien, gan)
+                mau = {b["id"] for b in json.loads(re.search(r"data-composition-variables='(.*?)'", html, re.S).group(1))
+                       if b["type"] == "color"}
+                for m in mau:
+                    # Luon co mau du phong: preview/render khong truyen bien van ra dung mau mac dinh.
+                    self.assertRegex(html, rf"var\(--{m},\s*#[0-9A-Fa-f]{{6}}\)")
+                self.assertEqual(bien, gan | mau)
 
     def test_xuat_trong_suot_duoc(self):
         for p in KY_THUAT:
@@ -122,6 +128,37 @@ class TestTheKyThuat(unittest.TestCase):
         # Loi that 15/11: chu NEWS 104 px tran o 290 px -> text_occluded. Giu co chu 86 px trong o 340 px.
         ident = (SKILL / "assets" / "ky-thuat" / "dai-ident" / "index.html").read_text(encoding="utf-8")
         self.assertRegex(ident, r"#id-news \{ width: 340px;[^}]*font-size: 86px")
+
+
+class TestNhanDien(unittest.TestCase):
+    """assets/nhan-dien.json: mot cho doi logo/mau/chu cho moi the co bien trung ten."""
+
+    def test_file_mac_dinh_hop_le(self):
+        du_lieu = json.loads(render_mau.NHAN_DIEN.read_text(encoding="utf-8"))
+        for k in ("mau-chinh", "mau-nhan"):
+            self.assertRegex(du_lieu[k], r"^#[0-9A-Fa-f]{6}$")
+        self.assertIn("ten", du_lieu)
+
+    def test_chi_lay_khoa_trung_bien_va_chep_logo(self):
+        import tempfile
+        html = (SKILL / "assets" / "ky-thuat" / "dai-logo-lap-manh" / "index.html").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tam:
+            (Path(tam) / "logo.png").write_bytes(b"x")
+            tep = Path(tam) / "nd.json"
+            tep.write_text(json.dumps({"logo": "logo.png", "mau-chinh": "#0B4DA2", "bang": "khong co o the nay",
+                                       "_ghi_chu": "bo qua"}), encoding="utf-8")
+            bien, anh = render_mau.nap_nhan_dien(tep, html)
+        self.assertEqual(bien, {"logo": "assets/kem/logo.png", "mau-chinh": "#0B4DA2"})
+        self.assertEqual([a.name for a in anh], ["logo.png"])
+
+    def test_logo_thieu_file_thi_dung(self):
+        import tempfile
+        html = (SKILL / "assets" / "ky-thuat" / "dai-logo-ve-net" / "index.html").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as tam:
+            tep = Path(tam) / "nd.json"
+            tep.write_text(json.dumps({"logo": "khong-co.png"}), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                render_mau.nap_nhan_dien(tep, html)
 
 
 if __name__ == "__main__":

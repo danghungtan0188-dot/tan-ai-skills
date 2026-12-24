@@ -1,0 +1,9 @@
+{
+  "_ghi_chu": "Bo nhan dien dung chung. render_mau.py --nhan-dien nap file nay: khoa nao trung ID bien cua the thi tu dien vao (the khong co bien do thi bo qua). --bien viet sau thang file nay. logo: duong dan anh PNG/SVG nen trong (tuong doi theo file nay hoac tuyet doi); de null thi giu logo mau cua the. mau-*: ma mau #RRGGBB. Font chi dung bo co dau tieng Viet (xem SKILL.md), doi font trong the.",
+  "logo": null,
+  "don-vi": "ĐÀI AN THẠNH THỦY",
+  "ten": "ATT NEWS",
+  "khau-hieu": "Gần dân · Nhanh · Chính xác",
+  "mau-chinh": "#C8102E",
+  "mau-nhan": "#FFCD2D"
+}

@@ -48,6 +48,7 @@ Ngoài phong cách, có 12 thẻ kỹ thuật học từ 86 video marketing, n�
 
 Kèm theo là nhịp chuẩn đo được (mỗi cảnh 1,5–2,5 s, chuyển mềm dưới 0,4 s). Xem [ky-thuat.md](references/ky-thuat.md).
 Thẻ bản đồ bất động sản `bds-radar-ban-kinh`, `bds-luong-sang`, `bds-toa-nha-moc` (radar + vòng bán kính, luồng sáng về tâm, tòa nhà mọc lên): xem mục "Hiệu ứng bản đồ bất động sản" trong ky-thuat.md. Render giống thẻ phong cách: `python scripts/render_mau.py <ten-ky-thuat>`.
+Intro logo `dai-logo-lap-manh` (lắp mảnh), `dai-logo-ve-net` (vẽ nét rồi tô màu), đổi logo/màu/chữ một chỗ trong `assets/nhan-dien.json` rồi render thêm `--nhan-dien`.
 
 ## Bộ chữ 63 kiểu và banner truyền hình 17 loại (chọn trước tiên)
 
