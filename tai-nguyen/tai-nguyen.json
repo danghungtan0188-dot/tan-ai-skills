@@ -18,7 +18,7 @@
   "phu-de": 27,
   "loc-mau": 32,
   "chinh-mau": 9,
-  "mau-video": 103
+  "mau-video": 108
  },
  "tai_nguyen": [
   {
@@ -9564,6 +9564,48 @@
    "xem": null
   },
   {
+   "id": "mau-video/the-ky-thuat/dai-chu-phao-bong",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-chu-phao-bong",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "bong",
+    "chu",
+    "dai",
+    "hyperframes",
+    "ky",
+    "phao",
+    "the",
+    "thuat"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-chu-phao-bong/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-chu-phao-bong",
+   "xem": null
+  },
+  {
+   "id": "mau-video/the-ky-thuat/dai-chuyen-giot-nuoc",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-chuyen-giot-nuoc",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "chuyen",
+    "dai",
+    "giot",
+    "hyperframes",
+    "ky",
+    "nuoc",
+    "the",
+    "thuat"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-chuyen-giot-nuoc/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-chuyen-giot-nuoc",
+   "xem": null
+  },
+  {
    "id": "mau-video/the-ky-thuat/dai-chuyen-muc",
    "nhom": "mau-video",
    "loai": "the-ky-thuat",
@@ -9765,6 +9807,27 @@
    "xem": null
   },
   {
+   "id": "mau-video/the-ky-thuat/dai-intro-san-khau",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-intro-san-khau",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "dai",
+    "hyperframes",
+    "intro",
+    "khau",
+    "ky",
+    "san",
+    "the",
+    "thuat"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-intro-san-khau/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-intro-san-khau",
+   "xem": null
+  },
+  {
    "id": "mau-video/the-ky-thuat/dai-logo-goc",
    "nhom": "mau-video",
    "loai": "the-ky-thuat",
@@ -9822,6 +9885,48 @@
    "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-nhan-nguon/index.html",
    "giay_phep": "Tự làm trong repo",
    "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-nhan-nguon",
+   "xem": null
+  },
+  {
+   "id": "mau-video/the-ky-thuat/dai-ruy-bang-trang",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-ruy-bang-trang",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "bang",
+    "dai",
+    "hyperframes",
+    "ky",
+    "ruy",
+    "the",
+    "thuat",
+    "trang"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-ruy-bang-trang/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-ruy-bang-trang",
+   "xem": null
+  },
+  {
+   "id": "mau-video/the-ky-thuat/dai-ruy-bang-vang",
+   "nhom": "mau-video",
+   "loai": "the-ky-thuat",
+   "ten": "dai-ruy-bang-vang",
+   "mo_ta": "thẻ kỹ thuật HyperFrames",
+   "the": [
+    "bang",
+    "dai",
+    "hyperframes",
+    "ky",
+    "ruy",
+    "the",
+    "thuat",
+    "vang"
+   ],
+   "nguon": "skills/motion-graphics-tan/assets/ky-thuat/dai-ruy-bang-vang/index.html",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_mau.py dai-ruy-bang-vang",
    "xem": null
   },
   {
