@@ -9,6 +9,9 @@ Chi render TREN MAY (`hyperframes render`), khong bao gio `cloud render` (dich v
                                                # doi chu/anh: --kem chep anh vao du an (assets/kem/<ten file>)
     python render_mau.py dai-logo-lap-manh --nhan-dien          # nap logo/mau/chu tu assets/nhan-dien.json
     python render_mau.py dai-logo-ve-net --nhan-dien D:/don-vi-khac.json --bien ten="TÊN KHÁC"
+    python render_mau.py dai-ruy-bang-vang --nen D:/canh-that.mp4   # dat the len canh that cua kenh (anh hoac video)
+
+Moi lan render tu xuat them <ten>.bang.jpg: 12 khung deu nhau (4x3) de soi nhip ma khong mo video.
 
 Exit 0 = check ok + render dung thoi luong; 1 = co loi (in ra).
 """
@@ -89,6 +92,17 @@ def nap_nhan_dien(tep: Path, html: str) -> tuple[dict, list[Path]]:
     return bien, anh
 
 
+# Loc SVG khong ve khi render (headless Chrome cua HyperFrames). Loi that 25/12/2026: feMorphology tren anh
+# logo (dai-logo-ve-net) -> vien sang bien mat trong ban render du xem truoc van thay. Dung CSS drop-shadow thay.
+LOC_KHONG_VE = {"feMorphology": "feMorphology tren anh khong ve khi render (25/12/2026) -> dung CSS "
+                                "filter: brightness(0) drop-shadow(...) + mix-blend-mode: screen nhu dai-logo-ve-net"}
+
+
+def loi_loc_svg(html: str) -> list[str]:
+    """Chan loc SVG da biet khong ve khi render, TRUOC khi ton thoi gian render. Chi bat the that, bo qua chu thich."""
+    return [ly_do for ten, ly_do in LOC_KHONG_VE.items() if re.search(rf"<{ten}\b", html)]
+
+
 def la_khung_ngang(html: str) -> bool:
     """The 1920x1080 (do hoa dai, data-resolution="landscape") thay vi 1080x1920."""
     return 'data-resolution="landscape"' in html
@@ -100,6 +114,28 @@ def lenh_soi(mp4: Path, ra: Path, fps: int, giay: float, ngang: bool = False) ->
     chon = "+".join(f"eq(n\\,{i})" for i in n)
     return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(mp4), "-vf",
             f"select='{chon}',scale={'480:270' if ngang else '270:480'},tile=4x1", "-frames:v", "1", "-fps_mode", "vfr", str(ra)]
+
+
+def lenh_bang(mp4: Path, ra: Path, giay: float, ngang: bool = False, fps: int = 30) -> list[str]:
+    """Bang 12 khung deu nhau (4x3) tu 4% den 96% thoi luong: soi nhip vao/giu/ra ma khong can mo video."""
+    n = [round(fps * giay * (0.04 + 0.92 * k / 11)) for k in range(12)]
+    chon = "+".join(f"eq(n\\,{i})" for i in n)
+    return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(mp4), "-vf",
+            f"select='{chon}',scale={'480:270' if ngang else '270:480'},tile=4x3:padding=6:color=white",
+            "-frames:v", "1", "-fps_mode", "vfr", "-q:v", "3", str(ra)]
+
+
+DUOI_ANH = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+
+
+def lenh_nen(webm: Path, nen: Path, ra: Path, giay: float, ngang: bool = False) -> list[str]:
+    """Dat the nen trong suot (.webm VP9 alpha) len canh that cua kenh (anh hoac video) -> mp4 de soi nhu that."""
+    khung = "1920:1080" if ngang else "1080:1920"
+    vao_nen = ["-loop", "1", "-i", str(nen)] if nen.suffix.lower() in DUOI_ANH else ["-stream_loop", "-1", "-i", str(nen)]
+    return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *vao_nen, "-c:v", "libvpx-vp9", "-i", str(webm),
+            "-filter_complex", f"[0:v]scale={khung}:force_original_aspect_ratio=increase,crop={khung},setsar=1[n];"
+            f"[n][1:v]overlay=0:0:shortest=1,format=yuv420p[v]",
+            "-map", "[v]", "-an", "-t", f"{giay:.2f}", "-r", "30", "-c:v", "libx264", "-crf", "20", str(ra)]
 
 
 def _npx(*a: str, cwd: Path) -> subprocess.CompletedProcess:
@@ -123,10 +159,20 @@ def main() -> int:
                     help="chep anh vao du an thanh assets/kem/<ten file>, de dung trong --bien")
     ap.add_argument("--nhan-dien", nargs="?", const=NHAN_DIEN, type=Path, metavar="JSON",
                     help="nap logo/mau/chu dung chung (mac dinh assets/nhan-dien.json); --bien viet de len")
+    ap.add_argument("--nen", type=Path, metavar="ANH_HOAC_VIDEO",
+                    help="dat the len canh that cua kenh (tu render nen trong suot roi ghep) -> <ten>.nen.mp4")
     a = ap.parse_args()
     bien = doc_bien(a.bien)
     nguon = tim_the(a.ten)
     html = nguon.read_text(encoding="utf-8")
+    if loc := loi_loc_svg(html):
+        for x in loc:
+            print("  LOI loc SVG:", x)
+        return 1
+    if a.nen:
+        if not a.nen.is_file():
+            raise SystemExit(f"khong thay canh nen: {a.nen}")
+        a.trong_suot = True  # ghep len canh that can kenh alpha
     if a.nhan_dien:
         nd, anh_nd = nap_nhan_dien(a.nhan_dien, html)
         bien = {**nd, **bien}
@@ -172,15 +218,23 @@ def main() -> int:
             return 1
     dai = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(mp4)], capture_output=True, text=True).stdout.strip() or 0)
-    soi = a.ra / f"{a.ten}.soi.png"
     ngang = la_khung_ngang(html)
+    if a.nen:
+        ghep = a.ra / f"{a.ten}.nen.mp4"
+        subprocess.run(lenh_nen(mp4, a.nen, ghep, giay, ngang), check=True)
+        print(f"tren canh that: {ghep}")
+        mp4 = ghep  # soi + bang lay tu ban da ghep: thay dung mau, do tuong phan tren hinh that
+    soi = a.ra / f"{a.ten}.soi.png"
+    bang = a.ra / f"{a.ten}.bang.jpg"
+    subprocess.run(lenh_bang(mp4, bang, giay, ngang), check=True)
     subprocess.run(lenh_soi(mp4, soi, 30, giay, ngang), check=True)
     # Anh cat sat the o do phan giai goc de soi chu: anh thu nho khong lo loi sai font.
     chu = a.ra / f"{a.ten}.chu.png"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{giay * 0.6:.2f}", "-i", str(mp4),
                     "-frames:v", "1", "-vf", "crop=1100:620:410:230" if ngang else "crop=800:1000:140:170", str(chu)], check=True)
     dung = abs(dai - giay) < 0.1
-    print(f"render: {mp4} ({dai:.2f}s / mong {giay}s {'DUNG' if dung else 'LECH'}); anh 4 khung: {soi}; soi chu: {chu}")
+    print(f"render: {mp4} ({dai:.2f}s / mong {giay}s {'DUNG' if dung else 'LECH'}); anh 4 khung: {soi}; "
+          f"bang 12 khung: {bang}; soi chu: {chu}")
     return 0 if dung else 1
 
 

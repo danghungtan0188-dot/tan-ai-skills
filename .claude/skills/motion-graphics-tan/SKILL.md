@@ -71,7 +71,9 @@ Chữ viết tay đè chữ in đậm, chuyển màu, viền, neon, nổi khối
 ## Quy trình
 
 1. Đọc công thức của phong cách, chép thẻ mẫu sang dự án, đổi nội dung qua biến (`data-var-text`).
-2. Kiểm và xem: `python scripts/render_mau.py <ten>` (chạy từ thư mục skill) → `check` phải 0 lỗi, rồi xem ảnh 4 khung (chuyển động) và **ảnh `<ten>.chu.png`** cắt sát ở độ phân giải gốc (đúng font, đúng màu, không chồng chữ).
+2. Kiểm và xem: `python scripts/render_mau.py <ten>` (chạy từ thư mục skill) → `check` phải 0 lỗi, rồi xem ảnh 4 khung (chuyển động), **bảng 12 khung `<ten>.bang.jpg`** (nhịp vào/giữ/ra) và **ảnh `<ten>.chu.png`** cắt sát ở độ phân giải gốc (đúng font, đúng màu, không chồng chữ).
+   Thử trên cảnh thật của kênh thay nền xám: `--nen <ảnh hoặc clip thô>` → `<ten>.nen.mp4`, bảng khung lấy từ bản ghép (thấy chữ chìm, che mặt). Dùng clip **thô**, không dùng đoạn đã dựng có sẵn chữ.
+   Thẻ có `<feMorphology>` bị chặn trước khi render: lọc này không vẽ khi render (lỗi thật 25/12/2026) → dùng CSS `drop-shadow` + `mix-blend-mode`.
 3. Đặt lên video người nói: `python scripts/render_mau.py <ten> --trong-suot` ra `.webm` nền trong suốt, rồi `ghep_lop.py` của skill `video-marketing`.
 
 Muốn khối, thẻ, con số bật ra kiểu lò xo: [chuyen-dong-lo-xo.md](references/chuyen-dong-lo-xo.md).
