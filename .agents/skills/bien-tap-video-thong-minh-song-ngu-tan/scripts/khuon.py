@@ -17,7 +17,6 @@ Exit 0 = dat; 1 = co loi.
 from __future__ import annotations
 
 import argparse
-import shutil
 import subprocess
 import sys
 import time
