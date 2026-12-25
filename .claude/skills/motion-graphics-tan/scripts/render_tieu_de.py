@@ -1,13 +1,13 @@
-"""Tieu de kieu "title preset" (assets/tieu-de-preset): 15 kieu chu nhieu lop, dau tieng Viet day du, tieng dong rieng tung kieu.
+"""Tieu de kieu "title preset" (assets/tieu-de-preset): 20 kieu chu nhieu lop, dau tieng Viet day du, tieng dong rieng tung kieu.
 
 Chi render TREN MAY (khong dung cloud render tra phi). Nhe may: 1 trinh duyet, khong GPU.
 
-    python render_tieu_de.py --ds                                   # liet ke 15 kieu
+    python render_tieu_de.py --ds                                   # liet ke 20 kieu
     python render_tieu_de.py tit-tin --nhan "Tin địa phương" --chinh "HỌP DÂN" --vien "08/12/2026" --xem   # chay kho
     python render_tieu_de.py vang-kim --chinh "AN THẠNH THỦY" --nhan "Bản tin" --phu "27/11"   # .mov trong suot + tieng
     python render_tieu_de.py neon --png                              # chi anh tinh .png (lam thumbnail), nhanh
     python render_tieu_de.py vang-kim --doc --giay 5                 # kho doc 9:16, dai 5 giay
-    python render_tieu_de.py --bang                                  # bang xem truoc 15 kieu (anh tinh, khong render video)
+    python render_tieu_de.py --bang                                  # bang xem truoc 20 kieu (anh tinh, khong render video)
 
 Ket qua mac dinh: <--ra, mac dinh thu muc tam>/tieu-de-<kieu>.{mov,png}, bang: tieu-de-bang.png
 Exit 0 = check + xuat dat; 1 = loi.
@@ -26,7 +26,10 @@ from pathlib import Path
 HYPERFRAMES = "hyperframes@0.8.226"
 GOC = Path(__file__).resolve().parents[1] / "assets" / "tieu-de-preset"
 KIEU = ["vang-kim", "neon", "bang-do", "noi-khoi", "vien-doi", "sang-trong",
-        "sale-nong", "xanh-tuoi", "bang-mau", "chu-rong", "go-chu", "toc-do", "tit-tin", "con-so", "tin-vui"]
+        "sale-nong", "xanh-tuoi", "bang-mau", "chu-rong", "go-chu", "toc-do", "tit-tin", "con-so", "tin-vui",
+        "kim-sa", "dia-danh", "thu-moi", "dac-san", "dang-cap"]
+SHEEN = {"kim-sa", "dang-cap"}      # co vet sang quet (doc tu "sheen: true" trong index.html, test doi chieu)
+ICON = {"dia-danh", "dac-san"}      # co bieu tuong bat vao
 NHIP_VAO = {"bat", "dap", "quet", "troi", "nhay", "ve", "go", "truot", "dem"}
 # Noi dung mau cho bang xem truoc (noi dung cua minh, khong lay tu mau nguoi khac)
 MAU_CHU = {
@@ -45,6 +48,11 @@ MAU_CHU = {
     "tit-tin": ("Tin địa phương · An Thạnh Thủy", "HỌP DÂN BÀN ĐƯỜNG MỚI", "Ấp Thạnh Hòa", "08/12/2026"),
     "con-so": ("Vốn làm đường", "2.500", "triệu đồng", "Nguồn: UBND xã"),
     "tin-vui": ("Chúc mừng", "ẤP VĂN HÓA", "năm thứ 5 liên tiếp", "Lễ đón bằng 08/12/2026"),
+    "kim-sa": ("Vẻ đẹp", "QUÊ HƯƠNG", "MIỀN TÂY SÔNG NƯỚC", ""),
+    "dia-danh": ("ĐIỂM ĐẾN", "CỒN AN THẠNH", "Xanh mát giữa dòng sông", ""),
+    "thu-moi": ("Trân trọng kính mời", "LỄ KHÁNH THÀNH", "NHÀ VĂN HÓA ẤP THẠNH HÒA", "08:00 · 15/01/2027"),
+    "dac-san": ("Hương vị", "ĐẶC SẢN QUÊ", "Bánh tét lá cẩm", ""),
+    "dang-cap": ("CHÀO XUÂN 2027", "Vạn Sự Như Ý", "An khang thịnh vượng", ""),
 }
 CAU_HINH = {"$schema": "https://hyperframes.heygen.com/schema/hyperframes.json",
             "paths": {"blocks": "compositions", "components": "compositions/components", "assets": "assets"}}
@@ -162,6 +170,10 @@ def ke_am(kieu: str, bien: dict, giay: float) -> list[tuple[float, str, dict]]:
         ra += [(T, "whoosh-nhanh", {}), (T + V["truot"], "click", {})]
     elif vao == "dem":
         ra += [(T + V["dem"] * (1 - (1 - i / 10) ** 3), "tick", {"i": i}) for i in range(10)] + [(T + V["dem"], "pop", {})]
+    if kieu in SHEEN:
+        ra.append((T + V[vao] + n["sheenSau"], "lap-lanh", {}))
+    if kieu in ICON:
+        ra.append((T + V[vao] + n["iconSau"] + 0.2, "pop-icon", {}))
     if kieu in ("tin-vui",):
         ra.append((T + V[vao] + 0.15, "chime", {}))
     tN = n["nhanVe"] if vao == "ve" else n["nhan"]
@@ -200,6 +212,10 @@ def tieng(kieu: str, bien: dict, giay: float, wav: Path) -> None:
             mix.put(t, blip(th["f"], dur=0.3, tau=0.1), 0.08, -0.4)
         elif ten == "chime":
             mix.put(t, chime([DO, MI, SOL, DO2], dur=1.4, tau=0.5), 0.12)
+        elif ten == "lap-lanh":
+            mix.put(t, chime([SOL, DO2, 1567.98], dur=1.0, tau=0.35), 0.09, 0.2)
+        elif ten == "pop-icon":
+            mix.put(t, pop(990.0, 495.0, dur=0.14), 0.14, -0.35)
         elif ten == "click":
             mix.put(t, click(2200), 0.12)
         elif ten == "tick":

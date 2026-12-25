@@ -11,7 +11,7 @@
   "mau-video": "Mẫu video, thẻ đồ họa"
  },
  "dem": {
-  "chu": 124,
+  "chu": 129,
   "sticker": 142,
   "hieu-ung": 29,
   "chuyen-canh": 34,
@@ -1851,6 +1851,111 @@
    "nguon": "skills/motion-graphics-tan/scripts/render_tieu_de.py",
    "giay_phep": "Tự làm trong repo",
    "lenh": "python skills/motion-graphics-tan/scripts/render_tieu_de.py tin-vui",
+   "xem": null
+  },
+  {
+   "id": "chu/tieu-de/kim-sa",
+   "nhom": "chu",
+   "loai": "tieu-de",
+   "ten": "kim-sa",
+   "mo_ta": "tiêu đề nhiều lớp (title preset)",
+   "the": [
+    "de",
+    "kim",
+    "lop",
+    "nhieu",
+    "preset",
+    "sa",
+    "tieu",
+    "title"
+   ],
+   "nguon": "skills/motion-graphics-tan/scripts/render_tieu_de.py",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_tieu_de.py kim-sa",
+   "xem": null
+  },
+  {
+   "id": "chu/tieu-de/dia-danh",
+   "nhom": "chu",
+   "loai": "tieu-de",
+   "ten": "dia-danh",
+   "mo_ta": "tiêu đề nhiều lớp (title preset)",
+   "the": [
+    "danh",
+    "de",
+    "dia",
+    "lop",
+    "nhieu",
+    "preset",
+    "tieu",
+    "title"
+   ],
+   "nguon": "skills/motion-graphics-tan/scripts/render_tieu_de.py",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_tieu_de.py dia-danh",
+   "xem": null
+  },
+  {
+   "id": "chu/tieu-de/thu-moi",
+   "nhom": "chu",
+   "loai": "tieu-de",
+   "ten": "thu-moi",
+   "mo_ta": "tiêu đề nhiều lớp (title preset)",
+   "the": [
+    "de",
+    "lop",
+    "moi",
+    "nhieu",
+    "preset",
+    "thu",
+    "tieu",
+    "title"
+   ],
+   "nguon": "skills/motion-graphics-tan/scripts/render_tieu_de.py",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_tieu_de.py thu-moi",
+   "xem": null
+  },
+  {
+   "id": "chu/tieu-de/dac-san",
+   "nhom": "chu",
+   "loai": "tieu-de",
+   "ten": "dac-san",
+   "mo_ta": "tiêu đề nhiều lớp (title preset)",
+   "the": [
+    "dac",
+    "de",
+    "lop",
+    "nhieu",
+    "preset",
+    "san",
+    "tieu",
+    "title"
+   ],
+   "nguon": "skills/motion-graphics-tan/scripts/render_tieu_de.py",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_tieu_de.py dac-san",
+   "xem": null
+  },
+  {
+   "id": "chu/tieu-de/dang-cap",
+   "nhom": "chu",
+   "loai": "tieu-de",
+   "ten": "dang-cap",
+   "mo_ta": "tiêu đề nhiều lớp (title preset)",
+   "the": [
+    "cap",
+    "dang",
+    "de",
+    "lop",
+    "nhieu",
+    "preset",
+    "tieu",
+    "title"
+   ],
+   "nguon": "skills/motion-graphics-tan/scripts/render_tieu_de.py",
+   "giay_phep": "Tự làm trong repo",
+   "lenh": "python skills/motion-graphics-tan/scripts/render_tieu_de.py dang-cap",
    "xem": null
   },
   {

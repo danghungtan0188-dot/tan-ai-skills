@@ -11,3 +11,4 @@ Chi giu bo chu vietnamese, latin-ext, latin. Ten trong CSS them duoi ' VN' de kh
 - Oswald (wght 700): https://fonts.google.com/specimen/Oswald
 - Bungee (wght 400): https://fonts.google.com/specimen/Bungee
 - Paytone One (wght 400): https://fonts.google.com/specimen/Paytone+One
+- Playfair Display (wght 400–900, thường + nghiêng; chép từ assets/fonts, 25/12/2026): https://fonts.google.com/specimen/Playfair+Display
