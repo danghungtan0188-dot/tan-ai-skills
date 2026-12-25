@@ -193,6 +193,111 @@ class TestCongGiao(unittest.TestCase):
         self.assertTrue(any(x.startswith("cham.diem") for x in phieu_chot.kiem_giao(self.p, self.goc)))
 
 
+class TestNhanLenh(unittest.TestCase):
+    """Buoc nhan lenh (25/12/2026): dien san phieu tu loi anh + kich ban + du an truoc + mac dinh kenh, ra MOT bang duyet."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        goc = Path(self._tmp.name)
+        self.moi, self.truoc = goc / "moi", goc / "truoc"
+        self.moi.mkdir()
+        (self.truoc / "dh" / "lop").mkdir(parents=True)
+        (self.truoc / "dh" / "kl").mkdir(parents=True)
+        (self.truoc / "dh" / "lop" / "logo-mau.png").write_bytes(b"x")
+        self.kb = goc / "kich-ban.txt"
+        self.kb.write_text("Sáng nay, ông Ngô Văn Sơn, thương binh ấp Bình Thọ, nhận sổ tiết kiệm. "
+                           "Bà Trần Thị Mai, Chủ tịch UBND xã, trao quà.", encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def nhan(self, loi, **k):
+        return phieu_chot.nhan_lenh(self.moi, loi, kich_ban=k.get("kb", self.kb), du_an_truoc=k.get("truoc", self.truoc))
+
+    def test_doc_loi_anh(self):
+        p, nguon = self.nhan("Dựng phóng sự trao quà tết, khoảng 3 phút, có phỏng vấn, giọng Hùng Tân")
+        self.assertEqual(p["do_dai"], 180)
+        self.assertIs(p["tieng_that"], True)
+        self.assertEqual(p["giong"]["ten"], "Hùng Tân chân thật")
+        self.assertIs(p["giong"]["nguoi_dung_chon"], True)
+        for m in ("do_dai", "tieng_that", "giong"):
+            self.assertEqual(nguon[m], "anh nói")
+
+    def test_khong_noi_thi_mac_dinh_hoac_hoi(self):
+        p, nguon = self.nhan("Dựng video trao quà")
+        self.assertEqual(p["giong"]["ten"], phieu_chot.GIONG_MAC_DINH)
+        self.assertEqual(nguon["giong"], "mặc định kênh")
+        self.assertIsNone(p["do_dai"])
+        self.assertEqual(nguon["do_dai"], "cần anh quyết")
+        self.assertIsNone(p["tieng_that"])
+        self.assertEqual(nguon["tieng_that"], "cần anh quyết")
+
+    def test_khong_phong_van(self):
+        p, _ = self.nhan("video 90 giây, không phỏng vấn")
+        self.assertIs(p["tieng_that"], False)
+        self.assertEqual(p["do_dai"], 90)
+
+    def test_thanh_phan_dung_lai_lay_file_that_du_an_truoc(self):
+        p, nguon = self.nhan("Dựng video")
+        logo = [t for t in p["thanh_phan_dung_lai"] if t["ten"] == "logo"][0]
+        self.assertTrue(Path(logo["file_goc"]).exists())
+        self.assertTrue(nguon["thanh_phan_dung_lai"].startswith("video trước"))
+
+    def test_khong_co_du_an_truoc_thi_hoi(self):
+        p, nguon = self.nhan("Dựng video", truoc=None)
+        self.assertEqual(nguon["thanh_phan_dung_lai"], "cần anh quyết")
+
+    def test_do_ten_chuc_danh_tu_kich_ban(self):
+        p, nguon = self.nhan("Dựng video")
+        self.assertIn("Ông Ngô Văn Sơn, thương binh ấp Bình Thọ", p["ten_chuc_danh"])
+        self.assertIn("Bà Trần Thị Mai, Chủ tịch UBND xã", p["ten_chuc_danh"])
+        self.assertEqual(nguon["ten_chuc_danh"], "cần anh duyệt nguyên văn")
+
+    def test_loi_chay_that_25_12(self):
+        """Bat duoc khi chay that tren kich ban video tri an: phut le, ten du an truoc, ten video, chuc danh dung truoc ten."""
+        self.kb.write_text("Trao sổ cho hai thương binh Ngô Văn Sơn và Võ Văn Lợi, ấp Bình Thọ.", encoding="utf-8")
+        p, nguon = self.nhan("Dựng phóng sự trao sổ tiết kiệm, khoảng 3 phút 30, có phỏng vấn")
+        self.assertEqual(p["do_dai"], 210)
+        self.assertEqual(phieu_chot._so_giay("dài 2:45"), 165)
+        self.assertEqual(nguon["thanh_phan_dung_lai"], "video trước: truoc")
+        self.assertFalse(p["video"].lower().startswith("dựng"))
+        self.assertTrue(p["video"][0].isupper())
+        self.assertIn("Ngô Văn Sơn – thương binh", p["ten_chuc_danh"])
+        self.assertIn("Võ Văn Lợi – thương binh", p["ten_chuc_danh"])
+
+    def test_canh_sach_de_xuat_chua_co_giay(self):
+        p, _ = self.nhan("Dựng phóng sự trao sổ tiết kiệm")
+        self.assertTrue(any("trao" in c["mo_ta"] for c in p["canh_sach"]))
+        # luc nhan lenh chua biet giay: phieu van qua buoc kiem truoc khi dung ve muc nay
+        self.assertFalse(any(x.startswith("canh_sach") for x in phieu_chot.kiem_phieu(p, self.moi)))
+
+    def test_canh_sach_chua_co_giay_thi_chua_duoc_giao(self):
+        goc = Path(self._tmp.name) / "giao"
+        goc.mkdir()
+        p = phieu_dat(goc)
+        p["canh_sach"] = [{"mo_ta": "trao sổ", "t0": None, "t1": None}]
+        self.assertTrue(any("chưa có giây" in x for x in phieu_chot.kiem_giao(p, goc)))
+
+    def test_bang_duyet_mot_lan(self):
+        p, nguon = self.nhan("Dựng phóng sự trao quà, 3 phút")
+        bang = phieu_chot.bang_duyet(p, nguon)
+        for chu in ("| Mục |", "anh nói", "mặc định kênh", "Cần anh quyết", "Ông Ngô Văn Sơn"):
+            self.assertIn(chu, bang)
+
+    def test_lenh_nhan_ghi_phieu_va_bang_khong_ghi_de(self):
+        ma = phieu_chot.main(["nhan", str(self.moi), "Dựng video trao quà, 2 phút", "--kich-ban", str(self.kb),
+                              "--theo", str(self.truoc)])
+        self.assertEqual(ma, 0)
+        self.assertTrue((self.moi / "chot.json").exists())
+        self.assertTrue((self.moi / "duyet-lan-dau.md").exists())
+        self.assertEqual(phieu_chot.main(["nhan", str(self.moi), "khác"]), 1)
+
+    def test_xem_khong_ghi_gi(self):
+        ma = phieu_chot.main(["nhan", str(self.moi), "Dựng video", "--xem"])
+        self.assertEqual(ma, 0)
+        self.assertFalse((self.moi / "chot.json").exists())
+
+
 class TestBanNhap(unittest.TestCase):
     def test_lenh_nhap_540p_va_bang_khung(self):
         cmds = phieu_chot.lenh_nhap(Path("ban.mp4"), Path("ra/ban-nhap.mp4"))

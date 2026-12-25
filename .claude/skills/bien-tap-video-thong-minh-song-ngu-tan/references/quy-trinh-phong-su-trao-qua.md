@@ -8,6 +8,7 @@ Dự án mẫu: `kenh/du-an/tri-an-thuong-binh-vingroup/` (`lich.py`, `dung.py`,
 **Bắt buộc có phiếu chốt** `chot.json` trong thư mục dự án (bài học 23/12: các mục dưới chỉ ghi chữ nên vẫn bị làm sai, người dùng phải bắt sửa nhiều vòng):
 
 ```bash
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py nhan kenh/du-an/<ten> "<lời anh>" --kich-ban <file>   # điền sẵn phiếu + bảng duyệt-lần-đầu (thay cho tao)
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py tao  kenh/du-an/<ten>   # phiếu mẫu, mặc định đúng luật đã chốt
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py kiem kenh/du-an/<ten>   # đủ mục + người dùng đã duyệt?
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py nhap kenh/du-an/<ten> ra/BAN.mp4 [--xem]   # bản nháp 540p + bảng khung, gửi anh xem cả phim

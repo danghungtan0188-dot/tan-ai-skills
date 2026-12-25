@@ -5,6 +5,9 @@ Bai hoc 23/12/2026 (video "Tri an thuong binh"): sai giong (VieNeu thay Binh Pha
 loc tap am yeu, logo cat lai mat chu T xanh, giao ban tu cham 8,5 khi nguoi dung doi >= 9. Moi loi da
 nam trong tai lieu nhung khong gi chan -> nguoi dung phai bat sua nhieu vong. Phieu nay bien no thanh chot chan:
 
+    python phieu_chot.py nhan kenh/du-an/<ten> "<loi anh>" [--kich-ban FILE] [--theo DU_AN_TRUOC] [--xem]
+                                                          # NHAN LENH: dien san phieu tu loi anh + kich ban + du an truoc
+                                                          # + mac dinh kenh, ra MOT bang duyet-lan-dau.md cho anh duyet
     python phieu_chot.py tao  kenh/du-an/<ten>            # tao chot.json mau (mac dinh dung luat da chot)
     python phieu_chot.py kiem kenh/du-an/<ten>            # truoc khi dung: phieu du muc + nguoi dung da duyet
     python phieu_chot.py nhap kenh/du-an/<ten> NHAP.mp4   # ban nhap nhanh (540p + bang khung) gui anh xem ca nhip phim
@@ -82,7 +85,8 @@ def phieu_mau() -> dict:
             {"ten": "thẻ mở/kết laser", "file_goc": ""},
             {"ten": "logo", "file_goc": ""},
         ],
-        "canh_sach": None,          # [{"t0": giay, "t1": giay, "ly_do": "trao sổ"}]; [] = không có
+        "do_dai": None,             # giây, mục tiêu bản cuối
+        "canh_sach": None,          # [{"mo_ta": "trao sổ", "t0": giay, "t1": giay}]; giây điền sau bản nháp; [] = không có
         "chu_toi_da_moi_phut": CHU_TOI_DA_MOI_PHUT,
         "ten_chuc_danh": None,      # ["Ông Ngô Văn Sơn – Thương binh, ấp Bình Thọ", ...]; [] = không banner tên
         "lop_chu": "lop_chu.json",
@@ -148,6 +152,8 @@ def kiem_phieu(phieu: dict, goc: Path) -> list[str]:
     else:
         for c in cs:
             t0, t1 = (c or {}).get("t0"), (c or {}).get("t1")
+            if t0 is None and t1 is None and not _trong((c or {}).get("mo_ta")):
+                continue  # luc nhan lenh chua biet giay: chi can mo ta; giay bat buoc truoc khi giao
             if not (isinstance(t0, (int, float)) and isinstance(t1, (int, float)) and 0 <= t0 < t1):
                 loi.append(f"canh_sach: {c} phải có t0 < t1 (giây trên video cuối)")
     tc = phieu.get("ten_chuc_danh")
@@ -237,10 +243,13 @@ def kiem_lop_chu(phieu: dict, goc: Path) -> list[str]:
     if loi:
         return loi
     for c in phieu.get("canh_sach") or []:
+        if c.get("t0") is None or c.get("t1") is None:
+            loi.append(f"canh_sach: '{c.get('mo_ta', '')}' chưa có giây trên bản cuối (xem bản nháp rồi điền t0, t1)")
+            continue
         for x in lop:
             if x["t0"] < c["t1"] and x["t1"] > c["t0"]:
                 loi.append(f"lop_chu: {x['loai']} '{x.get('chu', '')}' {x['t0']:g}-{x['t1']:g} s đè cảnh sạch "
-                           f"{c['t0']:g}-{c['t1']:g} s ({c.get('ly_do', '')}) -> dời hoặc bỏ")
+                           f"{c['t0']:g}-{c['t1']:g} s ({c.get('mo_ta') or c.get('ly_do', '')}) -> dời hoặc bỏ")
     toi_da = phieu.get("chu_toi_da_moi_phut", CHU_TOI_DA_MOI_PHUT)
     moc = sorted(x["t0"] for x in lop if x["loai"] == "capcut")
     for i, t in enumerate(moc):
@@ -338,13 +347,197 @@ def lam_nhap(du_an: Path, video: Path, xem: bool = False) -> int:
     return 0
 
 
+# ---------- nhan lenh ----------
+GIONG_BIET = {  # ten anh hay goi -> (ten, cong cu, file mau)
+    "bình phan": (GIONG_MAC_DINH, "VietVoice-TTS", "~/.codex/skills/giong-doc-binh-phan/assets/mau-giong.wav"),
+    "hùng tân": ("Hùng Tân chân thật", "VieNeu-TTS", "~/.tan-giong-doc-ban-tin/voices/giong_cua_toi.json"),
+    "mc": ("MC Đài An Thạnh Thủy", "VieNeu-TTS", "~/.tan-giong-doc-ban-tin/voices/giong_cua_toi.json"),
+}
+# Mac dinh kenh da chot (23-24/12/2026, quy-trinh-phong-su-trao-qua.md); file that lay tu du an truoc.
+MAC_DINH_KENH = {
+    "kieu_chu": "bo_chu.py que-huong (chữ CapCut vàng phát sáng)",
+    "banner": "banner_dai.py thuc-hien --mau do",
+    "thanh_phan_dung_lai": [("thẻ mở/kết laser", "dh/kl"), ("logo", "dh/lop/logo-mau.png")],
+}
+TU_CANH_CHINH = ("trao", "tặng", "cắt băng", "ký kết", "khánh thành", "gắn huy hiệu", "bỏ phiếu", "khen thưởng")
+_HO = r"[A-ZĐÀ-Ỹ][a-zà-ỹđ]+"
+_TEN = re.compile(rf"\b(Ông|Bà|ông|bà|Đồng chí|đồng chí)\s+((?:{_HO}\s){{1,3}}{_HO})((?:,| –| -)\s[^.;:,\n]{{3,60}})?")
+
+
+def _so_giay(loi: str) -> int | None:
+    m = re.search(r"(\d+):(\d{2})\b", loi)
+    if m:
+        return int(m.group(1)) * 60 + int(m.group(2))
+    m = re.search(r"(\d+)\s*phút\s*(\d+)", loi, re.I)  # "3 phút 30", "3 phút 30 giây"
+    if m:
+        return int(m.group(1)) * 60 + int(m.group(2))
+    m = re.search(r"(\d+(?:[.,]\d+)?)\s*(phút|giây|s\b)", loi, re.I)
+    if not m:
+        return None
+    v = float(m.group(1).replace(",", "."))
+    return round(v * 60 if m.group(2).lower() == "phút" else v)
+
+
+def _tieng_that(loi: str) -> bool | None:
+    l = loi.lower()
+    if re.search(r"không\s+(có\s+)?(phỏng vấn|tiếng thật|tiếng gốc)|chỉ giọng đọc", l):
+        return False
+    if re.search(r"phỏng vấn|tiếng thật|tiếng gốc|lời nhân vật", l):
+        return True
+    return None
+
+
+_VAI = ("thương binh", "cựu chiến binh", "liệt sĩ", "chủ tịch", "phó chủ tịch", "bí thư", "phó bí thư", "trưởng ấp",
+        "giám đốc", "nghệ nhân", "anh hùng lao động")
+_VAI_TEN = re.compile(rf"\b((?i:{'|'.join(_VAI)}))\s+((?:{_HO}\s){{1,3}}{_HO}(?:\s+và\s+(?:{_HO}\s){{1,3}}{_HO})*)")
+
+
+def do_ten_chuc_danh(chu: str) -> list[str]:
+    """Ung vien ten + chuc danh trong kich ban (anh duyet nguyen van truoc khi lam banner).
+    Hai kieu: "Ong X, chuc danh" va "chuc danh X va Y" (kich ban video tri an 23/12)."""
+    ra = []
+    for m in _VAI_TEN.finditer(chu):
+        for ten_ng in re.split(r"\s+và\s+", m.group(2)):
+            x = _chuan(f"{ten_ng} – {m.group(1).lower()}")
+            if x not in ra:
+                ra.append(x)
+    for m in _TEN.finditer(chu):
+        x = f"{m.group(1)[0].upper()}{m.group(1)[1:]} {m.group(2)}" + (m.group(3) or "")
+        x = _chuan(x)
+        if x not in ra:
+            ra.append(x)
+    return ra
+
+
+def _tim_du_an_truoc(du_an: Path) -> Path | None:
+    """Du an gan nhat (cung thu muc cha) co logo mau cua kenh."""
+    ung = [d for d in du_an.resolve().parent.iterdir()
+           if d.is_dir() and d.resolve() != du_an.resolve() and (d / "dh" / "lop" / "logo-mau.png").exists()]
+    return max(ung, key=lambda d: d.stat().st_mtime) if ung else None
+
+
+def nhan_lenh(du_an: Path, loi: str, kich_ban: Path | None = None, du_an_truoc: Path | None = None,
+              ten: str | None = None) -> tuple[dict, dict]:
+    """Dien san phieu tu loi anh -> kich ban -> chot.json du an truoc -> mac dinh kenh. Tra (phieu, nguon tung muc)."""
+    p, nguon = phieu_mau(), {}
+    l = loi.lower()
+    p["video"] = ten or re.sub(r"^(dựng|làm|edit|cắt|tạo)\s+", "", re.split(r"[,.;\n]", loi.strip())[0], flags=re.I)[:80]
+    p["video"] = p["video"][:1].upper() + p["video"][1:]
+    nguon["video"] = "anh nói"
+    cu = {}
+    if du_an_truoc and (du_an_truoc / TEN_PHIEU).exists():
+        cu = json.loads((du_an_truoc / TEN_PHIEU).read_text(encoding="utf-8"))
+    ten_truoc = f"video trước: {du_an_truoc.resolve().name}" if du_an_truoc else ""
+    # giong
+    goi = next((k for k in GIONG_BIET if re.search(rf"giọng\s+(đọc\s+)?{k}", l)), None)
+    if goi:
+        g = GIONG_BIET[goi]
+        p["giong"] = {"ten": g[0], "cong_cu": g[1], "file_mau": g[2], "nguoi_dung_chon": True}
+        nguon["giong"] = "anh nói"
+    elif cu.get("giong"):
+        p["giong"] = cu["giong"]; nguon["giong"] = ten_truoc
+    else:
+        nguon["giong"] = "mặc định kênh"
+    # do dai, tieng that
+    p["do_dai"] = _so_giay(loi)
+    nguon["do_dai"] = "anh nói" if p["do_dai"] else "cần anh quyết"
+    p["tieng_that"] = _tieng_that(loi)
+    nguon["tieng_that"] = "anh nói" if p["tieng_that"] is not None else "cần anh quyết"
+    # chu, banner, tieng do hoa, loc, mat do chu
+    for m in ("kieu_chu", "banner", "tieng_do_hoa", "loc_tap_am", "chu_toi_da_moi_phut"):
+        if cu.get(m) not in (None, ""):
+            p[m] = cu[m]; nguon[m] = ten_truoc
+        else:
+            if m in MAC_DINH_KENH:
+                p[m] = MAC_DINH_KENH[m]
+            nguon[m] = "mặc định kênh"
+    # thanh phan dung lai: dung file THAT cua du an truoc, khong tu lam ban thay
+    tp = []
+    for ten_tp, rel in MAC_DINH_KENH["thanh_phan_dung_lai"]:
+        f = (du_an_truoc / rel) if du_an_truoc else None
+        tp.append({"ten": ten_tp, "file_goc": f.resolve().as_posix() if f and f.exists() else ""})
+    p["thanh_phan_dung_lai"] = tp
+    nguon["thanh_phan_dung_lai"] = ten_truoc if all(t["file_goc"] for t in tp) else "cần anh quyết"
+    # canh sach, ten chuc danh
+    kb = kich_ban.read_text(encoding="utf-8") if kich_ban else ""
+    tu = [t for t in TU_CANH_CHINH if t in l or t in kb.lower()]
+    p["canh_sach"] = [{"mo_ta": f"khoảnh khắc {t} (không đặt chữ)", "t0": None, "t1": None} for t in tu]
+    nguon["canh_sach"] = "đề xuất từ lời anh/kịch bản, giây điền sau bản nháp" if tu else "cần anh quyết"
+    if not tu:
+        p["canh_sach"] = None
+    p["ten_chuc_danh"] = do_ten_chuc_danh(kb) if kb else None
+    nguon["ten_chuc_danh"] = "cần anh duyệt nguyên văn" if p["ten_chuc_danh"] else "cần anh quyết"
+    p["nguon_dien"] = nguon
+    return p, nguon
+
+
+_NHAN_MUC = {"video": "Tên video", "giong": "Giọng đọc", "do_dai": "Độ dài", "tieng_that": "Tiếng thật (phỏng vấn)",
+             "kieu_chu": "Kiểu chữ", "banner": "Banner tên", "tieng_do_hoa": "Tiếng đồ họa", "loc_tap_am": "Lọc tạp âm",
+             "chu_toi_da_moi_phut": "Mật độ chữ CapCut", "thanh_phan_dung_lai": "Thẻ mở/kết, logo",
+             "canh_sach": "Cảnh không đặt chữ", "ten_chuc_danh": "Tên, chức danh trên banner"}
+
+
+def _gia_tri(m: str, v) -> str:
+    if m == "giong":
+        return f"{v['ten']} ({v['cong_cu']})"
+    if m == "do_dai":
+        return f"{v // 60} phút {v % 60:02d} giây" if v else "—"
+    if m == "tieng_that":
+        return {True: "có", False: "không"}.get(v, "—")
+    if m == "loc_tap_am":
+        return "bộ lọc chuẩn đã chốt" if v == LOC_CHUAN else "khác chuẩn"
+    if m == "chu_toi_da_moi_phut":
+        return f"tối đa {v} chỗ / 60 giây"
+    if m == "thanh_phan_dung_lai":
+        return "<br>".join(f"{t['ten']}: `{t['file_goc'] or 'chưa có'}`" for t in v)
+    if m == "canh_sach":
+        return "<br>".join(c["mo_ta"] for c in v) if v else "—"
+    if m == "ten_chuc_danh":
+        return "<br>".join(v) if v else "—"
+    return str(v) if v not in (None, "") else "—"
+
+
+def bang_duyet(p: dict, nguon: dict) -> str:
+    """MOT bang cho anh duyet mot lan: muc, gia tri, nguon. Muc 'can anh' gom lai cuoi bang."""
+    dong = ["## Duyệt một lần trước khi dựng", "", f"**{p['video']}**", "", "| Mục | Giá trị | Nguồn |", "|---|---|---|"]
+    for m, ten in _NHAN_MUC.items():
+        dong.append(f"| {ten} | {_gia_tri(m, p.get(m))} | {nguon.get(m, 'mặc định kênh')} |")
+    hoi = [_NHAN_MUC[m] for m in _NHAN_MUC if str(nguon.get(m, "")).startswith("cần anh")]
+    dong += ["", "**Cần anh quyết / duyệt:** " + (", ".join(hoi) if hoi else "không còn mục nào"),
+             "", "Anh sửa mục nào thì nói, không thì trả lời \"duyệt\". Em ghi `duyet` vào chot.json rồi mới dựng."]
+    return "\n".join(dong) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["tao", "kiem", "nhap", "do", "giao"])
+    ap.add_argument("viec", choices=["nhan", "tao", "kiem", "nhap", "do", "giao"])
     ap.add_argument("du_an", type=Path)
-    ap.add_argument("video", type=Path, nargs="?")
-    ap.add_argument("--xem", action="store_true", help="nhap: in lệnh, không xuất")
+    ap.add_argument("video", nargs="?", help="nhap/do: đường dẫn video; nhan: nguyên văn lời anh")
+    ap.add_argument("--xem", action="store_true", help="nhan/nhap: in kết quả, không ghi file")
+    ap.add_argument("--kich-ban", type=Path, help="nhan: file kịch bản để dò tên, chức danh, cảnh chính")
+    ap.add_argument("--theo", type=Path, help="nhan: dự án trước để lấy lựa chọn và file thẻ/logo (mặc định: dự án gần nhất)")
+    ap.add_argument("--ten", help="nhan: tên video")
     a = ap.parse_args(argv)
+    if a.viec == "nhan":
+        if not a.video:
+            ap.error("nhan cần nguyên văn lời anh")
+        if (a.du_an / TEN_PHIEU).exists():
+            print(f"Đã có {a.du_an / TEN_PHIEU}, không ghi đè.")
+            return 1
+        truoc = a.theo or _tim_du_an_truoc(a.du_an) if a.du_an.exists() else a.theo
+        p, nguon = nhan_lenh(a.du_an, a.video, a.kich_ban, truoc, a.ten)
+        bang = bang_duyet(p, nguon)
+        print(bang)
+        if a.xem:
+            print("(chạy thử, chưa ghi gì)")
+            return 0
+        a.du_an.mkdir(parents=True, exist_ok=True)
+        ghi_phieu(a.du_an, p)
+        (a.du_an / "duyet-lan-dau.md").write_text(bang, encoding="utf-8")
+        print(f"Đã ghi {a.du_an / TEN_PHIEU} và {a.du_an / 'duyet-lan-dau.md'}")
+        return 0
+    if a.video is not None:
+        a.video = Path(a.video)
     if a.viec == "tao":
         if (a.du_an / TEN_PHIEU).exists():
             print(f"Đã có {a.du_an / TEN_PHIEU}, không ghi đè.")
