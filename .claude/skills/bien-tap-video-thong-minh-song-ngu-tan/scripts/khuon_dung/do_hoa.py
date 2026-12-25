@@ -15,15 +15,43 @@ from .hinh import DuAn, _tim_len, tep_banner, tep_bo_chu
 FONT_CHUNG = _tim_len("skills") / "motion-graphics-tan" / "assets" / "tieu-de-preset" / "fonts" / "font-face.css"
 
 
+def _url_tuyet_doi(css: str, goc: Path) -> str:
+    """Doi url('...') tuong doi trong font-face thanh file:/// tuyet doi. Thu: goc/url, roi goc/<ten file>
+    (font-face.css chung ghi 'assets/fonts/x.woff2' nhung file nam ngay canh). Khong thay file -> bao loi ro."""
+    import re
+
+    def doi(m):
+        u = m.group(1)
+        for c in (goc / u, goc / Path(u).name):
+            if c.exists():
+                return f"url('{c.resolve().as_uri()}')"
+        raise FileNotFoundError(f"font-face tro toi file khong co: {u} (tim trong {goc})")
+    return re.sub(r"""url\(\s*['"]?(?!data:|file:|https?:)([^'")]+?)['"]?\s*\)""", doi, css)
+
+
+FONT_JSON = FONT_CHUNG.parents[2] / "fonts" / "font-face.json"  # motion-graphics-tan/assets/fonts
+FONT_CAN = ("Anton VN", "Oswald VN", "Pacifico VN", "Montserrat VN", "Playfair VN")  # CSS/JS ben duoi dung
+
+
+def font_thieu(css: str) -> list[str]:
+    return [f for f in FONT_CAN if f"'{f}'" not in css]
+
+
 def _font_css(da: DuAn) -> str:
-    """font-face cua du an (dh/font-face.css) neu co; khong thi bo font chung cua tieu-de-preset (duong dan tuyet doi)."""
+    """font-face cua du an (<do_hoa>/font-face.css) neu co; khong thi bo font chung cua tieu-de-preset
+    + Montserrat VN (bo chung thieu). Thieu ho font nao -> bao loi, khong de chu len font khac."""
     p = da.DH / "font-face.css"
     if p.exists():
-        return p.read_text(encoding="utf-8")
-    import re
-    goc = FONT_CHUNG.parent.as_uri() + "/"
-    return re.sub(r"url\('(?!data:|file:|http)([^']+)'\)", lambda m: f"url('{goc}{m.group(1)}')",
-                  FONT_CHUNG.read_text(encoding="utf-8"))
+        css = _url_tuyet_doi(p.read_text(encoding="utf-8"), p.parent)
+    else:
+        css = _url_tuyet_doi(FONT_CHUNG.read_text(encoding="utf-8"), FONT_CHUNG.parent)
+    if "'Montserrat VN'" not in css:
+        them = json.loads(FONT_JSON.read_text(encoding="utf-8"))["Montserrat VN"]
+        css += "\n" + _url_tuyet_doi("\n".join(them), FONT_JSON.parent)
+    thieu = font_thieu(css)
+    if thieu:
+        raise RuntimeError(f"{p.name} thieu font: {', '.join(thieu)} (chu khoa se sai dau tieng Viet)")
+    return css
 
 
 CSS = r'''

@@ -22,7 +22,8 @@ MUC_CU = [  # trich lich.py video tri an 23/12/2026
     dict(id="s4", loai="s", clip="C0502", vao=0.0, ra=12.0, ban_tep="s2b", ban_t=1.0, on_dinh=1),
     dict(id="v14", loai="v", cau=[14, 15], canh=[("C0507", 5.5, 0.60, 1.00, 1.10, .50, .40),
                                                 ("anh", "C0505", 3.0, 1.45, 1.65, .36, .30)],
-         khoa=("Truyền thống", "UỐNG NƯỚC NHỚ NGUỒN", ""), bochu="que-huong", mo_ra=8),
+         khoa=("Truyền thống", "UỐNG NƯỚC NHỚ NGUỒN", ""), mo_ra=8),
+    dict(id="v9", loai="v", cau=[3], canh=[("C0504", 0.0, 0.70, 1.00, 1.08, .50, .35)], bochu="que-huong"),
     dict(id="ket", loai="l", dai=5.0),
 ]
 PD = {3: "1 tỷ 400 triệu đồng.", 14: "Sự đồng hành,", 15: "bồi đắp truyền thống."}
@@ -79,6 +80,17 @@ class TestKiem(unittest.TestCase):
 
     def test_du_an_dung_khong_loi(self):
         self.assertEqual(bang.kiem(self.cfg, self.goc), [])
+
+    def test_bo_chu_va_chu_khoa_cung_canh_thi_chong_nhau(self):
+        """Loi that khi chay tron ven 25/12: 'QUE HUONG' de len 'BAM NUT' o cung mep duoi."""
+        self.cfg["muc"][-2]["khoa"] = ("Bước 2", "BẤM NÚT", "")
+        loi = bang.kiem(self.cfg, self.goc)
+        self.assertTrue(any("v9" in x and "Bộ chữ" in x and "Chữ khóa" in x for x in loi), loi)
+
+    def test_banner_va_chu_khoa_cung_canh_thi_chong_nhau(self):
+        s1 = next(m for m in self.cfg["muc"] if m["id"] == "s1")
+        s1["khoa"] = ("", "PHỎNG VẤN", "")
+        self.assertTrue(any("s1" in x and "Banner" in x for x in bang.kiem(self.cfg, self.goc)))
 
     def test_thieu_clip(self):
         (self.goc / "clip" / "C0502.MP4").unlink()
@@ -159,6 +171,41 @@ class TestHinh(unittest.TestCase):
             hinh.nap(goc)
             self.assertEqual(hinh._ket({"tep": "kl_ket"}), dh / "kl" / "ket")
             self.assertEqual(hinh._ket({"tep": "the/ket.mov"}), goc / "the" / "ket.mov")
+
+
+class TestFont(unittest.TestCase):
+    """Loi that khi chay tron ven 25/12: du an khong co font-face.css rieng -> url font sai -> 'NetworkError',
+    va bo font chung thieu Montserrat VN (chu khoa se len font khac)."""
+
+    def _du_an(self, t, css=None):
+        import json
+        from khuon_dung import hinh
+        goc = Path(t).resolve() / "da"
+        (goc / "dh").mkdir(parents=True)
+        if css is not None:
+            (goc / "dh" / "font-face.css").write_text(css, encoding="utf-8")
+        (goc / "lich.json").write_text(json.dumps({"chung": {}, "muc": [], "pd": {}}), encoding="utf-8")
+        return hinh.nap(goc)
+
+    def test_font_chung_tro_file_that_va_du_ho(self):
+        import re
+        from khuon_dung import do_hoa
+        with tempfile.TemporaryDirectory() as t:
+            css = do_hoa._font_css(self._du_an(t))
+        urls = re.findall(r"url\('([^']+)'\)", css)
+        self.assertGreater(len(urls), 20)
+        from urllib.parse import unquote, urlparse
+        for u in urls:
+            self.assertTrue(u.startswith("file:///"), u)
+            self.assertTrue(Path(unquote(urlparse(u).path).lstrip("/")).exists(), u)
+        self.assertEqual(do_hoa.font_thieu(css), [])
+
+    def test_font_rieng_tro_file_khong_co_thi_bao_loi(self):
+        from khuon_dung import do_hoa
+        with tempfile.TemporaryDirectory() as t:
+            da = self._du_an(t, "@font-face { font-family: 'Anton VN'; src: url('assets/fonts/khong-co.woff2'); }")
+            with self.assertRaises(FileNotFoundError):
+                do_hoa._font_css(da)
 
 
 if __name__ == "__main__":

@@ -50,7 +50,8 @@ Phân tích trước, chọn phong cách sau. Không áp một preset cho mọi 
 
 ## Dựng không cần AI: khuôn Excel
 
-Điền một file `du-an.xlsx` (3 trang: Chung, Lời đọc, Cảnh), rồi chạy `python scripts/khuon.py tat-ca kenh/du-an/<ten>`.
+Điền một file `du-an.xlsx` (3 trang: Chung, Lời đọc, Cảnh), rồi bấm đúp `ATT-NEWS.bat` (cửa sổ có nút bấm,
+`scripts/menu_khuon.py`) hoặc chạy `python scripts/khuon.py tat-ca kenh/du-an/<ten>`.
 Máy dựng là code đã dựng video "Tri ân thương binh". Lệnh báo lỗi bằng tiếng Việt theo cảnh và dòng Excel, lệnh nào
 cũng có `--xem`. Hướng dẫn cột và bước: [references/khuon-dung-excel.md](references/khuon-dung-excel.md).
 
