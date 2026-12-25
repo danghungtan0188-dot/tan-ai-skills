@@ -292,6 +292,11 @@ def kiem(cfg: dict, goc: Path) -> list[str]:
                 loi.append(f"{ten}: tiếng thật cần Clip")
             if not (_so(m.get("ra"), 0) > _so(m.get("vao"), 0)):
                 loi.append(f"{ten}: Ra (giây) phải lớn hơn Vào")
+        if m.get("khoa") and m.get("bochu"):
+            loi.append(f"{ten}: có cả Bộ chữ và Chữ khóa -> hai chữ đè lên nhau ở mép dưới; chỉ giữ một"
+                       " (hoặc tách thành 2 cảnh)")
+        if m.get("khoa") and (m.get("banner") or m.get("ban_tep") or m.get("ban_chu")):
+            loi.append(f"{ten}: có cả Banner tên và Chữ khóa -> đè lên nhau ở mép dưới; chỉ giữ một")
         clips = [c[1] if c[0] == "anh" else c[0] for c in m.get("canh", [])]
         clips += [m["clip"]] if m.get("clip") else []
         clips += [m["nen"][0]] if m.get("nen") else []

@@ -158,7 +158,7 @@ def doc_clip(clip, vao, toc, n, extra=""):
            "-vf", f"setpts=(PTS-STARTPTS)/{toc},fps={DA.FPS},tpad=stop_mode=clone:stop_duration=30,"
                   f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{loc(clip, extra)}",
            "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
-    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, creationflags=THAP)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=THAP)  # dong som -> ffmpeg keu "broken pipe", vo hai
     for _ in range(n):
         b = p.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
@@ -312,7 +312,7 @@ def ve_khoa(f, m, t, D, hook=False):
 def doc_mov(p, n):
     cmd = ["ffmpeg", "-v", "error", "-threads", "1", "-i", str(p), "-vf", f"fps={DA.FPS},scale={W}:{H}", "-frames:v", str(n),
            "-f", "rawvideo", "-pix_fmt", "bgra", "-"]
-    pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, creationflags=THAP)
+    pr = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=THAP)
     while True:
         b = pr.stdout.read(W * H * 4)
         if len(b) < W * H * 4: break
