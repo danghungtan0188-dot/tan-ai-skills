@@ -21,6 +21,7 @@ rtd = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rtd)
 HTML = (SKILL / "assets" / "tieu-de-preset" / "index.html").read_text(encoding="utf-8")
 MOI = ("tit-tin", "con-so", "tin-vui")
+SANG = ("kim-sa", "dia-danh", "thu-moi", "dac-san", "dang-cap")  # nhom sang trong 25/12/2026
 
 
 class TestDanhSachKieu(unittest.TestCase):
@@ -47,6 +48,27 @@ class TestDanhSachKieu(unittest.TestCase):
         css = (SKILL / "assets" / "tieu-de-preset" / "fonts" / "font-face.css").read_text(encoding="utf-8")
         for f in ("Anton VN", "Oswald VN", "Great Vibes VN"):
             self.assertIn(f, css)
+
+    def test_nhom_sang_trong(self):
+        for k in SANG:
+            self.assertIn(k, rtd.KIEU)
+        css = (SKILL / "assets" / "tieu-de-preset" / "fonts" / "font-face.css").read_text(encoding="utf-8")
+        self.assertIn("Playfair VN", css)
+        for tep in re.findall(r"url\('assets/fonts/([^']+)'\)", css):
+            self.assertTrue((SKILL / "assets" / "tieu-de-preset" / "fonts" / tep).exists(), tep)
+
+    def test_sheen_icon_py_khop_html(self):
+        khoi = HTML[HTML.index("const KIEU = {"):HTML.index("const ICON = {")]
+        ten = list(re.finditer(r'^\s+"([\w-]+)":\s+\{', khoi, re.M))
+        co_sheen, co_icon = set(), set()
+        for i, m in enumerate(ten):
+            doan = khoi[m.end(): ten[i + 1].start() if i + 1 < len(ten) else len(khoi)]
+            if "sheen: true" in doan:
+                co_sheen.add(m.group(1))
+            if re.search(r'icon: "\w+"', doan):
+                co_icon.add(m.group(1))
+        self.assertEqual(co_sheen, rtd.SHEEN)
+        self.assertEqual(co_icon, rtd.ICON)
 
     def test_mau_kenh_trong_tit_tin(self):
         khoi = HTML[HTML.index('"tit-tin"'):HTML.index('"con-so"')]
@@ -100,6 +122,19 @@ class TestNhipVaTieng(unittest.TestCase):
 
     def test_tin_vui_co_chuong(self):
         self.assertIn("chime", self.ten(self.ke("tin-vui")))
+
+    def test_anh_kim_quet_co_tieng_lap_lanh_dung_moc(self):
+        n, vao = rtd.doc_nhip(), rtd.doc_vao()
+        for k in rtd.SHEEN:
+            with self.subTest(k):
+                t = n["T"] + n["vao"][vao[k]] + n["sheenSau"]
+                self.assertTrue(any(abs(x - t) < 0.02 for x, ten, _ in self.ke(k) if ten == "lap-lanh"))
+        self.assertNotIn("lap-lanh", self.ten(self.ke("vang-kim")))
+
+    def test_bieu_tuong_co_tieng_bat(self):
+        for k in rtd.ICON:
+            self.assertIn("pop-icon", self.ten(self.ke(k)))
+        self.assertNotIn("pop-icon", self.ten(self.ke("kim-sa")))
 
     def test_moi_moc_nam_trong_the(self):
         for k in rtd.KIEU:

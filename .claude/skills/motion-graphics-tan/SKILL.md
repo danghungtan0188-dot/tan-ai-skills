@@ -56,9 +56,9 @@ Cần chữ tiêu đề đẹp kiểu gói chữ CapCut (nét bút ký + chữ i
 
 Nhịp, bố cục chữ, phụ đề, tiếng cho video người nói và video ngắn (học từ Video Talkcraft, Herk Edit Kit; chỉ học ý): [hoc-tu-talkcraft-herk.md](references/hoc-tu-talkcraft-herk.md).
 
-## Tiêu đề kiểu "title preset" (15 kiểu)
+## Tiêu đề kiểu "title preset" (20 kiểu)
 
-Chữ viết tay đè chữ in đậm, chuyển màu, viền, neon, nổi khối… cho tiêu đề video và thumbnail: `assets/tieu-de-preset/`, xuất bằng `python scripts/render_tieu_de.py <kieu>` (`--bang` xem trước cả 15, `--png` ảnh thumbnail, `--xem` chạy khô). Có 3 kiểu cho bản tin ATT (`tit-tin`, `con-so` đếm số, `tin-vui`), nhãn viên thuốc `--vien` (ngày, nguồn), và tiếng động riêng từng kiểu. Xem [tieu-de-preset.md](references/tieu-de-preset.md).
+Chữ viết tay đè chữ in đậm, chuyển màu, viền, neon, nổi khối… cho tiêu đề video và thumbnail: `assets/tieu-de-preset/`, xuất bằng `python scripts/render_tieu_de.py <kieu>` (`--bang` xem trước cả 20, `--png` ảnh thumbnail, `--xem` chạy khô). Có nhóm sang trọng 5 kiểu (`kim-sa`, `dia-danh`, `thu-moi`, `dac-san`, `dang-cap`: chữ có chân ánh kim, chữ viết tay lớn, ghim/lá vàng, vệt sáng). Có 3 kiểu cho bản tin ATT (`tit-tin`, `con-so` đếm số, `tin-vui`), nhãn viên thuốc `--vien` (ngày, nguồn), và tiếng động riêng từng kiểu. Xem [tieu-de-preset.md](references/tieu-de-preset.md).
 
 **Chữ động vào / ra / lặp (24 kiểu, như mục Animation của chữ):** một dòng chữ bất kỳ, chọn kiểu vào (10), lặp (6), ra (8), có tiếng hợp từng kiểu: `python scripts/render_chu_dong.py --vao nay --lap song --ra tan-chu` (`--trang` xem trước cả 24 kiểu chạy lặp, `--xem` chạy khô). Xem [chu-dong.md](references/chu-dong.md).
 
