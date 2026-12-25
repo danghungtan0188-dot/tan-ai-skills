@@ -118,6 +118,36 @@ class TestTheKyThuat(unittest.TestCase):
         self.assertLessEqual(top + cao, 1080 - 54)
         self.assertIn("padding-left: 100px", cc)
 
+    def test_khong_dung_loc_svg_khong_ve_khi_render(self):
+        """Loi that 25/12/2026 (dai-logo-ve-net): feMorphology tren anh khong ve khi render -> chan truoc khi render."""
+        self.assertTrue(render_mau.loi_loc_svg('<filter id="a"><feMorphology operator="dilate" radius="2"/></filter>'))
+        self.assertEqual(render_mau.loi_loc_svg('<filter id="a"><feGaussianBlur stdDeviation="3"/></filter>'), [])
+        self.assertEqual(render_mau.loi_loc_svg("/* feMorphology tren anh khong ve */"), [])
+        the = sorted(SKILL.glob("assets/**/index.html"))
+        self.assertGreater(len(the), 50)
+        for f in the:
+            self.assertEqual(render_mau.loi_loc_svg(f.read_text(encoding="utf-8")), [], f)
+
+    def test_bang_khung_12_o(self):
+        s = " ".join(render_mau.lenh_bang(Path("a.mp4"), Path("a.bang.jpg"), 3.0, ngang=True))
+        self.assertIn("tile=4x3", s)
+        self.assertEqual(s.count("eq(n"), 12)
+        self.assertIn("scale=480:270", s)
+        self.assertIn("scale=270:480", " ".join(render_mau.lenh_bang(Path("a.mp4"), Path("b.jpg"), 3.0)))
+
+    def test_canh_nen_thu_anh_va_video(self):
+        anh = render_mau.lenh_nen(Path("t.webm"), Path("nen.jpg"), Path("ra.mp4"), 3.0, ngang=True)
+        s = " ".join(anh)
+        self.assertIn("-loop", anh)
+        self.assertIn("libvpx-vp9", s)  # giai ma kenh alpha cua webm
+        self.assertIn("scale=1920:1080", s)
+        self.assertIn("overlay", s)
+        self.assertIn("3.00", anh)
+        vid = render_mau.lenh_nen(Path("t.webm"), Path("nen.mp4"), Path("ra.mp4"), 3.0)
+        self.assertIn("-stream_loop", vid)
+        self.assertNotIn("-loop", vid)
+        self.assertIn("scale=1080:1920", " ".join(vid))
+
     def test_loi_that_khi_lam(self):
         """Loi that 06/11: chu ma to dac bi bao tuong phan 1,37:1; net SVG dau tron lo cham truoc khi ve."""
         ma = (SKILL / "assets" / "ky-thuat" / "chu-ma-nen" / "index.html").read_text(encoding="utf-8")

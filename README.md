@@ -91,6 +91,8 @@ Chi tiết đầy đủ: [ARCHITECTURE.md](ARCHITECTURE.md). Bản đồ ngắn 
 ```bash
 python -m unittest discover -s tests    # test kiến trúc + hook + data contract
 python scripts/sync_skills.py --check   # 3 bản skill đã khớp chưa
+python scripts/kiem_nhanh.py            # kiểm nhanh trước PR: test liên quan file đã đổi + đồng bộ + sổ tài nguyên (vài giây)
+python scripts/kiem_nhanh.py --xem      # chỉ in sẽ chạy gì; --tat-ca chạy toàn bộ tests/ trước khi gộp
 ```
 
 ## Chạy cả luồng bằng một lệnh: tan_studio
