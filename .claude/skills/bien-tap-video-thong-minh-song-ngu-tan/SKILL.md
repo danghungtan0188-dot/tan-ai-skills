@@ -48,6 +48,12 @@ Phân tích trước, chọn phong cách sau. Không áp một preset cho mọi 
 - **Chức năng kiểu CapCut:** [skills/chuyen-gia-edit-video-tan/references/capcut-catalog.md](skills/chuyen-gia-edit-video-tan/references/capcut-catalog.md)
 - **Banner – icon truyền hình VN:** [skills/chuyen-gia-edit-video-tan/references/he-thong-do-hoa-truyen-hinh.md](skills/chuyen-gia-edit-video-tan/references/he-thong-do-hoa-truyen-hinh.md)
 
+## Dựng không cần AI: khuôn Excel
+
+Điền một file `du-an.xlsx` (3 trang: Chung, Lời đọc, Cảnh), rồi chạy `python scripts/khuon.py tat-ca kenh/du-an/<ten>`.
+Máy dựng là code đã dựng video "Tri ân thương binh". Lệnh báo lỗi bằng tiếng Việt theo cảnh và dòng Excel, lệnh nào
+cũng có `--xem`. Hướng dẫn cột và bước: [references/khuon-dung-excel.md](references/khuon-dung-excel.md).
+
 ## Quy trình
 
 1. Chạy `scripts/analyze_and_plan.py INPUT --transcript transcript.txt --out edit/plan.json` để đo thông số, mật độ chuyển cảnh và phân loại nội dung.

@@ -95,6 +95,17 @@ python scripts/kiem_nhanh.py            # kiểm nhanh trước PR: test liên q
 python scripts/kiem_nhanh.py --xem      # chỉ in sẽ chạy gì; --tat-ca chạy toàn bộ tests/ trước khi gộp
 ```
 
+## Dựng không cần AI: khuôn Excel
+
+Điền `du-an.xlsx` rồi bấm lệnh. Khuôn lấy từ video "Tri ân thương binh" 23/12/2026.
+Hướng dẫn: [khuon-dung-excel.md](skills/bien-tap-video-thong-minh-song-ngu-tan/references/khuon-dung-excel.md).
+
+```bash
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tao kenh/du-an/<ten>        # Excel mẫu
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tat-ca kenh/du-an/<ten> --xem  # chạy khô
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tat-ca kenh/du-an/<ten>        # dựng
+```
+
 ## Chạy cả luồng bằng một lệnh: tan_studio
 
 Kịch bản → chuẩn hoá → giọng đọc → phụ đề → MP4 → QA, có báo cáo từng lần chạy và học có kiểm soát.
