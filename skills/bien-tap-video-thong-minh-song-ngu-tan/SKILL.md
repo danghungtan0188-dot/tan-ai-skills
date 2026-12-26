@@ -53,7 +53,10 @@ Phân tích trước, chọn phong cách sau. Không áp một preset cho mọi 
 Điền một file `du-an.xlsx` (3 trang: Chung, Lời đọc, Cảnh), rồi bấm đúp `ATT-NEWS.bat` (cửa sổ có nút bấm,
 `scripts/menu_khuon.py`) hoặc chạy `python scripts/khuon.py tat-ca kenh/du-an/<ten>`.
 Máy dựng là code đã dựng video "Tri ân thương binh". Lệnh báo lỗi bằng tiếng Việt theo cảnh và dòng Excel, lệnh nào
-cũng có `--xem`. Hướng dẫn cột và bước: [references/khuon-dung-excel.md](references/khuon-dung-excel.md).
+cũng có `--xem`. Sửa video: sửa Excel, lưu, bấm **Làm hết**: máy tự làm lại đúng phần đã sửa (`khuon_dung/doi.py`). Hoặc bấm
+**✎ CHỈNH SỬA** để sửa cảnh, lời đọc bằng ô và nút, xem trước, hoàn tác, không cần mở Excel (`menu_sua.py`).
+Hướng dẫn cột và bước: [references/khuon-dung-excel.md](references/khuon-dung-excel.md); sổ tay có ảnh cho người
+không biết code: `docs/so-tay/index.html` (nút Sổ tay trong cửa sổ).
 
 ## Quy trình
 

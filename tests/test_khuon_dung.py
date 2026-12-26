@@ -61,6 +61,31 @@ class TestExcel(unittest.TestCase):
         self.assertEqual(m["s4"]["on_dinh"], 1)
         self.assertEqual(m["s1"]["ra"], 13.44)
         self.assertEqual([x["loai"] for x in cfg["muc"]], [x["loai"] for x in MUC_CU])
+        self.assertEqual(m["v3"]["cau"], [3])  # mot cau ghi thanh so, doc lai van la danh sach
+
+    def test_giao_dien_excel_de_dien(self):
+        """Mau Excel: o chon, kiem so, trang Huong dan; khong doi thu tu cot/trang ma may doc."""
+        from openpyxl import load_workbook
+        bang.ghi(self.x, {"chung": {"thu_muc_clip": "clip"}, "pd": PD, "muc": MUC_CU})
+        wb = load_workbook(self.x)
+        self.assertEqual(wb.sheetnames, ["Cảnh", "Lời đọc", "Chung", "Hướng dẫn", "_ds"])
+        self.assertEqual(wb["_ds"].sheet_state, "hidden")
+        ws = wb["Cảnh"]
+        self.assertEqual([c.value for c in ws[1]], [h for _, h, _ in bang.COT])
+        self.assertEqual(ws["C5"].value, 3)  # v3: cau 3 la so, khong phai chu "3"
+        kiem = {str(dv.sqref).split(":")[0]: dv for dv in ws.data_validations.dataValidation}
+        loai = kiem["B3"]
+        self.assertEqual(loai.type, "list")
+        self.assertIn("_ds!", loai.formula1)
+        toc = kiem[f"{bang._cot_chu('toc')}3"]
+        self.assertEqual((toc.type, toc.formula1, toc.formula2), ("decimal", "0.2", "4"))
+        self.assertTrue(wb["Chung"].column_dimensions["D"].hidden)  # khoa may doc, nguoi khong can thay
+        self.assertTrue(str(wb["Lời đọc"]["D2"].value).startswith("=IF("))
+
+    def test_kieu_bo_chu_banner_lay_tu_cong_cu(self):
+        bo_chu, banner = bang._ds_kieu()
+        self.assertIn("que-huong", bo_chu)
+        self.assertIn("thuc-hien", banner)
 
 
 class TestKiem(unittest.TestCase):
@@ -144,7 +169,12 @@ class TestLenh(unittest.TestCase):
         self.assertEqual(self.k.main(["tao", str(self.goc)]), 0)
         self.assertTrue((self.goc / "du-an.xlsx").exists())
         self.assertTrue((self.goc / "clip").is_dir())
-        self.assertEqual(self.k.main(["tao", str(self.goc)]), 1)
+        x = self.goc / "du-an.xlsx"
+        x.write_bytes(x.read_bytes() + b"")  # giu nguyen noi dung
+        truoc = x.read_bytes()
+        # bam lai "Tao du an" tren du an da co: khong ghi de, khong bao LOI do (ma 0)
+        self.assertEqual(self.k.main(["tao", str(self.goc)]), 0)
+        self.assertEqual(x.read_bytes(), truoc)
 
     def test_kiem_mau_chua_co_clip_thi_bao_loi(self):
         self.k.main(["tao", str(self.goc)])
@@ -171,6 +201,58 @@ class TestHinh(unittest.TestCase):
             hinh.nap(goc)
             self.assertEqual(hinh._ket({"tep": "kl_ket"}), dh / "kl" / "ket")
             self.assertEqual(hinh._ket({"tep": "the/ket.mov"}), goc / "the" / "ket.mov")
+
+    def test_dung_giua_chung_khong_de_lai_file_do(self):
+        """Bam Dung luc dang dung canh: file canh cu phai con nguyen, khong co mp4 do dang mang ten that
+        (neu khong, lan Lam het sau coi file do la canh da dung xong)."""
+        import json
+        import numpy as np
+        from khuon_dung import hinh
+        with tempfile.TemporaryDirectory() as t:
+            goc = Path(t).resolve() / "da"
+            goc.mkdir()
+            (goc / "lich.json").write_text(json.dumps({"chung": {}, "muc": [], "pd": {}}), encoding="utf-8")
+            hinh.nap(goc)
+            hinh.DA.RA.mkdir(parents=True)
+            cu = hinh.DA.RA / "v1.mp4"
+            cu.write_bytes(b"canh cu dung xong")
+            goc_khung = hinh.khung_muc
+
+            def bi_dung(m):  # 2 khung roi bi dung
+                yield np.zeros((hinh.H, hinh.W, 3), np.uint8)
+                yield np.zeros((hinh.H, hinh.W, 3), np.uint8)
+                raise KeyboardInterrupt
+            hinh.khung_muc = bi_dung
+            try:
+                with self.assertRaises(KeyboardInterrupt):
+                    hinh.render({"id": "v1", "dai": 2.0})
+            finally:
+                hinh.khung_muc = goc_khung
+            self.assertEqual(cu.read_bytes(), b"canh cu dung xong")
+            self.assertEqual(sorted(x.name for x in hinh.DA.RA.glob("*.mp4")), ["v1.mp4"])
+
+
+    def test_xoa_file_tam_khi_windows_con_giu(self):
+        """CI Windows: ffmpeg da tat nhung file tam con bi giu mot luc -> thu lai, khong nem loi che loi goc."""
+        from unittest import mock
+        from khuon_dung import hinh
+        with tempfile.TemporaryDirectory() as t:
+            tam = Path(t) / "v1.tam.mp4"
+            tam.write_bytes(b"x")
+            goc = Path.unlink
+            lan = []
+
+            def giu(self, missing_ok=False):
+                lan.append(1)
+                if len(lan) < 3:
+                    raise PermissionError(32, "dang bi giu")
+                return goc(self, missing_ok=missing_ok)
+            with mock.patch.object(Path, "unlink", giu), mock.patch("time.sleep"):
+                hinh._xoa_tam(tam)
+            self.assertFalse(tam.exists())
+            self.assertEqual(len(lan), 3)
+            with mock.patch.object(Path, "unlink", side_effect=PermissionError(32, "x")), mock.patch("time.sleep"):
+                hinh._xoa_tam(tam)  # het lan thu: im lang, khong nem loi
 
 
 class TestFont(unittest.TestCase):
@@ -208,5 +290,187 @@ class TestFont(unittest.TestCase):
                 do_hoa._font_css(da)
 
 
+class TestSuaExcel(unittest.TestCase):
+    """Sua Excel roi bam Lam het: may phai lam lai DUNG phan da doi (truoc day giu ban cu ma khong bao)."""
+
+    def setUp(self):
+        import json
+        from khuon_dung import doi, hinh
+        self.doi, self.hinh, self.json = doi, hinh, json
+        self._tmp = tempfile.TemporaryDirectory()
+        self.goc = Path(self._tmp.name).resolve() / "da"
+        (self.goc / "media" / "giong").mkdir(parents=True)
+        (self.goc / "ra" / "doan").mkdir(parents=True)
+        self.cfg = {"chung": {"giong": "hung-tan-chan-that"}, "pd": {1: "Câu một.", 2: "Câu hai."}, "muc": []}
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _wav(self, n):
+        (self.goc / "media" / "giong" / f"doan-{n:02d}.wav").write_bytes(b"x")
+
+    def test_giong_chua_co_thi_doc(self):
+        self.assertEqual([n for n, _ in self.doi.cau_can_doc(self.cfg, self.goc)], [1, 2])
+
+    def test_giong_sua_chu_hoac_doi_giong_thi_doc_lai(self):
+        for n in (1, 2):
+            self._wav(n)
+            self.doi.da_doc(self.cfg, self.goc, n)
+        self.assertEqual(self.doi.cau_can_doc(self.cfg, self.goc), [])
+        self.cfg["pd"][2] = "Câu hai đã sửa."
+        self.assertEqual([n for n, _ in self.doi.cau_can_doc(self.cfg, self.goc)], [2])
+        self.cfg["chung"]["giong"] = "mc-an-thanh-thuy"
+        self.assertEqual([n for n, _ in self.doi.cau_can_doc(self.cfg, self.goc)], [1, 2])
+
+    def test_giong_cu_khong_ghi_chu_thi_giu(self):
+        self._wav(1)
+        self._wav(2)
+        self.assertEqual(self.doi.cau_can_doc(self.cfg, self.goc), [])
+
+    def test_chu_khoa_sua_chu_thi_ve_lai(self):
+        lop = self.goc / "dh" / "lop"
+        lop.mkdir(parents=True)
+        D = {"k_v1_chu": "<b>A</b>", "k_v2_chu": "<b>B</b>"}
+        for k in D:
+            (lop / f"{k}.png").write_bytes(b"x")
+        (lop / "lop.json").write_text(self.json.dumps({k: [0, 0, 1, 1] for k in D}), encoding="utf-8")
+        self.doi.da_ve(D, lop)
+        self.assertEqual(self.doi.lop_can_ve(D, lop), {})
+        D2 = dict(D, k_v2_chu="<b>B sửa</b>", k_v3_chu="<b>mới</b>")
+        self.assertEqual(sorted(self.doi.lop_can_ve(D2, lop)), ["k_v2_chu", "k_v3_chu"])
+
+    def test_banner_tu_tao_sua_chu_thi_lam_lai_file_nguoi_dung_thi_giu(self):
+        f = self.goc / "dh" / "banner" / "s1.mov"
+        f.parent.mkdir(parents=True)
+        lenh = ["py", "-X", "utf8", "banner_dai.py", "thuc-hien", "--chu", "Ông A", "--ra", "tam"]
+        self.assertTrue(self.doi.dong_can_lam(f, lenh))
+        f.write_bytes(b"x")
+        self.assertFalse(self.doi.dong_can_lam(f, lenh))  # file nguoi dung tu dat
+        self.doi.da_lam_dong(f, lenh)
+        self.assertFalse(self.doi.dong_can_lam(f, lenh))
+        lenh2 = lenh[:6] + ["Ông B"] + lenh[7:]
+        self.assertTrue(self.doi.dong_can_lam(f, lenh2))
+        self.assertFalse(self.doi.dong_can_lam(f, lenh[:8] + ["tam-khac"]))  # chi doi thu muc tam: khong tinh
+
+    def _lich(self, muc, pd=None):
+        L = {"chung": {}, "pd": pd or {"1": "Câu một."}, "muc": muc}
+        (self.goc / "lich.json").write_text(self.json.dumps(L, ensure_ascii=False), encoding="utf-8")
+        self.hinh.nap(self.goc)
+        return L
+
+    def test_canh_sua_dong_excel_hoac_cau_thi_dung_lai_doi_t0_thi_khong(self):
+        m = {"id": "v1", "loai": "v", "cau": [1], "dai": 3.0, "t0": 0.0, "canh": [["C0001", 1, 1, 1, 1.1, .5, .5]]}
+        L = self._lich([m])
+        da = self.hinh.DA
+        self.assertEqual(self.doi.canh_can_dung(L, da), [("v1", "chưa có")])
+        (da.RA / "v1.mp4").write_bytes(b"x")
+        self.doi.da_dung(m, L, da)
+        self.assertEqual(self.doi.canh_can_dung(L, da), [])
+        L = self._lich([dict(m, t0=9.5)])  # canh truoc dai ra: canh nay chi doi vi tri, hinh giong het
+        self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [])
+        L = self._lich([dict(m, canh=[["C0001", 2, 1, 1, 1.1, .5, .5]])])
+        self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [("v1", "đã sửa")])
+        L = self._lich([m], pd={"1": "Câu một đã sửa."})
+        self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [("v1", "đã sửa")])
+
+    def test_canh_cu_chua_co_van_tay_thi_giu(self):
+        m = {"id": "v1", "loai": "v", "cau": [1], "dai": 3.0, "t0": 0.0}
+        L = self._lich([m])
+        (self.hinh.DA.RA / "v1.mp4").write_bytes(b"x")
+        self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [])
+
+
 if __name__ == "__main__":
     unittest.main()
+
+class TestSuaBangNut(unittest.TestCase):
+    """Cua so Chinh sua ghi thang vao du-an.xlsx: giu giao dien, doc lai dung, hoan tac duoc."""
+
+    def setUp(self):
+        from khuon_dung import sua
+        self.sua = sua
+        self._tmp = tempfile.TemporaryDirectory()
+        self.x = Path(self._tmp.name) / "du-an.xlsx"
+        bang.ghi(self.x, {"chung": {"thu_muc_clip": "clip"}, "pd": dict(PD), "muc": MUC_CU})
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def _canh(self, dong):
+        return [dong[g[0]]["id"] for g in self.sua.nhom(dong)]
+
+    def test_luu_giu_giao_dien_va_doc_lai_dung(self):
+        from openpyxl import load_workbook
+        dong = self.sua.doc_dong(self.x)
+        i = self._canh(dong).index("v14")
+        g = self.sua.nhom(dong)[i]
+        self.assertEqual(len(g), 2)  # v14 co 1 clip noi tiep
+        dong[g[0]]["k_lon"] = self.sua.gia_tri("k_lon", "CHỮ MỚI")
+        dong[g[0]]["vao"] = self.sua.gia_tri("vao", "7,5")
+        loi = self.sua.doc_loi(self.x)
+        loi[14] = "Câu sửa bằng nút."
+        bk = self.sua.luu(self.x, dong, loi)
+        self.assertTrue(bk.exists())
+        cfg = bang.doc(self.x)
+        m = {x["id"]: x for x in cfg["muc"]}
+        self.assertEqual(m["v14"]["khoa"][1], "CHỮ MỚI")
+        self.assertEqual(m["v14"]["canh"][0][1], 7.5)
+        self.assertEqual(len(m["v14"]["canh"]), 2)
+        self.assertEqual(cfg["pd"][14], "Câu sửa bằng nút.")
+        wb = load_workbook(self.x)
+        self.assertEqual(wb["_ds"].sheet_state, "hidden")
+        self.assertTrue(wb["Cảnh"].data_validations.dataValidation)
+        self.assertTrue(wb["Cảnh"].conditional_formatting)
+        self.assertEqual(wb["Cảnh"]["A1"].fill.fgColor.rgb[-6:], "1F3A5F")
+
+    def test_them_nhan_doi_xoa_doi_cho(self):
+        s = self.sua
+        dong = s.doc_dong(self.x)
+        n = len(s.nhom(dong))
+        dong, j = s.them_canh(dong, 0, "loi-binh")
+        self.assertEqual(self._canh(dong)[j], "v1")
+        self.assertEqual(len(s.nhom(dong)), n + 1)
+        i = self._canh(dong).index("v14")
+        dong, k = s.nhan_doi(dong, i)
+        self.assertEqual(len(s.nhom(dong)[k]), 2)  # ban sao mang theo clip noi tiep
+        self.assertNotEqual(self._canh(dong)[k], "v14")
+        dong, k2 = s.doi_cho(dong, i, -1)
+        self.assertEqual(self._canh(dong)[k2], "v14")
+        self.assertEqual(len(s.nhom(dong)[k2]), 2)
+        dong = s.xoa(dong, k2, dong_con=1)
+        self.assertEqual(len(s.nhom(dong)[k2]), 1)
+        dong = s.xoa(dong, k2)
+        self.assertNotIn("v14", self._canh(dong))
+        s.luu(self.x, dong)
+        self.assertEqual([m["id"] for m in bang.doc(self.x)["muc"]], self._canh(dong))
+
+    def test_go_sai_bao_tieng_viet(self):
+        with self.assertRaises(ValueError):
+            self.sua.gia_tri("toc", "nhanh")
+        with self.assertRaises(ValueError):
+            self.sua.gia_tri("mo_vao", "2.5")
+        with self.assertRaises(ValueError):
+            self.sua.gia_tri("cau", "ba")
+        self.assertEqual(self.sua.gia_tri("cau", "7; 8"), "7;8")
+        self.assertEqual(self.sua.gia_tri("cau", "3"), 3)
+        self.assertIsNone(self.sua.gia_tri("clip", "  "))
+
+    def test_hoan_tac_lay_lai_ban_truoc(self):
+        truoc = self.x.read_bytes()
+        dong = self.sua.doc_dong(self.x)
+        dong[0]["k_lon"] = "SAI"
+        self.sua.luu(self.x, dong)
+        self.assertNotEqual(self.x.read_bytes(), truoc)
+        self.assertIsNotNone(self.sua.hoan_tac(self.x))
+        self.assertEqual(self.x.read_bytes(), truoc)
+        self.assertIsNone(self.sua.hoan_tac(self.x))  # het ban de lui
+
+    def test_loi_cua_mot_canh(self):
+        dong = self.sua.doc_dong(self.x)
+        i = self._canh(dong).index("s1")
+        dong[self.sua.nhom(dong)[i][0]]["ra"] = 0  # Ra < Vao? vao=0 -> Ra phai lon hon Vao
+        self.sua.luu(self.x, dong)
+        loi = self.sua.loi_cua_canh(self.x, "s1")
+        self.assertTrue(any("Ra (giây) phải lớn hơn Vào" in x for x in loi), loi)
+        self.assertFalse(any("cảnh s4" in x for x in loi))
+

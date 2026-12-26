@@ -72,7 +72,7 @@ class DuAn:
     def clip(self, ten: str) -> str:
         p = bang.tim_clip(self.chung, self.goc, ten)
         if not p:
-            raise FileNotFoundError(f"khong thay clip {ten}")
+            raise FileNotFoundError(f"Không thấy clip {ten} trong thư mục clip")
         return str(p)
 
     def giong(self, n: int) -> Path:
@@ -495,21 +495,50 @@ def khung_muc(m):
 
 
 def render(m):
+    """Dung canh vao file tam, xong tron ven moi doi ten -- bi Dung giua chung thi canh cu con nguyen,
+    khong de lai mp4 do dang mang ten that (lan sau may tuong la canh da dung xong)."""
     DA.RA.mkdir(parents=True, exist_ok=True)
     out = DA.RA / f"{m['id']}.mp4"; n = round(m["dai"] * DA.FPS)
+    tam = DA.RA / f"{m['id']}.tam.mp4"
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(DA.FPS), "-i", "-",
-                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-threads", "2", "-r", str(DA.FPS), str(out)],
+                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-threads", "2", "-r", str(DA.FPS), str(tam)],
                            stdin=subprocess.PIPE, creationflags=THAP)
-    k = 0; last = None
-    for f in khung_muc(m):
-        last = np.clip(f, 0, 255).astype(np.uint8); enc.stdin.write(last.tobytes()); k += 1
-    while k < n and last is not None:  # nguon thieu khung: giu khung cuoi
-        enc.stdin.write(last.tobytes()); k += 1
-    enc.stdin.close(); enc.wait()
-    if k == 0:
-        out.unlink(missing_ok=True)
-        raise RuntimeError(f"canh {m['id']}: khong doc duoc khung nao (thieu clip / the ket / sai duong dan)")
+    k = 0; last = None; xong = False
+    try:
+        for f in khung_muc(m):
+            last = np.clip(f, 0, 255).astype(np.uint8); enc.stdin.write(last.tobytes()); k += 1
+        while k < n and last is not None:  # nguon thieu khung: giu khung cuoi
+            enc.stdin.write(last.tobytes()); k += 1
+        enc.stdin.close(); enc.wait()
+        if k == 0:
+            raise RuntimeError(f"Cảnh {m['id']}: không đọc được khung nào (thiếu clip, thẻ mở/kết hoặc sai đường dẫn trong trang Chung)")
+        if enc.returncode != 0:
+            raise RuntimeError(f"Cảnh {m['id']}: ffmpeg dừng giữa chừng (mã {enc.returncode}) -> bấm lại 8. Dựng cảnh")
+        tam.replace(out)
+        xong = True
+    finally:
+        if not xong:
+            try:
+                enc.stdin.close()
+            except OSError:
+                pass
+            if enc.poll() is None:
+                enc.kill()
+            enc.wait()
+            _xoa_tam(tam)
     return out, k
+
+
+def _xoa_tam(tam: Path, lan: int = 20) -> None:
+    """Xoa file tam sau khi tat ffmpeg. Windows co the con giu file mot luc (quet virus) -> thu lai;
+    van khong xoa duoc thi bo qua (dung() xoa *.tam.mp4 cu truoc khi dung), khong che loi goc."""
+    import time
+    for _ in range(lan):
+        try:
+            tam.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            time.sleep(0.25)
 
 
 def mot_khung(m, t):
