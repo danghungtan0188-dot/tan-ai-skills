@@ -39,6 +39,14 @@ python scripts/video_qa.py output.mp4 --strict --audio
 
 Kiểm: file tồn tại, dung lượng hợp lý, thời lượng > 0, có luồng hình, có luồng tiếng, codec/pix_fmt đúng, faststart, track tiếng không im lặng.
 
+Xem từng khung tĩnh **không** thấy được hình giật. Bắt buộc đo chuyển động trên bản đã render:
+
+```bash
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/kiem_giat_hinh.py output.mp4
+```
+
+Còn dòng `KHONG DAT` (khung lặp/rớt đều nhịp, thường do clip/đồ họa 30 → 25 hình/giây) → **chưa được giao**: dựng lại đồ họa đúng số hình/giây hoặc đổi clip đó bằng nội khung (`minterpolate`). Dòng `XEM LAI` thì mở đúng giây đó xem bằng mắt.
+
 Hook `.claude/hooks/check_render.py` tự chạy bản nhanh sau mỗi lệnh `ffmpeg` và chặn nếu file hỏng nặng. Bản `--strict` vẫn phải chạy thủ công ở bước review cuối.
 
 ## 2b. Tự chấm từng cảnh ≥ 9/10 rồi mới render bản cuối

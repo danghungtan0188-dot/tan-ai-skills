@@ -11,7 +11,7 @@ nam trong tai lieu nhung khong gi chan -> nguoi dung phai bat sua nhieu vong. Ph
     python phieu_chot.py tao  kenh/du-an/<ten>            # tao chot.json mau (mac dinh dung luat da chot)
     python phieu_chot.py kiem kenh/du-an/<ten>            # truoc khi dung: phieu du muc + nguoi dung da duyet
     python phieu_chot.py nhap kenh/du-an/<ten> NHAP.mp4   # ban nhap nhanh (540p + bang khung) gui anh xem ca nhip phim
-    python phieu_chot.py do   kenh/du-an/<ten> BAN.mp4    # do may (video_qa, tieng cam, lap canh) ghi vao phieu
+    python phieu_chot.py do   kenh/du-an/<ten> BAN.mp4    # do may (video_qa, tieng cam, lap canh, giat hinh) ghi vao phieu
     python phieu_chot.py giao kenh/du-an/<ten>            # truoc khi giao: moi muc cham PASS co so do, diem >= muc
                                                           # va ket qua cham gan dung file (render lai -> cham lai)
 
@@ -58,9 +58,10 @@ MUC_CHAM = {
     "chu_che_mat": "soi khung: chữ/banner không che mặt",
     "lap_canh": "kiem_lap_canh.py",
     "tieng_cam": "kiem_tieng_cam.py",
+    "giat_hinh": "kiem_giat_hinh.py: chuyển động không giật đều nhịp (lệch số hình/giây)",
     "thanh_phan_dung_lai": "soi phóng to logo/thẻ mở/kết so với file gốc (đủ màu, đúng file)",
 }
-MUC_MAY_DO = {"do_to", "lap_canh", "tieng_cam"}
+MUC_MAY_DO = {"do_to", "lap_canh", "tieng_cam", "giat_hinh"}
 CHU_TOI_DA_MOI_PHUT = 3   # chu CapCut: toi da 3 cho trong 60 s bat ky (video 23/12 dat 12, bo 5 moi vua)
 LOAI_CHU = {"capcut", "banner", "the", "chu"}
 SAI_SO_THOI_LUONG = 0.10   # Popost: lech qua 10% so voi video tham khao / do dai da chot = hong (muc tieu 3%)
@@ -292,6 +293,7 @@ def do_may(du_an: Path, video: Path) -> dict:
         "do_to": [sys.executable, str(REPO / "scripts" / "video_qa.py"), str(video), "--strict", "--audio"],
         "tieng_cam": [sys.executable, str(SCRIPTS / "kiem_tieng_cam.py"), str(video)],
         "lap_canh": [sys.executable, str(SCRIPTS / "kiem_lap_canh.py"), str(video)],
+        "giat_hinh": [sys.executable, str(SCRIPTS / "kiem_giat_hinh.py"), str(video)],
     }
     phieu = doc_phieu(du_an)
     cham = phieu.setdefault("cham", {})
