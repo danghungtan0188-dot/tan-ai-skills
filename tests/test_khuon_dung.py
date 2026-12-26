@@ -232,6 +232,29 @@ class TestHinh(unittest.TestCase):
             self.assertEqual(sorted(x.name for x in hinh.DA.RA.glob("*.mp4")), ["v1.mp4"])
 
 
+    def test_xoa_file_tam_khi_windows_con_giu(self):
+        """CI Windows: ffmpeg da tat nhung file tam con bi giu mot luc -> thu lai, khong nem loi che loi goc."""
+        from unittest import mock
+        from khuon_dung import hinh
+        with tempfile.TemporaryDirectory() as t:
+            tam = Path(t) / "v1.tam.mp4"
+            tam.write_bytes(b"x")
+            goc = Path.unlink
+            lan = []
+
+            def giu(self, missing_ok=False):
+                lan.append(1)
+                if len(lan) < 3:
+                    raise PermissionError(32, "dang bi giu")
+                return goc(self, missing_ok=missing_ok)
+            with mock.patch.object(Path, "unlink", giu), mock.patch("time.sleep"):
+                hinh._xoa_tam(tam)
+            self.assertFalse(tam.exists())
+            self.assertEqual(len(lan), 3)
+            with mock.patch.object(Path, "unlink", side_effect=PermissionError(32, "x")), mock.patch("time.sleep"):
+                hinh._xoa_tam(tam)  # het lan thu: im lang, khong nem loi
+
+
 class TestFont(unittest.TestCase):
     """Loi that khi chay tron ven 25/12: du an khong co font-face.css rieng -> url font sai -> 'NetworkError',
     va bo font chung thieu Montserrat VN (chu khoa se len font khac)."""

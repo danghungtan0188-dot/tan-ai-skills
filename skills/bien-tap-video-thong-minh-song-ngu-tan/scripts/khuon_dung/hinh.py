@@ -525,8 +525,20 @@ def render(m):
             if enc.poll() is None:
                 enc.kill()
             enc.wait()
-            tam.unlink(missing_ok=True)
+            _xoa_tam(tam)
     return out, k
+
+
+def _xoa_tam(tam: Path, lan: int = 20) -> None:
+    """Xoa file tam sau khi tat ffmpeg. Windows co the con giu file mot luc (quet virus) -> thu lai;
+    van khong xoa duoc thi bo qua (dung() xoa *.tam.mp4 cu truoc khi dung), khong che loi goc."""
+    import time
+    for _ in range(lan):
+        try:
+            tam.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            time.sleep(0.25)
 
 
 def mot_khung(m, t):
