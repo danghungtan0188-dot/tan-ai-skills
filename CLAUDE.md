@@ -150,6 +150,7 @@ python -m unittest discover -s tests   # test kiến trúc + hook + contract
 python -m ruff check .                 # soát lỗi Python thật (tên chưa định nghĩa, import thừa) — cấu hình ruff.toml
 python scripts/sync_skills.py --check  # 3 bản skill đã khớp chưa
 python scripts/video_qa.py <file> --strict --audio   # QA video đầy đủ
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/kiem_giat_hinh.py <file>   # hình giật đều nhịp (clip/đồ họa lệch số hình/giây)
 python scripts/kiem_font_viet.py      # chữ đậm trong mẫu .tsx có font đủ dấu tiếng Việt (Arial ≥800 = thiếu)
 python scripts/kiem_ten_tts.py cau.json   # tên/cụm bắt buộc trong bản TTS: đạt khi ≥ 2/3 lần whisper nghe ra
 python scripts/va_doan_video.py GOC.mp4 --tu A --den B --chi-tim   # vá 1 chỗ video đã giao: chỉ dựng lại đoạn giữa 2 khung chìa khóa
