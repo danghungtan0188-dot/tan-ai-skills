@@ -5,16 +5,29 @@ Dùng khi không có AI, hoặc khi muốn tự dựng một phóng sự kiểu 
 
 ## Cách dễ nhất: bấm đúp `ATT-NEWS.bat`
 
-File `ATT-NEWS.bat` nằm ở thư mục gốc repo. Bấm đúp vào nó, cửa sổ có nút bấm mở ra, không cần gõ lệnh:
+File `ATT-NEWS.bat` nằm ở thư mục gốc repo. Bấm đúp vào nó, cửa sổ có nút bấm mở ra, không cần gõ lệnh.
+**Sổ tay có ảnh** cho người không biết code: [docs/so-tay/index.html](../../../docs/so-tay/index.html) (nút **📖 Sổ tay** trong cửa sổ).
 
-1. **Chọn thư mục…** (hoặc bấm **1. Tạo dự án mới**, gõ đường dẫn thư mục mới vào ô Dự án trước). Cửa sổ nhớ dự án cho lần sau.
-2. Bấm lần lượt từ trên xuống: **2. Mở Excel** → điền → **3. Kiểm Excel** → **4. Đọc giọng** → **5. Tính giây** →
-   **6. Vẽ đồ họa** → **7. Xem 1 khung** (gõ `v1:2.5` vào ô) → **8. Dựng cảnh** → **9. Trộn tiếng** → **10. Xuất ra Desktop**.
-   Hoặc bấm **Làm hết 3→10**.
-3. **Sửa 1 cảnh:** sửa dòng trong Excel → **5. Tính giây** → gõ mã cảnh (`v3`) vào ô cạnh **8. Dựng cảnh**, tích
-   "Dựng lại cả cảnh đã có" → **8** → **9** → **10**.
-4. Chữ chạy ở ô dưới. Dòng `LỖI` ghi rõ cảnh và dòng Excel. **Dừng** để ngắt việc đang chạy. Tích **Chạy thử** để chỉ
+1. **Chọn thư mục…** (hoặc bấm **1. Tạo dự án mới**). Cửa sổ nhớ dự án cho lần sau. Bấm 1 trên dự án đã có thì giữ nguyên file.
+2. Cạnh mỗi nút có dấu trạng thái: **✓ xanh** xong, **● cam** còn việc (kèm lý do, ví dụ "2 câu cần đọc"). Nút **tô vàng**
+   là bước nên bấm tiếp; dòng dưới nút **▶ LÀM HẾT** tóm tắt "Còn việc: …" hoặc "Video đã xuất bản mới nhất".
+3. Video mới: **2. Mở Excel** → điền → **3. Kiểm Excel** (đến khi ĐẠT) → **▶ LÀM HẾT**.
+4. **Sửa video: sửa Excel → lưu → ▶ LÀM HẾT.** Máy tự nhận phần đã sửa (`khuon_dung/doi.py`): câu lời đọc đổi chữ/giọng
+   → đọc lại đúng câu đó; dòng cảnh đổi → dựng lại đúng cảnh đó; chữ khóa/banner/bộ chữ đổi → vẽ lại đúng hình đó.
+   Thay file clip mà **giữ nguyên tên** thì máy không nhận ra: gõ mã cảnh vào ô cạnh **8. Dựng cảnh** rồi bấm.
+   **Không muốn mở Excel:** bấm **✎ CHỈNH SỬA** (`menu_sua.py` + `khuon_dung/sua.py`). Chọn cảnh, sửa ô ở 4 thẻ
+   Hình/Chữ/Banner tên/Hiệu ứng hoặc bấm nút sửa nhanh (zoom, tốc độ, mờ vào ra, ảnh tĩnh, chống rung, tắt phụ đề);
+   thêm/nhân đôi/xóa/đưa lên xuống cảnh, thêm clip nối; thẻ Lời đọc sửa từng câu. **💾 Lưu** chỉ ghi giá trị ô (giữ màu,
+   ô chọn, công thức), báo lỗi Kiểm của cảnh đó; mỗi lần lưu chép bản cũ vào `ra/sao-luu/` (giữ 30), **↶ Hoàn tác** lấy
+   lại. **👁 Xem trước cảnh** = `khuon.py xem <mã>` (đọc giọng câu mới, tính giây, vẽ đồ họa, chụp khung giữa cảnh, không
+   dựng). **▶ Lưu và làm video** = Lưu + LÀM HẾT. File đang mở trong Excel/WPS thì không lưu được (máy báo).
+5. Chữ chạy ở khung phải; dòng `LỖI` tô đỏ, ghi rõ cảnh, dòng Excel và nút cần bấm. **■ Dừng** tắt cả ffmpeg/giọng đọc
+   bên trong; cảnh đang dựng dở bị bỏ (dựng vào file tạm, xong mới đổi tên), cảnh cũ giữ nguyên. Tích **Chạy thử** để chỉ
    xem sẽ làm gì.
+
+Excel mẫu có ô chọn (Loại, Bộ chữ, Banner kiểu, "có", Giọng đọc), kiểm số (Tốc độ 0.2–4, Zoom 1–3, Tâm 0–1, Mờ 0–75 khung…),
+màu cột theo nhóm, màu dòng theo loại cảnh, trang **Hướng dẫn**; trang Lời đọc tự tính số chữ và giây ước tính
+(3,7 chữ/giây, đo trên 17 câu giọng Hùng Tân). Thứ tự cột, tên trang và 2 dòng đầu trang Cảnh không đổi: file cũ vẫn đọc được.
 
 Video cuối lưu ra Desktop với tên `<tên thư mục dự án>.mp4`. Máy chỉ chạy một việc một lúc, ưu tiên thấp, để máy không nóng.
 Máy cần có Python 3; `ATT-NEWS.bat` báo nếu chưa có.

@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import doi
 from .hinh import DuAn, _tim_len, tep_banner, tep_bo_chu
 
 FONT_CHUNG = _tim_len("skills") / "motion-graphics-tan" / "assets" / "tieu-de-preset" / "fonts" / "font-face.css"
@@ -25,7 +26,7 @@ def _url_tuyet_doi(css: str, goc: Path) -> str:
         for c in (goc / u, goc / Path(u).name):
             if c.exists():
                 return f"url('{c.resolve().as_uri()}')"
-        raise FileNotFoundError(f"font-face tro toi file khong co: {u} (tim trong {goc})")
+        raise FileNotFoundError(f"Font trỏ tới file không có: {u} (tìm trong {goc})")
     return re.sub(r"""url\(\s*['"]?(?!data:|file:|https?:)([^'")]+?)['"]?\s*\)""", doi, css)
 
 
@@ -50,7 +51,7 @@ def _font_css(da: DuAn) -> str:
         css += "\n" + _url_tuyet_doi("\n".join(them), FONT_JSON.parent)
     thieu = font_thieu(css)
     if thieu:
-        raise RuntimeError(f"{p.name} thieu font: {', '.join(thieu)} (chu khoa se sai dau tieng Viet)")
+        raise RuntimeError(f"{p.name} thiếu font: {', '.join(thieu)} (chữ khóa sẽ sai dấu tiếng Việt)")
     return css
 
 
@@ -135,13 +136,18 @@ def lop_can_ve(da: DuAn) -> dict:
 
 
 def ve_lop(da: DuAn, chi: list[str] | None = None, xem=False, ve_lai=False) -> list[str]:
-    D = lop_can_ve(da)
+    tat_ca = lop_can_ve(da)
     meta_p = da.DH / "lop" / "lop.json"
     meta = json.loads(meta_p.read_text()) if meta_p.exists() else {}
     if chi:
-        D = {k: v for k, v in D.items() if any(k.startswith(c) for c in chi)}
+        D = {k: v for k, v in tat_ca.items() if any(k.startswith(c) for c in chi)}
     elif not ve_lai:
-        D = {k: v for k, v in D.items() if k not in meta or not (da.DH / "lop" / f"{k}.png").exists()}
+        D = doi.lop_can_ve(tat_ca, da.DH / "lop")
+    else:
+        D = dict(tat_ca)
+    if not xem and (da.DH / "lop").exists():  # lop cu chua co ma noi dung: ghi lai (coi nhu khop)
+        nd = doi._doc_json(da.DH / "lop" / "noi-dung.json")
+        doi.da_ve({k: h for k, h in tat_ca.items() if k not in D and k not in nd}, da.DH / "lop")
     if xem or not D:
         return list(D)
     from PIL import Image
@@ -168,6 +174,7 @@ def ve_lop(da: DuAn, chi: list[str] | None = None, xem=False, ve_lai=False) -> l
         b.close()
         tmp.unlink(missing_ok=True)
     meta_p.write_text(json.dumps(meta, indent=0))
+    doi.da_ve(D, da.DH / "lop")
     return list(D)
 
 
@@ -178,16 +185,18 @@ def lenh_dong(da: DuAn) -> list[tuple[Path, Path, list[str]]]:
     py = [sys.executable, "-X", "utf8"]
     ra = []
     for m in da.L["muc"]:
-        if m.get("banner") and m.get("ban_chu") and not tep_banner(m).exists():
+        if m.get("banner") and m.get("ban_chu"):
             loai, *them = m["banner"].split()
             tam = tep_banner(m).parent / f"_tam-{m['id']}"
-            ra.append((tep_banner(m), tam / f"banner-{loai}.mov",
-                       [*py, str(sk / "banner_dai.py"), loai, "--chu", m["ban_chu"], *them, "--ra", str(tam)]))
-        if m.get("bochu") and not tep_bo_chu(m).exists():
+            lenh = [*py, str(sk / "banner_dai.py"), loai, "--chu", m["ban_chu"], *them, "--ra", str(tam)]
+            if doi.dong_can_lam(tep_banner(m), lenh):
+                ra.append((tep_banner(m), tam / f"banner-{loai}.mov", lenh))
+        if m.get("bochu"):
             kieu, _, chu = m["bochu"].partition("|")
             tam = tep_bo_chu(m).parent / f"_tam-{m['id']}"
-            ra.append((tep_bo_chu(m), tam / f"chu-{kieu.strip()}.mov",
-                       [*py, str(sk / "bo_chu.py"), kieu.strip(), *(["--chu", chu] if chu else []), "--ra", str(tam)]))
+            lenh = [*py, str(sk / "bo_chu.py"), kieu.strip(), *(["--chu", chu] if chu else []), "--ra", str(tam)]
+            if doi.dong_can_lam(tep_bo_chu(m), lenh):
+                ra.append((tep_bo_chu(m), tam / f"chu-{kieu.strip()}.mov", lenh))
     return ra
 
 
@@ -201,6 +210,7 @@ def ve_dong(da: DuAn, xem=False) -> list[Path]:
         subprocess.run(lenh, check=True)
         dich.parent.mkdir(parents=True, exist_ok=True)
         ra_file.replace(dich)
+        doi.da_lam_dong(dich, lenh)
         for f in ra_file.parent.glob("*"):
             f.unlink()
         ra_file.parent.rmdir()

@@ -99,7 +99,11 @@ python scripts/kiem_nhanh.py --xem      # chỉ in sẽ chạy gì; --tat-ca ch�
 
 Điền `du-an.xlsx` rồi **bấm đúp `ATT-NEWS.bat`**: cửa sổ có nút cho từng bước (tạo dự án, mở Excel, kiểm, đọc giọng,
 tính giây, vẽ đồ họa, xem khung, dựng, trộn tiếng, xuất ra Desktop). Khuôn lấy từ video "Tri ân thương binh" 23/12/2026.
-Hướng dẫn: [khuon-dung-excel.md](skills/bien-tap-video-thong-minh-song-ngu-tan/references/khuon-dung-excel.md).
+Cạnh mỗi nút có dấu ✓/● cho biết bước nào xong, bước nào còn việc. Sửa video: sửa Excel, lưu, bấm **▶ LÀM HẾT**, máy tự làm
+lại đúng phần đã sửa. Hoặc bấm **✎ CHỈNH SỬA**: sửa cảnh và lời đọc bằng ô, nút (zoom, tốc độ, thêm/xóa/đổi chỗ cảnh),
+xem trước khung hình, hoàn tác, rồi **▶ Lưu và làm video**. **Sổ tay có ảnh** cho người không biết code:
+[docs/so-tay/index.html](docs/so-tay/index.html) (nút **📖 Sổ tay** trong cửa sổ).
+Hướng dẫn kỹ thuật: [khuon-dung-excel.md](skills/bien-tap-video-thong-minh-song-ngu-tan/references/khuon-dung-excel.md).
 
 ```bash
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tao kenh/du-an/<ten>        # Excel mẫu

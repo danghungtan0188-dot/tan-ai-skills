@@ -19,7 +19,7 @@ DUOI_CLIP = (".MP4", ".mp4", ".MOV", ".mov", ".mts", ".MTS")
 
 # (khoa trong lich, tieu de cot, giai thich hien o dong 2)
 COT = [
-    ("id", "Mã", "tên ngắn, không trùng (v1, s1...). Để trống = cảnh nối tiếp dòng trên"),
+    ("id", "Mã", "v1, s1... không trùng. Trống = nối dòng trên"),
     ("loai", "Loại", "mo-nhanh | the-mo | loi-binh | the | tieng-that | ket"),
     ("cau", "Câu", "số câu lời đọc, nhiều câu: 7;8"),
     ("clip", "Clip", "tên file clip không cần đuôi (C0505)"),
@@ -108,7 +108,7 @@ def _ds(v) -> list[str]:
 def _dong_canh(m: dict) -> list[dict]:
     """1 muc -> cac dong Excel (dong 2 tro di: canh noi tiep, de trong Ma)."""
     d = {k: "" for k, _, _ in COT}
-    d.update(id=m["id"], loai=TEN_LOAI[m["loai"]], cau=";".join(map(str, m.get("cau", []))))
+    d.update(id=m["id"], loai=TEN_LOAI[m["loai"]], cau=(m["cau"][0] if len(m.get("cau", [])) == 1 else ";".join(map(str, m.get("cau", [])))))
     if m.get("khoa"):
         d["k_tay"], d["k_lon"], d["k_vien"] = m["khoa"]
     for k in ("dai", "ra", "bochu", "banner", "ban_chu", "ban_tep", "ban_t", "ban_dy", "the", "mo_vao", "mo_ra", "sfx"):
@@ -137,41 +137,265 @@ def _dong_canh(m: dict) -> list[dict]:
     return ra
 
 
+# ---------- giao dien Excel ----------
+# Nhom cot (mau tieu de) -- thu tu cot KHONG doi (file cu van doc duoc).
+NHOM = [
+    ("Cơ bản", "1F3A5F", "DCE6F2", ("id", "loai", "cau")),
+    ("Hình", "0E7C86", "D9F0F2", ("clip", "vao", "toc", "z0", "z1", "cx", "cy", "anh", "dai", "ra")),
+    ("Chữ", "C4161C", "FBE0E1", ("k_tay", "k_lon", "k_vien", "bochu")),
+    ("Banner tên", "C96A12", "FCE9D6", ("banner", "ban_chu", "ban_tep", "ban_t", "ban_dy")),
+    ("Hiệu ứng", "5B3F8C", "E8E1F3", ("on_dinh", "the", "mo_vao", "mo_ra", "tat_pd", "sfx")),
+    ("Ghi chú", "6B7280", "F1F2F4", ("ghi_chu",)),
+]
+RONG = {"id": 7, "loai": 12, "cau": 7, "clip": 10, "vao": 8, "toc": 8, "z0": 8, "z1": 8, "cx": 8, "cy": 8, "anh": 8,
+        "dai": 8, "ra": 8, "k_tay": 16, "k_lon": 20, "k_vien": 16, "bochu": 16, "banner": 14, "ban_chu": 32,
+        "ban_tep": 10, "ban_t": 8, "ban_dy": 8, "on_dinh": 8, "the": 14, "mo_vao": 8, "mo_ra": 8, "tat_pd": 8,
+        "sfx": 22, "ghi_chu": 28}
+MAU_LOAI = {"mo-nhanh": "FFF4CC", "the-mo": "E5E7EB", "loi-binh": "EAF2FB", "the": "FDF0DC", "tieng-that": "E6F4EA",
+            "ket": "E5E7EB"}
+# (kieu, tham so, nhac khi chon o, bao loi)
+KIEM_SO = {
+    "vao": ("decimal", (0, 36000), "Giây bắt đầu lấy trong clip, ví dụ 12.5", "Vào phải là số giây ≥ 0"),
+    "toc": ("decimal", (0.2, 4), "1 = thường, 0.6 = chậm, 1.5 = nhanh", "Tốc độ trong khoảng 0.2 đến 4"),
+    "z0": ("decimal", (1, 3), "1 = không zoom, 1.2 = phóng 20%", "Zoom từ 1 đến 3"),
+    "z1": ("decimal", (1, 3), "Zoom lúc kết cảnh. Lớn hơn Zoom đầu = đẩy vào", "Zoom từ 1 đến 3"),
+    "cx": ("decimal", (0, 1), "0 = mép trái, 0.5 = giữa, 1 = mép phải", "Tâm ngang từ 0 đến 1"),
+    "cy": ("decimal", (0, 1), "0 = mép trên, 0.5 = giữa, 1 = mép dưới", "Tâm dọc từ 0 đến 1"),
+    "dai": ("decimal", (0.5, 60), "Số giây cảnh kéo dài (mở nhanh, thẻ mở, kết)", "Dài từ 0.5 đến 60 giây"),
+    "ra": ("decimal", (0, 36000), "Tiếng thật: giây kết thúc trong clip (lớn hơn Vào)", "Ra phải là số giây"),
+    "ban_t": ("decimal", (0, 60), "Giây banner hiện ra, tính từ đầu cảnh", "Banner giây từ 0 đến 60"),
+    "ban_dy": ("whole", (-500, 500), "Dời banner xuống (số dương) hoặc lên (số âm), đơn vị điểm ảnh", "Số nguyên"),
+    "mo_vao": ("whole", (0, 75), "Số khung hiện dần từ đen (25 khung = 1 giây)", "Số nguyên 0 đến 75"),
+    "mo_ra": ("whole", (0, 75), "Số khung tối dần về đen (25 khung = 1 giây)", "Số nguyên 0 đến 75"),
+}
+
+
+def _cot_chu(k: str) -> str:
+    """Chu cot Excel cua mot khoa trong COT (vd 'toc' -> 'F')."""
+    from openpyxl.utils import get_column_letter
+    return get_column_letter([x for x, _, _ in COT].index(k) + 1)
+
+
+def _ds_kieu() -> tuple[list[str], list[str]]:
+    """Kieu bo chu / banner lay tu chinh cong cu (motion-graphics-tan); khong doc duoc thi de trong (o van go tay duoc)."""
+    import importlib.util
+    ra = []
+    for ten, bien in (("bo_chu", "BO"), ("banner_dai", "MAU")):
+        try:
+            for g in Path(__file__).resolve().parents:
+                f = g / "skills" / "motion-graphics-tan" / "scripts" / f"{ten}.py"
+                if f.exists():
+                    sp = importlib.util.spec_from_file_location(f"_kieu_{ten}", f)
+                    md = importlib.util.module_from_spec(sp)
+                    sp.loader.exec_module(md)
+                    ra.append(sorted(getattr(md, bien)))
+                    break
+            else:
+                ra.append([])
+        except Exception:  # noqa: BLE001 -- chi la goi y trong Excel
+            ra.append([])
+    return ra[0], ra[1]
+
+
+GIONG_DS = ["hung-tan-chan-that", "mc-an-thanh-thuy", "nam", "nu"]
+
+
 def ghi(p: Path, cfg: dict) -> None:
     from openpyxl import Workbook
-    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.comments import Comment
+    from openpyxl.formatting.rule import FormulaRule
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter as cot
+    from openpyxl.worksheet.datavalidation import DataValidation
+
+    FONT = "Segoe UI"
+    mong = Side(style="thin", color="D0D5DD")
+    vien = Border(left=mong, right=mong, top=mong, bottom=mong)
+    nhom_cua = {k: (ten, dam, nhat) for ten, dam, nhat, ks in NHOM for k in ks}
     wb = Workbook()
+
+    # --- danh sach chon (trang an) ---
+    bo_chu, banner = _ds_kieu()
+    ds = wb.create_sheet("_ds")
+    cot_ds = {"loai": list(LOAI), "co": ["có"], "bochu": bo_chu, "banner": banner, "giong": GIONG_DS}
+    vung = {}
+    for j, (k, v) in enumerate(cot_ds.items(), start=1):
+        for i, x in enumerate(v, start=1):
+            ds.cell(i, j, x)
+        if v:
+            vung[k] = f"=_ds!${cot(j)}$1:${cot(j)}${len(v)}"
+    ds.sheet_state = "hidden"
+
+    # --- trang Canh ---
     ws = wb.active
     ws.title = "Cảnh"
+    ws.sheet_properties.tabColor = "C4161C"
     ws.append([h for _, h, _ in COT])
     ws.append([g for _, _, g in COT])
-    for c in ws[1]:
-        c.font = Font(bold=True, color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor="C4161C")
-    for c in ws[2]:
-        c.font = Font(italic=True, color="808080", size=9)
-        c.alignment = Alignment(wrap_text=True, vertical="top")
+    for j, (k, h, g) in enumerate(COT, start=1):
+        ten, dam, nhat = nhom_cua[k]
+        c1, c2 = ws.cell(1, j), ws.cell(2, j)
+        c1.font = Font(name=FONT, bold=True, color="FFFFFF", size=10)
+        c1.fill = PatternFill("solid", fgColor=dam)
+        c1.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        c1.border = vien
+        c1.comment = Comment(f"[{ten}] {g}" if g else f"[{ten}]", "ATT NEWS")
+        c2.font = Font(name=FONT, italic=True, color="5B6472", size=8)
+        c2.fill = PatternFill("solid", fgColor=nhat)
+        c2.alignment = Alignment(vertical="top", wrap_text=True)
+        c2.border = vien
+        ws.column_dimensions[cot(j)].width = RONG.get(k, 10)
+    ws.row_dimensions[1].height = 32
+    ws.row_dimensions[2].height = 84
     for m in cfg["muc"]:
         for d in _dong_canh(m):
-            ws.append([d[k] for k, _, _ in COT])
+            ws.append([None if d[k] in ("", None) else d[k] for k, _, _ in COT])  # "" lam WPS bao loi o
+    cuoi = max(ws.max_row, 3) + 200  # cho san cho them canh
+    n = len(COT)
+    for r in range(3, cuoi + 1):
+        for j in range(1, n + 1):
+            c = ws.cell(r, j)
+            c.font = Font(name=FONT, size=10, bold=(j == 1))
+            c.border = vien
+            c.alignment = Alignment(vertical="center", wrap_text=COT[j - 1][0] in ("ban_chu", "ghi_chu", "sfx"))
+    het = f"$A$3:${cot(n)}${cuoi}"
+    lo = "$B3"
+    # mau dong theo loai canh; dong noi tiep (ma trong, co clip) mau xam nhat
+    def nen(m):  # to mau co dieu kien: Excel/WPS doc mau o bgColor
+        return PatternFill(fill_type="solid", start_color=m, end_color=m, bgColor=m)
+    ws.conditional_formatting.add(het, FormulaRule(formula=['AND($A3="",$D3<>"")'], fill=nen("EEF0F3"),
+                                                   font=Font(name=FONT, italic=True, color="4B5563")))
+    for loai, mau in MAU_LOAI.items():
+        ws.conditional_formatting.add(het, FormulaRule(formula=[f'{lo}="{loai}"'], fill=nen(mau)))
+    # o chon + kiem so
+    vi = {k: j for j, (k, _, _) in enumerate(COT, start=1)}
+
+    def gan(k, dv):
+        dv.add(f"{cot(vi[k])}3:{cot(vi[k])}{cuoi}")
+        ws.add_data_validation(dv)
+    gan("loai", DataValidation(type="list", formula1=vung["loai"], allow_blank=True, showErrorMessage=True,
+                               errorTitle="Loại cảnh", error="Chọn trong danh sách: " + ", ".join(LOAI),
+                               promptTitle="Loại cảnh", prompt="Bấm mũi tên để chọn loại cảnh", showInputMessage=True))
+    for k in ("anh", "on_dinh", "tat_pd"):
+        gan(k, DataValidation(type="list", formula1=vung["co"], allow_blank=True, promptTitle=dict(
+            (a, b) for a, b, _ in COT)[k], prompt="Chọn \"có\" hoặc để trống", showInputMessage=True))
+    for k, ds_k, tieu_de in (("bochu", "bochu", "Bộ chữ CapCut"), ("banner", "banner", "Kiểu banner")):
+        if ds_k in vung:  # cho phep go them tham so ("que-huong|Chu 1", "thuc-hien --mau do") -> chi canh bao
+            gan(k, DataValidation(type="list", formula1=vung[ds_k], allow_blank=True, showErrorMessage=True,
+                                  errorStyle="information", errorTitle=tieu_de,
+                                  error="Không có trong danh sách. Nếu anh gõ thêm chữ hoặc tham số thì bấm OK.",
+                                  promptTitle=tieu_de, prompt="Bấm mũi tên để chọn kiểu", showInputMessage=True))
+    for k, (kieu, (a, b), nhac, loi) in KIEM_SO.items():
+        gan(k, DataValidation(type=kieu, operator="between", formula1=str(a), formula2=str(b), allow_blank=True,
+                              showErrorMessage=True, errorTitle="Số chưa đúng", error=loi,
+                              promptTitle=dict((x, y) for x, y, _ in COT)[k], prompt=nhac, showInputMessage=True))
     ws.freeze_panes = "B3"
-    for i, (_, h, _) in enumerate(COT):
-        ws.column_dimensions[ws.cell(1, i + 1).column_letter].width = max(9, len(h) + 3)
+    ws.sheet_view.zoomScale = 110
+
+    # --- trang Loi doc ---
     ld = wb.create_sheet("Lời đọc")
-    ld.append(["Câu", "Chữ (phụ đề hiện đúng chữ này; giọng ở media/giong/doan-XX.wav)"])
-    for n in sorted(cfg["pd"], key=int):
-        ld.append([int(n), cfg["pd"][n]])
-    ld.column_dimensions["B"].width = 120
+    ld.sheet_properties.tabColor = "1F3A5F"
+    ld.append(["Câu", "Chữ (phụ đề hiện đúng chữ này)", "Số chữ", "Giây ước tính"])
+    for j, w in enumerate((7, 110, 9, 13), start=1):
+        c = ld.cell(1, j)
+        c.font = Font(name=FONT, bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor="1F3A5F")
+        c.alignment = Alignment(horizontal="center", vertical="center")
+        ld.column_dimensions[cot(j)].width = w
+    ld.row_dimensions[1].height = 26
+    ld.cell(1, 2).comment = Comment("Mỗi câu một dòng. Sửa chữ ở đây thì bấm Làm hết: máy tự đọc lại câu đó.", "ATT NEWS")
+    ld.cell(1, 4).comment = Comment("Ước tính theo giọng Hùng Tân: khoảng 3,7 chữ mỗi giây (đo trên 17 câu thật). "
+                                    "Giây thật có sau khi đọc giọng.", "ATT NEWS")
+    so = sorted(cfg["pd"], key=int)
+    for n_ in so:
+        ld.append([int(n_), cfg["pd"][n_]])
+    het_ld = max(ld.max_row, 2) + 100
+    for r in range(2, het_ld + 1):
+        ld.cell(r, 3, f'=IF(B{r}="","",LEN(TRIM(B{r}))-LEN(SUBSTITUTE(TRIM(B{r})," ",""))+1)')
+        # do that 17 cau giong Hung Tan (video tri an 23/12/2026): 3,74 chu/giay, dao dong 3,27-4,37
+        ld.cell(r, 4, f'=IF(B{r}="","",ROUND(C{r}/3.7,1))')
+        for j in range(1, 5):
+            c = ld.cell(r, j)
+            c.font = Font(name=FONT, size=11 if j == 2 else 10, bold=(j == 1), color="6B7280" if j > 2 else None)
+            c.border = vien
+            c.alignment = Alignment(vertical="center", wrap_text=(j == 2), horizontal="center" if j != 2 else None)
+        ld.row_dimensions[r].height = 30
+    ld.freeze_panes = "B2"
+
+    # --- trang Chung ---
     ch = wb.create_sheet("Chung")
-    ch.append(["Mục", "Giá trị", "Ghi chú", "Khóa"])
-    for k, h, g in CHUNG:
-        ch.append([h, cfg["chung"].get(k, ""), g, k])
-    ch.column_dimensions["A"].width = 18
-    ch.column_dimensions["B"].width = 60
-    ch.column_dimensions["C"].width = 60
-    for ws_ in (ld, ch):
-        for c in ws_[1]:
-            c.font = Font(bold=True)
+    ch.sheet_properties.tabColor = "0E7C86"
+    ch.append(["Mục", "Giá trị (điền ô vàng)", "Ghi chú", "Khóa"])
+    for j, w in enumerate((20, 64, 62, 14), start=1):
+        c = ch.cell(1, j)
+        c.font = Font(name=FONT, bold=True, color="FFFFFF")
+        c.fill = PatternFill("solid", fgColor="0E7C86")
+        c.alignment = Alignment(vertical="center")
+        ch.column_dimensions[cot(j)].width = w
+    ch.row_dimensions[1].height = 26
+    for i, (k, h, g) in enumerate(CHUNG, start=2):
+        ch.append([h, cfg["chung"].get(k) or None, g, k])
+        ch.cell(i, 1).font = Font(name=FONT, bold=True)
+        ch.cell(i, 2).font = Font(name=FONT)
+        ch.cell(i, 2).fill = PatternFill("solid", fgColor="FFF7D6")
+        ch.cell(i, 3).font = Font(name=FONT, italic=True, color="6B7280", size=9)
+        for j in range(1, 5):
+            ch.cell(i, j).border = vien
+            ch.cell(i, j).alignment = Alignment(vertical="center", wrap_text=(j == 3))
+        ch.row_dimensions[i].height = 24
+        if k == "giong":
+            dv = DataValidation(type="list", formula1=vung["giong"], allow_blank=True, errorStyle="information",
+                                promptTitle="Giọng đọc", prompt="Chọn giọng", showInputMessage=True)
+            dv.add(f"B{i}")
+            ch.add_data_validation(dv)
+    ch.column_dimensions["D"].hidden = True  # khoa cho may doc; nguoi dien khong can thay
+    ch.freeze_panes = "B2"
+
+    # --- trang Huong dan ---
+    hd = wb.create_sheet("Hướng dẫn")
+    hd.sheet_properties.tabColor = "6B7280"
+    hd.column_dimensions["A"].width = 4
+    hd.column_dimensions["B"].width = 26
+    hd.column_dimensions["C"].width = 100
+    dong = [("t", "ATT NEWS – Điền file này để dựng video, không cần AI"),
+            ("", ""),
+            ("h", "3 trang cần điền"),
+            ("Chung", "Thư mục clip, logo, thẻ mở/kết, nhạc, giọng đọc. Điền ô vàng, điền một lần cho cả video."),
+            ("Lời đọc", "Mỗi câu một dòng. Phụ đề hiện đúng chữ này. Cột Giây ước tính để canh độ dài."),
+            ("Cảnh", "Mỗi dòng một cảnh, theo thứ tự xuất hiện. Dòng để trống Mã = thêm clip vào cảnh ngay trên."),
+            ("", ""),
+            ("h", "Màu cột trang Cảnh")]
+    dong += [(ten, f"Các cột: {', '.join(dict((a, b) for a, b, _ in COT)[k] for k in ks)}") for ten, _, _, ks in NHOM]
+    dong += [("", ""), ("h", "Loại cảnh (cột Loại)")]
+    dong += [(lo_, gt) for lo_, gt in (
+        ("mo-nhanh", "Mấy cảnh mở đầu nhanh có chớp: Clip, Vào, Tốc độ, Zoom, Dài; thêm Chữ tay/lớn/viền nếu muốn."),
+        ("the-mo", "Thẻ mở KetLaser + logo + chữ: chỉ cần Dài."),
+        ("loi-binh", "Cảnh có giọng đọc: Câu, Clip, Vào, Tốc độ, Zoom, Tâm."),
+        ("the", "Thẻ thông tin trên nền mờ: Câu, Clip (nền), Thẻ (file .mov)."),
+        ("tieng-that", "Phỏng vấn, tiếng hiện trường: Clip, Vào, Ra; Banner kiểu + Banner chữ."),
+        ("ket", "Thẻ kết: Dài."))]
+    dong += [("", ""), ("h", "Luật dễ quên"),
+             ("Một chữ ở mép dưới", "Cảnh có Chữ khóa thì không điền Bộ chữ hoặc Banner (đè lên nhau)."),
+             ("Sửa video", "Sửa Excel, lưu, rồi bấm Làm hết trong cửa sổ ATT-NEWS: máy tự làm lại đúng phần đã sửa."),
+             ("Sổ tay đầy đủ", "Nút Sổ tay trong cửa sổ ATT-NEWS (docs/so-tay/index.html).")]
+    for i, (a, b) in enumerate(dong, start=1):
+        if a == "t":
+            hd.cell(i, 2, b).font = Font(name=FONT, bold=True, size=16, color="C4161C")
+            hd.row_dimensions[i].height = 30
+        elif a == "h":
+            hd.cell(i, 2, b).font = Font(name=FONT, bold=True, size=12, color="1F3A5F")
+            hd.row_dimensions[i].height = 22
+        else:
+            hd.cell(i, 2, a).font = Font(name=FONT, bold=True)
+            hd.cell(i, 3, b).font = Font(name=FONT)
+            hd.cell(i, 3).alignment = Alignment(wrap_text=True, vertical="top")
+            mau = next((nhat for ten, _, nhat, _ in NHOM if ten == a), MAU_LOAI.get(a))
+            if mau:
+                hd.cell(i, 2).fill = PatternFill("solid", fgColor=mau)
+    hd.sheet_view.showGridLines = False
+
+    wb.move_sheet("_ds", offset=len(wb.sheetnames))
+    wb.active = 0
     p.parent.mkdir(parents=True, exist_ok=True)
     wb.save(p)
 

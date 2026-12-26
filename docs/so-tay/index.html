@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ tay ATT NEWS – Dựng và sửa video từ Excel</title>
+<style>
+  :root { --do:#C4161C; --dam:#1F3A5F; --xanh:#0E7C86; --cam:#C96A12; --tim:#5B3F8C; --xam:#6B7280; --nen:#F4F6F9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; font-size:16px; line-height:1.6; color:#1F2937; background:var(--nen); }
+  header { background:var(--do); color:#fff; padding:18px 28px; }
+  header h1 { margin:0; font-size:26px; }
+  header p { margin:4px 0 0; color:#FFD7D9; }
+  .khung { display:flex; max-width:1280px; margin:0 auto; }
+  nav { position:sticky; top:0; align-self:flex-start; width:250px; padding:20px 12px 20px 20px; max-height:100vh; overflow:auto; }
+  nav a { display:block; padding:5px 10px; color:var(--dam); text-decoration:none; border-radius:6px; font-size:15px; }
+  nav a:hover { background:#E5E9F0; }
+  nav .nho { padding-left:22px; font-size:14px; color:#475569; }
+  main { flex:1; padding:20px 28px 60px; min-width:0; }
+  section { background:#fff; border-radius:10px; padding:22px 26px; margin-bottom:18px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  h2 { margin-top:0; color:var(--dam); font-size:22px; border-bottom:3px solid var(--do); padding-bottom:6px; display:inline-block; }
+  h3 { color:var(--dam); margin:22px 0 8px; font-size:18px; }
+  img { max-width:100%; border:1px solid #D0D5DD; border-radius:6px; display:block; margin:10px 0 4px; }
+  .chu-anh { color:var(--xam); font-size:14px; margin-bottom:14px; }
+  table { border-collapse:collapse; width:100%; margin:10px 0 16px; font-size:15px; }
+  th { background:var(--dam); color:#fff; text-align:left; padding:8px 10px; }
+  td { border-bottom:1px solid #E5E7EB; padding:7px 10px; vertical-align:top; }
+  tr:nth-child(even) td { background:#F9FAFB; }
+  code, .nut { font-family:"Segoe UI", sans-serif; background:#EEF2F7; border:1px solid #D0D5DD; border-radius:5px; padding:1px 7px; white-space:nowrap; }
+  .nut { background:#fff; font-weight:600; }
+  .nut.do { background:var(--do); color:#fff; border-color:var(--do); }
+  ol.buoc { counter-reset:b; list-style:none; padding-left:0; }
+  ol.buoc > li { counter-increment:b; position:relative; padding:6px 0 6px 46px; }
+  ol.buoc > li::before { content:counter(b); position:absolute; left:0; top:4px; width:32px; height:32px; border-radius:50%; background:var(--do); color:#fff; font-weight:700; text-align:center; line-height:32px; }
+  .meo { background:#FFF7D6; border-left:5px solid #E0A800; padding:10px 14px; border-radius:6px; margin:12px 0; }
+  .canh-bao { background:#FDECEC; border-left:5px solid var(--do); padding:10px 14px; border-radius:6px; margin:12px 0; }
+  .luoi { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; }
+  .luoi figure { margin:0; }
+  .luoi figcaption { font-size:14px; color:#374151; }
+  .the-mau { display:inline-block; width:14px; height:14px; border-radius:3px; vertical-align:-2px; margin-right:6px; }
+  @media print { nav { display:none; } body { background:#fff; } section { box-shadow:none; } }
+  @media (max-width:900px) { nav { display:none; } main { padding:12px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sổ tay ATT NEWS</h1>
+  <p>Dựng và sửa video từ Excel — bấm nút, không cần AI, không cần gõ lệnh</p>
+</header>
+<div class="khung">
+<nav>
+  <a href="#mo">1. Mở cửa sổ</a>
+  <a href="#moi">2. Làm video mới</a>
+  <a href="#excel">3. Điền Excel</a>
+  <a class="nho" href="#chung">Trang Chung</a>
+  <a class="nho" href="#loi-doc">Trang Lời đọc</a>
+  <a class="nho" href="#canh">Trang Cảnh</a>
+  <a class="nho" href="#loai">Loại cảnh</a>
+  <a class="nho" href="#hinh">Cột nào ra hình gì</a>
+  <a href="#sua">4. Sửa video</a>
+  <a class="nho" href="#chinh-sua">Sửa bằng nút</a>
+  <a href="#nut">5. Từng nút làm gì</a>
+  <a href="#loi">6. Gặp lỗi thì làm gì</a>
+  <a href="#luu-y">7. Lưu ý và giới hạn</a>
+  <a href="#khong-ai">8. Khi không có AI</a>
+</nav>
+<main>
+
+<section id="mo">
+  <h2>1. Mở cửa sổ</h2>
+  <p>Mở thư mục repo <code>att-news</code>, bấm đúp file <b>ATT-NEWS.bat</b>. Cửa sổ dưới đây hiện ra.</p>
+  <img src="anh/cua-so.png" alt="Cửa sổ ATT NEWS">
+  <div class="chu-anh">Cửa sổ ATT NEWS: bên trái là các bước, bên phải là chữ máy in ra trong lúc làm.</div>
+  <table>
+    <tr><th>Dấu</th><th>Nghĩa</th></tr>
+    <tr><td><b style="color:#0E7C3A">✓ xanh</b></td><td>Bước này đã xong, không cần bấm.</td></tr>
+    <tr><td><b style="color:#C96A12">● cam</b></td><td>Bước này còn việc. Chữ bên cạnh nói còn việc gì (ví dụ “2 câu cần đọc”).</td></tr>
+    <tr><td>Nút tô vàng</td><td>Bước nên bấm tiếp theo.</td></tr>
+    <tr><td>Dòng cam dưới nút LÀM HẾT</td><td>Tóm tắt: “Còn việc: …” hoặc “Video đã xuất bản mới nhất”.</td></tr>
+  </table>
+  <p>Ô <b>Dự án</b> là thư mục chứa file <code>du-an.xlsx</code> của video. Bấm <span class="nut">Chọn thư mục…</span> để đổi. Cửa sổ nhớ dự án lần trước.</p>
+</section>
+
+<section id="moi">
+  <h2>2. Làm video mới</h2>
+  <ol class="buoc">
+    <li>Bấm <span class="nut">1. Tạo dự án mới</span> sau khi chọn một thư mục trống (ví dụ <code>kenh\du-an\le-hoi-xa</code>). Máy tạo sẵn <code>du-an.xlsx</code> và các thư mục <code>clip</code>, <code>media\giong</code>, <code>media\nhac</code>, <code>dh</code>, <code>ra</code>. Bấm lại trên dự án đã có thì máy <b>giữ nguyên</b> file, không ghi đè.</li>
+    <li>Chép clip thô vào thư mục <code>clip</code> (hoặc ghi đường dẫn thư mục clip ở trang Chung). Chép nhạc nền có giấy phép vào <code>media\nhac</code>.</li>
+    <li>Bấm <span class="nut">2. Mở Excel</span>. Điền trang <b>Chung</b> (một lần), <b>Lời đọc</b> (mỗi câu một dòng), <b>Cảnh</b> (mỗi dòng một cảnh). Xem mục <a href="#excel">3. Điền Excel</a>. Lưu file (Ctrl+S).</li>
+    <li>Bấm <span class="nut">3. Kiểm Excel</span>. Có lỗi thì máy in dòng <b style="color:#B42318">LỖI</b> màu đỏ, chỉ đúng cảnh và dòng Excel. Sửa, lưu, bấm lại đến khi thấy <b>ĐẠT</b>.</li>
+    <li>Bấm <span class="nut do">▶ LÀM HẾT</span>. Máy đọc giọng, tính giây, vẽ đồ họa, dựng từng cảnh, trộn tiếng, rồi xuất video ra <b>Desktop</b> với tên trùng tên thư mục dự án (ví dụ <code>le-hoi-xa.mp4</code>).</li>
+    <li>Bấm <span class="nut">Mở video</span> để xem. Muốn sửa thì xem mục <a href="#sua">4. Sửa video</a>.</li>
+  </ol>
+  <div class="meo">Video 29 giây, 6 cảnh: LÀM HẾT lần đầu mất khoảng 4 phút 30 giây trên máy này (đo ngày 25/12/2026). Video dài hơn thì lâu hơn.</div>
+</section>
+
+<section id="excel">
+  <h2>3. Điền Excel</h2>
+  <p>File <code>du-an.xlsx</code> có 4 trang: <b>Cảnh</b>, <b>Lời đọc</b>, <b>Chung</b>, <b>Hướng dẫn</b>. Đưa chuột vào tiêu đề cột hoặc bấm vào ô sẽ hiện lời nhắc. Ô có mũi tên là ô chọn sẵn. Gõ số sai khoảng (ví dụ Tốc độ = 9) thì Excel báo ngay.</p>
+  <div class="canh-bao">Không đổi tên trang, không chèn hay đổi thứ tự cột, không xóa 2 dòng đầu trang Cảnh. Máy đọc theo đúng thứ tự đó.</div>
+
+  <h3 id="chung">Trang Chung — điền một lần cho cả video</h3>
+  <img src="anh/excel-chung.png" alt="Trang Chung">
+  <div class="chu-anh">Chỉ điền cột ô vàng. Đường dẫn ghi tính từ thư mục dự án (ví dụ <code>clip</code>) hoặc đầy đủ (ví dụ <code>D:\Quay\2026-12-23</code>).</div>
+  <table>
+    <tr><th>Mục</th><th>Điền gì</th></tr>
+    <tr><td>Thư mục clip</td><td>Nơi chứa clip thô. Cột Clip ở trang Cảnh chỉ cần tên file, không cần đuôi.</td></tr>
+    <tr><td>Logo, Thẻ mở, Chữ thẻ mở, Thẻ kết</td><td>Logo PNG trong suốt; thư mục khung hình thẻ mở/kết KetLaser; file .mov chữ đặt trên thẻ mở.</td></tr>
+    <tr><td>Nhạc nền</td><td>File mp3/wav có giấy phép.</td></tr>
+    <tr><td>Giọng đọc</td><td>Chọn trong ô: <code>hung-tan-chan-that</code>, <code>mc-an-thanh-thuy</code>, <code>nam</code>, <code>nu</code>.</td></tr>
+    <tr><td>Giọng thêm</td><td>Ví dụ <code>--sua-tr</code> khi giọng đọc “tr” thành “ch”.</td></tr>
+    <tr><td>Tên giữ liền, Số âm</td><td>Tên riêng không cho xuống dòng giữa chừng; số đọc dài để phụ đề chạy khớp giọng (<code>400=2; 23/12=6</code>).</td></tr>
+    <tr><td>Clip sáng thêm, Màu</td><td>Clip quay trong nhà cần sáng hơn; công thức màu (mặc định <code>ban-tin+am</code>).</td></tr>
+  </table>
+
+  <h3 id="loi-doc">Trang Lời đọc — mỗi câu một dòng</h3>
+  <img src="anh/excel-loi-doc.png" alt="Trang Lời đọc">
+  <div class="chu-anh">Cột Câu là số câu. Cột Chữ là đúng chữ phụ đề sẽ hiện. Cột Số chữ và Giây ước tính máy tự tính, anh không cần điền.</div>
+  <p>Giây ước tính dựa trên giọng Hùng Tân: khoảng <b>3,7 chữ mỗi giây</b> (đo trên 17 câu thật của video tri ân, dao động 3,3–4,4). Giây thật có sau khi đọc giọng. Số và ngày (ví dụ 23/12, 1,4 tỷ) máy tự đổi thành chữ khi đọc.</p>
+
+  <h3 id="canh">Trang Cảnh — mỗi dòng một cảnh</h3>
+  <img src="anh/excel-canh.png" alt="Trang Cảnh">
+  <div class="chu-anh">Dòng 1 là tên cột, dòng 2 là lời nhắc, điền từ dòng 3. Màu dòng theo loại cảnh. Dòng xám chữ nghiêng (Mã để trống) là clip thứ hai của cảnh ngay trên.</div>
+  <table>
+    <tr><th>Nhóm màu</th><th>Các cột</th></tr>
+    <tr><td><span class="the-mau" style="background:#1F3A5F"></span>Cơ bản</td><td><b>Mã</b> (v1, s1… không trùng; để trống = nối vào cảnh trên), <b>Loại</b>, <b>Câu</b> (số câu lời đọc; nhiều câu ghi <code>7;8</code>)</td></tr>
+    <tr><td><span class="the-mau" style="background:#0E7C86"></span>Hình</td><td><b>Clip</b>, <b>Vào</b> (giây bắt đầu lấy), <b>Tốc độ</b> (1 thường, 0.6 chậm), <b>Zoom đầu/cuối</b> (1 = không zoom; cuối lớn hơn đầu = đẩy vào), <b>Tâm ngang/dọc</b> (0..1, điểm giữ khi zoom), <b>Ảnh tĩnh</b> (có = lấy 1 khung làm ảnh rồi zoom chậm), <b>Dài</b>, <b>Ra</b></td></tr>
+    <tr><td><span class="the-mau" style="background:#C4161C"></span>Chữ</td><td><b>Chữ tay</b>, <b>Chữ lớn</b>, <b>Chữ viền</b> (bộ chữ khóa mép dưới), <b>Bộ chữ</b> (kiểu chữ động, chọn trong ô; muốn đổi chữ thì gõ <code>kiểu|chữ 1|chữ 2</code>)</td></tr>
+    <tr><td><span class="the-mau" style="background:#C96A12"></span>Banner tên</td><td><b>Banner kiểu</b> (chọn trong ô), <b>Banner chữ</b> (các dòng ngăn bằng <code>|</code>), <b>Banner tệp</b>, <b>Banner giây</b>, <b>Banner dịch</b></td></tr>
+    <tr><td><span class="the-mau" style="background:#5B3F8C"></span>Hiệu ứng</td><td><b>Ổn định</b> (chống rung), <b>Thẻ</b> (file .mov trên nền mờ), <b>Mờ vào/ra</b> (số khung, 25 khung = 1 giây), <b>Tắt phụ đề</b>, <b>Tiếng động</b> (<code>chime 1.9; pop 2.2</code>)</td></tr>
+    <tr><td><span class="the-mau" style="background:#6B7280"></span>Ghi chú</td><td>Anh ghi gì cũng được, máy bỏ qua.</td></tr>
+  </table>
+  <div class="canh-bao"><b>Một chữ ở mép dưới:</b> cảnh có Chữ khóa thì không điền Bộ chữ hoặc Banner cùng cảnh (chúng đè lên nhau). Cần cả hai thì tách thành 2 cảnh.</div>
+
+  <h3 id="loai">Loại cảnh (cột Loại)</h3>
+  <table>
+    <tr><th>Loại</th><th>Dùng khi</th><th>Cột cần điền</th></tr>
+    <tr><td><code>mo-nhanh</code></td><td>Mấy cảnh mở đầu nhanh có chớp</td><td>Clip, Vào, Tốc độ, Zoom, Dài; thêm Chữ tay/lớn/viền nếu muốn</td></tr>
+    <tr><td><code>the-mo</code></td><td>Thẻ mở KetLaser + logo + chữ</td><td>Dài</td></tr>
+    <tr><td><code>loi-binh</code></td><td>Cảnh có giọng đọc</td><td>Câu, Clip, Vào, Tốc độ, Zoom, Tâm</td></tr>
+    <tr><td><code>the</code></td><td>Thẻ thông tin trên nền mờ</td><td>Câu, Clip (làm nền), Thẻ</td></tr>
+    <tr><td><code>tieng-that</code></td><td>Phỏng vấn, tiếng hiện trường</td><td>Clip, Vào, Ra; Banner kiểu + Banner chữ</td></tr>
+    <tr><td><code>ket</code></td><td>Thẻ kết</td><td>Dài</td></tr>
+  </table>
+
+  <h3 id="hinh">Cột nào ra hình gì</h3>
+  <div class="luoi">
+    <figure><img src="anh/khung-chu-khoa.jpg" alt="Chữ khóa"><figcaption><b>Chữ tay + Chữ lớn + Chữ viền</b> (cảnh mo-nhanh)</figcaption></figure>
+    <figure><img src="anh/khung-the-mo.jpg" alt="Thẻ mở"><figcaption><b>Loại the-mo</b>: thẻ mở, logo, Chữ thẻ mở (trang Chung)</figcaption></figure>
+    <figure><img src="anh/khung-bo-chu.jpg" alt="Bộ chữ"><figcaption><b>Bộ chữ</b> trên cảnh lời bình</figcaption></figure>
+    <figure><img src="anh/khung-banner.jpg" alt="Banner tên"><figcaption><b>Banner kiểu + Banner chữ</b> trên cảnh tiếng thật</figcaption></figure>
+    <figure><img src="anh/khung-phu-de-anh.jpg" alt="Phụ đề và ảnh tĩnh"><figcaption>Phụ đề lời đọc + <b>Ảnh tĩnh</b> zoom chậm</figcaption></figure>
+    <figure><img src="anh/khung-the-ket.jpg" alt="Thẻ kết"><figcaption><b>Loại ket</b>: thẻ kết</figcaption></figure>
+  </div>
+</section>
+
+<section id="sua">
+  <h2>4. Sửa video</h2>
+  <p>Có 2 cách, kết quả như nhau. Máy tự biết phần nào đã sửa và chỉ làm lại phần đó.</p>
+  <ul>
+    <li><b>Dễ nhất: bấm <span class="nut" style="background:#1F3A5F;color:#fff">✎ CHỈNH SỬA</span></b> trong cửa sổ, sửa bằng ô và nút, không cần mở Excel (xem ngay dưới).</li>
+    <li>Hoặc sửa thẳng trong Excel → lưu → bấm <span class="nut do">▶ LÀM HẾT</span>.</li>
+  </ul>
+  <h3 id="chinh-sua">Sửa bằng nút (cửa sổ Chỉnh sửa)</h3>
+  <img src="anh/chinh-sua.png" alt="Cửa sổ Chỉnh sửa">
+  <div class="chu-anh">Bên trái là danh sách cảnh, bên phải là các ô của cảnh đang chọn, góc phải là ảnh xem trước.</div>
+  <ol class="buoc">
+    <li>Bấm vào một cảnh ở danh sách bên trái. Dòng xám “↳ clip …” là clip thứ hai của cảnh đó.</li>
+    <li>Sửa ô ở 4 thẻ <b>Hình</b>, <b>Chữ</b>, <b>Banner tên</b>, <b>Hiệu ứng</b>. Ô có mũi tên thì chọn: Clip (lấy từ thư mục clip), Loại, Bộ chữ, Banner kiểu. Hoặc bấm <b>nút sửa nhanh</b>: Zoom chậm vào, Kéo ra, Không zoom, Chậm lại, Tốc độ thường, Nhanh hơn, Mờ vào + ra, Ảnh tĩnh, Chống rung, Tắt phụ đề.</li>
+    <li>Thêm, bớt, đổi thứ tự: <span class="nut">＋ Thêm cảnh</span> (chọn loại bên cạnh), <span class="nut">＋ Thêm clip vào cảnh</span>, <span class="nut">⧉ Nhân đôi</span>, <span class="nut">▲ Lên</span>, <span class="nut">▼ Xuống</span>, <span class="nut">🗑 Xóa</span>.</li>
+    <li>Bấm <span class="nut" style="background:#0E7C3A;color:#fff">💾 Lưu</span> (hoặc Ctrl+S). Máy ghi vào Excel, giữ nguyên màu và ô chọn, rồi báo cảnh đó còn lỗi gì.</li>
+    <li>Bấm <span class="nut">👁 Xem trước cảnh</span> để thấy ảnh giữa cảnh ngay trong cửa sổ (máy tự đọc giọng câu mới, vẽ chữ mới, chưa dựng video).</li>
+    <li>Ưng ý thì bấm <span class="nut do">▶ Lưu và làm video</span>: máy làm lại đúng phần đã sửa rồi xuất ra Desktop.</li>
+  </ol>
+  <img src="anh/chinh-sua-loi-doc.png" alt="Sửa lời đọc">
+  <div class="chu-anh">Thẻ <b>Lời đọc</b>: bấm câu, sửa chữ, xem số chữ, số giây ước tính và cảnh nào đang dùng câu đó. <span class="nut">＋ Thêm câu</span>, <span class="nut">🗑 Xóa câu</span>.</div>
+  <div class="meo"><b>Sửa nhầm?</b> Mỗi lần Lưu, máy cất bản cũ vào <code>ra\sao-luu</code> (giữ 30 bản). Bấm <span class="nut">↶ Hoàn tác</span> để lấy lại bản trước, bấm tiếp để lùi thêm. Đang mở Excel cùng lúc thì máy báo “File du-an.xlsx đang mở trong Excel/WPS”: lưu, đóng Excel rồi bấm Lưu lại.</div>
+  <table>
+    <tr><th>Anh sửa</th><th>Máy tự làm lại</th></tr>
+    <tr><td>Chữ một câu ở trang Lời đọc, hoặc đổi giọng</td><td>Đọc lại đúng câu đó, rồi dựng lại cảnh dùng câu đó</td></tr>
+    <tr><td>Một ô bất kỳ của một cảnh (clip, giây vào, zoom, chữ…)</td><td>Dựng lại đúng cảnh đó</td></tr>
+    <tr><td>Chữ khóa, Banner chữ, Bộ chữ</td><td>Vẽ lại đồ họa đó, rồi dựng lại cảnh đó</td></tr>
+    <tr><td>Trang Chung (logo, thẻ mở/kết, màu, thư mục clip…)</td><td>Dựng lại các cảnh bị ảnh hưởng</td></tr>
+    <tr><td>Chỉ đổi thứ tự hay độ dài cảnh khác</td><td>Không dựng lại cảnh không đổi, chỉ ghép lại</td></tr>
+  </table>
+  <p>Ví dụ đo thật (26/12/2026): sửa 1 chữ lớn, 1 giây Ra và 1 câu lời đọc. Máy chỉ đọc lại 1 câu, vẽ lại 2 lớp chữ, dựng lại 3/6 cảnh, mất khoảng 3 phút 10 giây (gồm 56 giây nạp giọng).</p>
+  <h3>Xem trước một khung, không cần dựng</h3>
+  <p>Gõ <code>v1:2.5</code> (cảnh v1, giây thứ 2,5) vào ô dưới nút <span class="nut">7. Xem 1 khung</span> rồi bấm. Máy mở ảnh khung đó trong thư mục <code>thu</code>. Xem nhiều khung: <code>v1:2.5 s1:1</code>.</p>
+  <h3>Dựng lại một cảnh dù không sửa gì</h3>
+  <p>Gõ mã cảnh vào ô dưới nút <span class="nut">8. Dựng cảnh</span> (ví dụ <code>v1 s3</code>) rồi bấm. Muốn dựng lại tất cả: tick <b>Dựng lại cả cảnh đã có</b>.</p>
+  <div class="meo"><b>Thay file clip mà giữ nguyên tên</b> (ví dụ chép đè C0505.mp4 bằng bản khác): máy <b>không</b> tự nhận ra. Gõ mã các cảnh dùng clip đó vào ô nút 8 rồi bấm, sau đó bấm LÀM HẾT.</div>
+  <h3>Chạy thử</h3>
+  <p>Tick <b>Chạy thử</b> ở bên phải rồi bấm nút: máy chỉ in ra sẽ làm gì, không ghi file, không dựng.</p>
+</section>
+
+<section id="nut">
+  <h2>5. Từng nút làm gì</h2>
+  <table>
+    <tr><th>Nút</th><th>Làm gì</th></tr>
+    <tr><td><span class="nut do">▶ LÀM HẾT</span></td><td>Chạy liền bước 3 → 10, tự làm lại đúng phần đã sửa, xuất ra Desktop.</td></tr>
+    <tr><td><span class="nut">1. Tạo dự án mới</span></td><td>Tạo thư mục và file Excel mẫu. Dự án đã có thì giữ nguyên.</td></tr>
+    <tr><td><span class="nut">2. Mở Excel</span></td><td>Mở <code>du-an.xlsx</code>.</td></tr>
+    <tr><td><span class="nut">3. Kiểm Excel</span></td><td>Báo lỗi theo cảnh, theo dòng Excel.</td></tr>
+    <tr><td><span class="nut">4. Đọc giọng</span></td><td>Đọc câu chưa có giọng hoặc vừa sửa chữ.</td></tr>
+    <tr><td><span class="nut">5. Tính giây</span></td><td>Tính thời lượng từng cảnh theo giọng.</td></tr>
+    <tr><td><span class="nut">6. Vẽ đồ họa</span></td><td>Chữ khóa, banner tên, bộ chữ.</td></tr>
+    <tr><td><span class="nut">7. Xem 1 khung</span></td><td>Ảnh một khung để xem nhanh.</td></tr>
+    <tr><td><span class="nut">8. Dựng cảnh</span></td><td>Dựng cảnh chưa có hoặc đã sửa; hoặc cảnh gõ trong ô.</td></tr>
+    <tr><td><span class="nut">9. Trộn tiếng</span></td><td>Giọng + tiếng thật + nhạc, chuẩn −14 LUFS.</td></tr>
+    <tr><td><span class="nut">10. Xuất ra Desktop</span></td><td>Ghép video cuối, lưu ra Desktop.</td></tr>
+    <tr><td><span class="nut">■ Dừng</span></td><td>Dừng việc đang chạy. Bấm lại nút đó thì máy làm tiếp phần còn thiếu.</td></tr>
+    <tr><td><span class="nut">✎ CHỈNH SỬA</span></td><td>Sửa cảnh và lời đọc bằng ô và nút, xem trước, hoàn tác.</td></tr>
+    <tr><td><span class="nut">📖 Sổ tay</span></td><td>Mở trang này.</td></tr>
+  </table>
+</section>
+
+<section id="loi">
+  <h2>6. Gặp lỗi thì làm gì</h2>
+  <p>Lỗi hiện màu đỏ trong khung bên phải. Đọc dòng <b>LỖI</b>, làm theo cột “Cách sửa”, lưu Excel, bấm lại.</p>
+  <img src="anh/cua-so-kiem.png" alt="Lỗi khi kiểm Excel">
+  <div class="chu-anh">Ví dụ: dự án tri ân báo 21 lỗi “không thấy clip” vì thư mục clip thô đã bị xóa. Mỗi dòng chỉ đúng cảnh và dòng Excel.</div>
+  <table>
+    <tr><th>Máy báo</th><th>Cách sửa</th></tr>
+    <tr><td>mã bị trùng</td><td>Hai dòng cùng Mã. Đổi một mã (ví dụ v3 → v3b).</td></tr>
+    <tr><td>loại '…' không có</td><td>Chọn Loại trong ô có mũi tên.</td></tr>
+    <tr><td>lời bình/thẻ phải có số câu</td><td>Điền cột Câu (số câu ở trang Lời đọc).</td></tr>
+    <tr><td>không có trong trang Lời đọc</td><td>Số ở cột Câu không có trong trang Lời đọc. Thêm câu đó hoặc sửa số.</td></tr>
+    <tr><td>thiếu giọng … (đọc giọng trước)</td><td>Bấm 4. Đọc giọng (LÀM HẾT tự làm việc này).</td></tr>
+    <tr><td>cần cột Dài (giây)</td><td>Cảnh mo-nhanh, the-mo, ket cần số giây ở cột Dài.</td></tr>
+    <tr><td>cần Clip</td><td>Điền tên clip.</td></tr>
+    <tr><td>thẻ cần Clip làm nền mờ</td><td>Cảnh loại the cần Clip để làm nền.</td></tr>
+    <tr><td>tiếng thật cần Clip</td><td>Cảnh tieng-that cần Clip.</td></tr>
+    <tr><td>Ra (giây) phải lớn hơn Vào</td><td>Giây Ra phải sau giây Vào.</td></tr>
+    <tr><td>có cả Bộ chữ và Chữ khóa → hai chữ đè lên nhau ở mép dưới</td><td>Hai chữ đè nhau ở mép dưới. Xóa một, hoặc tách thành 2 cảnh.</td></tr>
+    <tr><td>có cả Banner tên và Chữ khóa</td><td>Như trên: chỉ giữ một.</td></tr>
+    <tr><td>không thấy clip … trong thư mục clip</td><td>Kiểm tên clip (không cần đuôi) và Thư mục clip ở trang Chung.</td></tr>
+    <tr><td>zoom phải ≥ 1</td><td>Zoom đầu/cuối từ 1 trở lên (1 = không zoom).</td></tr>
+    <tr><td>tâm ngang/dọc phải trong 0..1</td><td>Tâm từ 0 (mép trái/trên) đến 1 (mép phải/dưới).</td></tr>
+    <tr><td>Chưa có du-an.xlsx trong …</td><td>Chọn đúng thư mục dự án, hoặc bấm 1. Tạo dự án mới.</td></tr>
+    <tr><td>Chưa tính giây</td><td>Bấm 5. Tính giây (hoặc LÀM HẾT).</td></tr>
+    <tr><td>Thiếu cảnh đã dựng → bấm 8. Dựng cảnh trước</td><td>Bấm 8. Dựng cảnh (hoặc LÀM HẾT).</td></tr>
+    <tr><td>Chưa trộn tiếng → bấm 9. Trộn tiếng trước</td><td>Bấm 9. Trộn tiếng (hoặc LÀM HẾT).</td></tr>
+    <tr><td>Không có cảnh … (xem cột Mã trong trang Cảnh)</td><td>Mã gõ trong ô nút 7/8 không có trong Excel. Gõ đúng mã.</td></tr>
+    <tr><td>Xem khung: gõ cảnh:giây, ví dụ v1:2.5</td><td>Gõ đúng dạng <code>v1:2.5</code>.</td></tr>
+    <tr><td>không đọc được khung nào (thiếu clip, thẻ mở/kết hoặc sai đường dẫn trong trang Chung)</td><td>Kiểm tên clip và các đường dẫn ở trang Chung.</td></tr>
+    <tr><td>Gõ cảnh:giây vào ô bên phải, ví dụ v1:2.5</td><td>Nút Xem khung cần biết cảnh nào, giây thứ mấy: gõ như <code>v1:2.5</code> vào ô cạnh nút rồi bấm lại.</td></tr>
+    <tr><td>File du-an.xlsx đang mở trong Excel/WPS -> lưu và đóng file đó rồi bấm Lưu lại</td><td>Cửa sổ Chỉnh sửa và Excel không ghi cùng lúc được. Lưu, đóng file trong Excel/WPS, rồi bấm Lưu lại.</td></tr>
+    <tr><td>phải là số / phải là số nguyên</td><td>Ô đó chỉ nhận số (ví dụ 1.5 hoặc 1,5). Sửa ô có ⚠ rồi bấm Lưu.</td></tr>
+    <tr><td>Câu: gõ số câu, nhiều câu ngăn bằng dấu ;</td><td>Ô Câu chỉ nhận số câu, ví dụ <code>3</code> hoặc <code>7;8</code>.</td></tr>
+    <tr><td>Chọn cảnh cần xem trước</td><td>Bấm vào một cảnh ở danh sách rồi bấm Xem trước.</td></tr>
+    <tr><td>ffmpeg dừng giữa chừng</td><td>Bấm lại 8. Dựng cảnh. Lặp lại nhiều lần thì xem ổ đĩa còn trống không.</td></tr>
+    <tr><td>thiếu font … (chữ khóa sẽ sai dấu tiếng Việt)</td><td>Bộ font tiếng Việt của dự án thiếu. Xóa file <code>dh\font-face.css</code> của dự án để máy dùng bộ font chung.</td></tr>
+    <tr><td>Font trỏ tới file không có</td><td>File font bị xóa hoặc di chuyển. Lấy lại repo (thư mục <code>fonts</code>) hoặc xóa <code>dh\font-face.css</code>.</td></tr>
+    <tr><td>công cụ … dừng giữa chừng</td><td>Một công cụ bên trong (ffmpeg, giọng đọc…) báo lỗi. Đọc vài dòng ngay phía trên. Thường do máy hết dung lượng ổ đĩa hoặc file đang mở ở chương trình khác.</td></tr>
+  </table>
+  <div class="meo">Lỗi không có trong bảng: chụp màn hình khung bên phải, gửi cho người hỗ trợ. Đừng xóa thư mục <code>ra</code>: máy dùng nó để biết phần nào đã làm.</div>
+</section>
+
+<section id="luu-y">
+  <h2>7. Lưu ý và giới hạn</h2>
+  <ul>
+    <li><b>Máy dễ nóng:</b> mỗi lúc chỉ bấm một việc. Đang chạy thì các nút khác tạm khóa. Muốn dừng thì bấm Dừng.</li>
+    <li><b>Video ra Desktop</b>, tên theo thư mục dự án. Bấm xuất lại thì file trên Desktop bị thay bằng bản mới. Muốn giữ bản cũ thì đổi tên nó trước.</li>
+    <li><b>Mỗi lần đọc giọng</b> máy mất thêm khoảng 1 phút để nạp mô hình giọng (đo 56 giây). Chưa đo khi máy không có mạng.</li>
+    <li><b>Bấm Dừng</b> giữa lúc dựng: cảnh đang dựng dở bị bỏ, cảnh cũ giữ nguyên. Bấm LÀM HẾT lại thì máy làm tiếp.</li>
+    <li><b>Thay file clip cùng tên</b> thì máy không tự nhận ra (xem mục 4).</li>
+    <li>Excel mở bằng Microsoft Excel hay WPS đều được. Nhớ <b>lưu</b> trước khi bấm nút.</li>
+    <li>Nhạc, clip, ảnh phải là của đài hoặc có giấy phép.</li>
+  </ul>
+</section>
+
+<section id="khong-ai">
+  <h2>8. Khi không có AI</h2>
+  <p>Mọi bước trong sổ tay này chạy hoàn toàn trên máy, không cần AI, không cần mạng (trừ lần đầu tải mô hình giọng). Cần có sẵn trên máy:</p>
+  <table>
+    <tr><th>Cần</th><th>Dùng cho</th></tr>
+    <tr><td>Thư mục repo <code>att-news</code></td><td>Cửa sổ, khuôn Excel, đồ họa, font</td></tr>
+    <tr><td>Python 3 với <code>openpyxl</code>, <code>Pillow</code>, <code>numpy</code>, <code>opencv-python</code>, <code>playwright</code></td><td>Cửa sổ, đọc Excel, dựng hình</td></tr>
+    <tr><td>Google Chrome</td><td>Vẽ chữ khóa (qua Playwright)</td></tr>
+    <tr><td>ffmpeg</td><td>Dựng, trộn tiếng, xuất video</td></tr>
+    <tr><td>Node.js + HyperFrames (chạy qua <code>npx</code>)</td><td>Banner tên, bộ chữ</td></tr>
+    <tr><td>Bộ giọng đọc VieNeu (<code>tan-giong-doc-ban-tin</code>) và hồ sơ giọng trong <code>~\.tan-giong-doc-ban-tin\voices</code></td><td>Đọc giọng</td></tr>
+  </table>
+  <p>Người kỹ thuật muốn chạy bằng lệnh: <code>python skills\bien-tap-video-thong-minh-song-ngu-tan\scripts\khuon.py --help</code>. Chi tiết: <code>references/khuon-dung-excel.md</code>.</p>
+</section>
+
+</main>
+</div>
+</body>
+</html>
