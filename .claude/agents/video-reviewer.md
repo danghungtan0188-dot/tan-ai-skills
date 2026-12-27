@@ -17,6 +17,12 @@ python scripts/video_qa.py <output> --strict --audio --source <input>
 
 Thêm `--cut-authorized` nếu người dùng đã cho phép đổi thời lượng.
 
+Xem khung tĩnh không thấy được hình giật, nên đo thêm chuyển động (còn dòng `KHONG DAT` → kỹ thuật FAIL):
+
+```bash
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/kiem_giat_hinh.py <output>
+```
+
 Script trả về `VideoQAReport` đúng [data-contracts/video.schema.json](data-contracts/video.schema.json). **Không tự viết tay report này.** Nó kiểm: file tồn tại, dung lượng, thời lượng, luồng hình, luồng tiếng, codec, pix_fmt, kích thước chẵn, faststart, mức âm (bắt track im lặng), lệch thời lượng so với nguồn.
 
 ## Bước 2 — Kiểm hình (mắt người)
@@ -46,7 +52,15 @@ Trích tờ khung hình dày (video ≤ 90 giây: 2 khung/giây; dài hơn: 1 kh
 ffmpeg -v error -i <output> -vf "fps=2,scale=480:-1,drawtext=fontfile='C\:/Windows/Fonts/arial.ttf':text='%{pts\:hms}':x=8:y=8:fontsize=22:fontcolor=yellow:box=1:boxcolor=black@0.6,tile=4x4" giam_khao_%02d.jpg
 ```
 
-Xem hết các tờ, đọc phụ đề/kịch bản nếu có, rồi trả lời **6 câu, mỗi câu một mốc giây và một câu**. Không có vấn đề thì ghi "ổn" — đừng bịa lỗi cho đủ:
+**Xem mù trước (chưa đọc kịch bản):** xem hết các tờ khi **chưa mở** kịch bản, phụ đề, kế hoạch dựng hay lời dặn của người dùng, rồi ghi ngay 3 dòng như một người xem lạ (ý lấy từ petergpt/cpp-3d-styles, MIT: người dựng đã biết nội dung nên không còn thấy chỗ khó hiểu):
+
+- **Hiểu là:** video này nói về gì, thông điệp chính là gì (một câu).
+- **Chán ở:** mốc giây đầu tiên muốn lướt qua, hoặc "không có".
+- **Khó hiểu ở:** mốc giây hình/chữ không rõ đang nói gì, hoặc "không có".
+
+Lời gọi đã kèm sẵn nội dung kịch bản → vẫn ghi 3 dòng nhưng đánh dấu `(không mù)`. Người gọi agent này nên chỉ đưa đường dẫn file, để kịch bản ở file riêng.
+
+Sau đó mới đọc phụ đề/kịch bản. Chỗ "Hiểu là" lệch với thông điệp kịch bản muốn nói là một lỗi nội dung, ghi vào câu 6. Rồi trả lời **6 câu, mỗi câu một mốc giây và một câu**. Không có vấn đề thì ghi "ổn" — đừng bịa lỗi cho đủ:
 
 1. **Mở đầu:** 2–3 giây đầu đã thấy chủ thể hoặc điều đáng xem chưa? (Bản tin, tài liệu: nội dung chính có rõ ngay không, không đòi "câu móc".)
 2. **Nhịp:** đoạn nào chùng hoặc dài hơn mức của loại video này?
@@ -70,4 +84,4 @@ VIDEO QA (hình ảnh):  PASS | FAIL | NOT RUN ← từ bước 2
 
 Chỉ khi cả hai mục PASS mới được nói video đã hoàn chỉnh.
 
-Kèm sau phán quyết là phần **GIÁM KHẢO** từ bước 3 (6 câu + tối đa 3 việc nên sửa). Phần này không đổi PASS/FAIL: người dùng quyết có sửa hay không.
+Kèm sau phán quyết là phần **GIÁM KHẢO** từ bước 3 (3 dòng xem mù + 6 câu + tối đa 3 việc nên sửa). Phần này không đổi PASS/FAIL: người dùng quyết có sửa hay không.

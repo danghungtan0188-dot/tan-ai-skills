@@ -5,7 +5,7 @@ argument-hint: <đường dẫn video đã render> [--source <video gốc>]
 
 Kiểm tra: **$ARGUMENTS**
 
-Gọi agent `video-reviewer`. Nó chạy:
+Gọi agent `video-reviewer`, **chỉ đưa đường dẫn file** (kịch bản để ở file riêng, không dán vào lời gọi) để agent xem mù trước. Nó chạy:
 
 ```bash
 python scripts/video_qa.py <output> --strict --audio [--source <input>] [--cut-authorized]
@@ -27,6 +27,7 @@ VIDEO QA (kỹ thuật): PASS | WARN | FAIL
 VIDEO QA (hình ảnh): PASS | FAIL | NOT RUN
 
 GIÁM KHẢO (góp ý, không chặn):
+  XEM MÙ (chưa đọc kịch bản): Hiểu là … | Chán ở <mốc> | Khó hiểu ở <mốc>
   1. Mở đầu      <mốc> — <một câu>
   2. Nhịp        <mốc> — <một câu>
   3. Lặp         <mốc> — <một câu>
