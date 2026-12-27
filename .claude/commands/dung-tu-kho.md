@@ -41,7 +41,7 @@ cỡ đứng cạnh nhau; phát biểu đặt sau khi đã có bối cảnh.
 Intro, thẻ số liệu, lower-third động: `python -m tan_studio do-hoa ...` rồi `render_att.py --do-hoa FILE,GIAY`
 (dùng lower-third động thì bỏ `--lower-thirds` ASS cho khỏi hai lớp).
 rồi `scripts/qa.py OUT --plan edit/edit-plan.json --cut-authorized yes --tail <giây outro>`.
-FAIL → sửa → chạy lại, tối đa 3 vòng.
+FAIL → sửa → chạy lại, tối đa 2 lần sửa.
 
 **8. Rút kinh nghiệm.** Chạy `/rut-kinh-nghiem` trước khi đóng việc.
 

@@ -131,6 +131,8 @@ def lenh(viec: str, du_an: Path, o: str = "", xem: bool = False, lai: bool = Fal
         c = [*goc, viec, str(du_an)]
     if xem and viec not in ("tao", "khung", "xem"):
         c.append("--xem")
+    elif viec in ("dung", "tron", "xuat", "tat-ca"):
+        c.append("--nguoi-bam")  # nguoi dung tu bam: phieu chot thieu thi chi nhac
     return c
 
 
