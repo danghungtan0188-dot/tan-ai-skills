@@ -79,6 +79,7 @@ def tron(goc: Path, xem=False) -> Path | None:
 
     clip = lambda c: bang.tim_clip(chung, goc, c)  # noqa: E731
     muc = L["muc"]
+    cam = tuple(bang._ds(chung.get("clip_cam")))
     for m in muc:  # giong doc
         for g in m.get("giong", []):
             p = thu_giong / f"doan-{g['cau']:02d}.wav"
@@ -93,7 +94,7 @@ def tron(goc: Path, xem=False) -> Path | None:
     for m in muc:  # tieng hien truong duoi loi doc
         if m["loai"] in ("v", "h") and m.get("canh"):
             c = m["canh"][0]
-            if c[0] == "anh": continue
+            if c[0] in ("anh", "the") or (cam and c[0].startswith(cam)): continue  # clip da dung san (con nhac/giong cu): khong lay tieng nen
             d = m["dai"]
             them(clip(c[0]), c[1], d, f"highpass=f=150,afftdn=nf=-28:tn=1,lowpass=f=8000,volume=-20dB,afade=t=in:d=0.2,"
                  f"afade=t=out:st={d - 0.3:.2f}:d=0.3", m["t0"])
@@ -108,8 +109,9 @@ def tron(goc: Path, xem=False) -> Path | None:
     if xem:
         print(k, "nguon tieng (chua tinh tieng dong)" + ("" if nhac and nhac.exists() else "; KHONG co nhac nen"))
         return None
-    sf = tieng_dong(L, ra)
-    vao.extend(["-i", str(sf)]); loc.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=250[a{k}]"); k += 1
+    if str(chung.get("tieng_do_hoa", "")).strip().lower() not in ("tắt", "tat", "khong", "không", "0"):
+        sf = tieng_dong(L, ra)
+        vao.extend(["-i", str(sf)]); loc.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=250[a{k}]"); k += 1
     g = ";".join(loc) + ";" + "".join(f"[a{i}]" for i in range(k)) + f"amix=inputs={k}:normalize=0:duration=longest,atrim=0:{TONG:.3f}[tho]"
     tho = ra / "tieng-tho.wav"
     (ra / "tron.txt").write_text(g, encoding="utf-8")

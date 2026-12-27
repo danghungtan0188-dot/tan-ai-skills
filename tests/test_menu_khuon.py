@@ -224,6 +224,17 @@ class TestCuaSoChinhSua(unittest.TestCase):
         self.assertTrue(v1.get("tat_pd"))
         self.assertFalse(cs.ban)
 
+    def test_trang_chung_luu_va_bao_loi(self):
+        from khuon_dung import bang
+        self.m.mo_sua()
+        cs = self.m.cua_sua
+        cs.bien_chung["file_ra"].set("tap-duot.mp4")
+        cs.bien_chung["logo"].set("khong-co/logo.png")
+        self.assertTrue(cs.luu())
+        c = bang.doc(self.da / "du-an.xlsx")["chung"]
+        self.assertEqual(c["file_ra"], "tap-duot.mp4")
+        self.assertIn("Logo", cs.tt.cget("text"))  # bao loi trang Chung ngay khi luu
+
     def test_go_sai_khong_luu(self):
         self.m.mo_sua()
         cs = self.m.cua_sua

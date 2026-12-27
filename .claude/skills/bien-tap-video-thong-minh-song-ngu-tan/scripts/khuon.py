@@ -1,15 +1,16 @@
 """Dung video tu MOT file Excel -- khong can AI. Khuon lay tu video "Tri an thuong binh" 23/12/2026.
 
-    python khuon.py tao     kenh/du-an/<ten>          # tao thu muc + du-an.xlsx mau (dien Excel roi chay tiep)
+    python khuon.py tao     kenh/du-an/<ten> [--xem]  # tao thu muc + du-an.xlsx mau (dien Excel roi chay tiep)
     python khuon.py kiem    kenh/du-an/<ten>          # kiem Excel: thieu clip, thieu giong, sai loai... (khong ghi gi)
     python khuon.py giong   kenh/du-an/<ten> [--xem]  # doc giong cau nao chua co (media/giong/doan-XX.wav)
     python khuon.py lich    kenh/du-an/<ten>          # tinh giay tung canh -> lich.json, in bang
+    python khuon.py soi     kenh/du-an/<ten> [--cho-qua v35:C0555]   # do canh lap, rung, het clip + bang anh; CHUA DAT thi khong dung
     python khuon.py do-hoa  kenh/du-an/<ten> [--xem]  # ve chu khoa, banner ten, bo chu CapCut chua co
     python khuon.py dung    kenh/du-an/<ten> [v1 s1] [--xem] [--lai]   # dung canh chua co (hoac canh chi ten)
     python khuon.py khung   kenh/du-an/<ten> v1:2.5,s1:1    # xuat anh 1 khung de xem truoc (thu/khung-v1-2.5.jpg)
     python khuon.py tron    kenh/du-an/<ten> [--xem]  # tron tieng -> ra/tieng.wav (-14 LUFS)
     python khuon.py ghep    kenh/du-an/<ten> [--xem] [--ra file.mp4]
-    python khuon.py tat-ca  kenh/du-an/<ten> [--xem]  # kiem -> lich -> do-hoa -> dung -> tron -> ghep
+    python khuon.py tat-ca  kenh/du-an/<ten> [--xem]  # kiem -> lich -> soi -> do-hoa -> dung -> tron -> ghep
 
 Moi buoc chay nhe (uu tien thap, mot viec nang mot luc, nghi 4 s giua cac canh). Loi in tieng Viet, ghi ro canh / dong Excel.
 Exit 0 = dat; 1 = co loi.
@@ -38,10 +39,12 @@ def _do_dai(p: Path) -> float:
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)]))
 
 
-def tao(du_an: Path) -> int:
+def tao(du_an: Path, xem=False) -> int:
     x = du_an / TEN_EXCEL
     if x.exists():
         print(f"Dự án đã có sẵn {x.name} (giữ nguyên, không ghi đè). Muốn sửa thì bấm 2. Mở Excel."); return 0
+    if xem:
+        print(f"Sẽ tạo {x} và các thư mục clip, media/giong, media/nhac, dh, ra (chạy thử: chưa tạo gì)"); return 0
     for d in ("clip", "media/giong", "media/nhac", "dh", "ra"):
         (du_an / d).mkdir(parents=True, exist_ok=True)
     bang.tao_mau(x)
@@ -61,6 +64,14 @@ def kiem(du_an: Path, cfg=None, can_giong=True) -> int:
     return 1 if loi else 0
 
 
+def chuan_loi_doc(du_an: Path, pd: dict, cau: list) -> dict | None:
+    """Loi may se doc cho cac cau; None khi con cho may de doc sai (da in ra)."""
+    sys.path.insert(0, str(bang_tim("skills") / "tan-giong-doc-ban-tin" / "scripts"))
+    import chuan_loi
+    ra, loi = chuan_loi.kiem([(f"  câu {n}", pd[n]) for n in cau], chuan_loi.doc_cach_doc(du_an / "cach-doc.txt"))
+    return None if loi else dict(zip(cau, ra))
+
+
 def giong(du_an: Path, xem=False) -> int:
     cfg = bang.doc(du_an / TEN_EXCEL)
     sy = bang_tim("skills") / "tan-giong-doc-ban-tin" / "scripts" / "synthesize.py"
@@ -69,6 +80,10 @@ def giong(du_an: Path, xem=False) -> int:
     can = doi.cau_can_doc(cfg, du_an)
     thieu = [n for n, _ in can]
     print(f"Giọng {ten_giong}: {len(thieu)} câu cần đọc" + "".join(f"\n  câu {n}: {ly_do}" for n, ly_do in can))
+    loi_doc = chuan_loi_doc(du_an, cfg["pd"], thieu) if thieu else {}
+    if loi_doc is None:
+        print("CHƯA ĐỌC GIỌNG: sửa trang Lời đọc, hoặc tạo cach-doc.txt trong dự án (mỗi dòng: OCOP = cách đọc)")
+        return 1
     if not xem:  # file giong cu chua co ghi chu: ghi lai (coi nhu khop chu hien tai)
         for n in cfg["pd"]:
             f = bang.file_giong(du_an, n, cfg["chung"])
@@ -80,7 +95,7 @@ def giong(du_an: Path, xem=False) -> int:
     tam.mkdir(parents=True, exist_ok=True)
     for n in thieu:
         f = bang.file_giong(du_an, n, cfg["chung"])
-        (tam / f"cau-{n:02d}.txt").write_text(cfg["pd"][n], encoding="utf-8")
+        (tam / f"cau-{n:02d}.txt").write_text(loi_doc[n], encoding="utf-8")
         subprocess.run([sys.executable, "-X", "utf8", str(sy), "--input", str(tam / f"cau-{n:02d}.txt"), "--voice", ten_giong,
                         "--out-dir", str(f.parent), "--out-name", f.stem, "--no-mp3", *them], check=True)
         doi.da_doc(cfg, du_an, n)
@@ -118,6 +133,24 @@ def do_hoa(du_an: Path, xem=False) -> int:
     return 0
 
 
+def soi(du_an: Path, cho_qua: list[str] = ()) -> int:
+    import soi_lich
+    return soi_lich.soi(du_an, list(cho_qua))
+
+
+def _soi_truoc_khi_dung(du_an: Path, L: dict) -> int:
+    """Lich chua soi hoac canh da doi: tu soi. Con loi thi khong dung."""
+    import soi_lich
+    if soi_lich.chan_dung(du_an, L) is None:
+        return 0
+    print("Soi cảnh trước khi dựng (lặp, rung, hết clip)...", flush=True)
+    if soi(du_an) == 0:
+        return 0
+    print("KHÔNG DỰNG: đổi cảnh bị lỗi trong Excel rồi bấm lại. Cảnh nào anh đã xem và muốn giữ thì chạy: "
+          "khuon.py soi <dự án> --cho-qua <mã trong ngoặc vuông>")
+    return 1
+
+
 def dung(du_an: Path, ids: list[str], xem=False, lai=False) -> int:
     from khuon_dung import hinh
     da = hinh.nap(du_an)
@@ -140,6 +173,8 @@ def dung(du_an: Path, ids: list[str], xem=False, lai=False) -> int:
         for i in ids:
             print(f"  sẽ dựng {i} ({bang.TEN_LOAI[M[i]['loai']]}, {M[i]['dai']} s): {ly_do[i]}")
         return 0
+    if ids and _soi_truoc_khi_dung(du_an, da.L):
+        return 1
     for f in da.RA.glob("*.tam.mp4"):  # file tam con sot khi bam Dung luc dang dung
         f.unlink(missing_ok=True)
     for i in ids:
@@ -208,16 +243,18 @@ def _main(argv: list[str] | None = None) -> int:
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["tao", "kiem", "giong", "lich", "do-hoa", "dung", "khung", "xem", "tron", "ghep", "tat-ca"])
+    ap.add_argument("viec", choices=["tao", "kiem", "giong", "lich", "soi", "do-hoa", "dung", "khung", "xem", "tron", "ghep", "tat-ca"])
     ap.add_argument("du_an", type=Path)
     ap.add_argument("them", nargs="*", help="dung: ma canh; khung: v1:2.5,s1:1")
     ap.add_argument("--xem", action="store_true", help="chay kho: in se lam gi, khong ghi / khong render")
     ap.add_argument("--lai", action="store_true", help="dung: dung lai ca canh da co")
+    ap.add_argument("--cho-qua", action="append", default=[], metavar="MA:CLIP",
+                    help="soi: nguoi dung da xem va dong y giu canh nay")
     ap.add_argument("--ra", type=Path, help="ghep: duong dan mp4 cuoi")
     a = ap.parse_args(argv)
     du_an = a.du_an.resolve()
     if a.viec == "tao":
-        return tao(du_an)
+        return tao(du_an, a.xem)
     if not (du_an / TEN_EXCEL).exists():
         print(f"Chưa có {TEN_EXCEL} trong {du_an} -> chọn đúng thư mục dự án, hoặc bấm 1. Tạo dự án mới"); return 1
     _thap()
@@ -230,8 +267,10 @@ def _main(argv: list[str] | None = None) -> int:
         return lich(du_an)
     if a.viec == "xem":
         return xem_canh(du_an, a.them)
-    if a.viec in ("do-hoa", "dung", "khung", "tron", "ghep") and not (du_an / "lich.json").exists():
+    if a.viec in ("soi", "do-hoa", "dung", "khung", "tron", "ghep") and not (du_an / "lich.json").exists():
         print("Chưa tính giây -> bấm 5. Tính giây trước"); return 1
+    if a.viec == "soi":
+        return soi(du_an, a.cho_qua)
     if a.viec == "do-hoa":
         return do_hoa(du_an, a.xem)
     if a.viec == "dung":
@@ -249,9 +288,10 @@ def _main(argv: list[str] | None = None) -> int:
     # tat-ca
     if a.xem:
         rc = kiem(du_an, can_giong=False)
-        print("Sẽ chạy: giong -> lich -> do-hoa -> dung -> tron -> ghep")
+        print("Sẽ chạy: giong -> lich -> soi -> do-hoa -> dung -> tron -> ghep")
         return rc
-    for buoc in (lambda: giong(du_an), lambda: lich(du_an, False), lambda: do_hoa(du_an), lambda: dung(du_an, [])):
+    for buoc in (lambda: giong(du_an), lambda: lich(du_an, False), lambda: soi(du_an), lambda: do_hoa(du_an),
+                 lambda: dung(du_an, [])):
         if buoc():
             return 1
     tieng.tron(du_an)

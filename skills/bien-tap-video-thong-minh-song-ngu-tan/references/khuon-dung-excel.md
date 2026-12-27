@@ -21,6 +21,10 @@ File `ATT-NEWS.bat` nằm ở thư mục gốc repo. Bấm đúp vào nó, cửa
    ô chọn, công thức), báo lỗi Kiểm của cảnh đó; mỗi lần lưu chép bản cũ vào `ra/sao-luu/` (giữ 30), **↶ Hoàn tác** lấy
    lại. **👁 Xem trước cảnh** = `khuon.py xem <mã>` (đọc giọng câu mới, tính giây, vẽ đồ họa, chụp khung giữa cảnh, không
    dựng). **▶ Lưu và làm video** = Lưu + LÀM HẾT. File đang mở trong Excel/WPS thì không lưu được (máy báo).
+   Thẻ **⚙ Chung** sửa trang Chung, nút **📂 Chọn** mở hộp chọn thư mục/file (thư mục clip, logo, thẻ mở/kết, nhạc).
+   **1. Tạo dự án mới** tự điền đường dẫn đầy đủ tới logo, thẻ mở/kết, chữ thẻ mở của dự án gần nhất cùng thư mục cha
+   có `dh/lop/logo-mau.png`, và nhạc mới nhất trong `media/nhac` của các dự án đó (không chép, ~630 MB). **Kiểm Excel**
+   báo `Chung: không thấy …` nếu logo / thẻ mở (khi có cảnh the-mo) / thẻ kết (khi có cảnh ket) / nhạc không có.
 5. Chữ chạy ở khung phải; dòng `LỖI` tô đỏ, ghi rõ cảnh, dòng Excel và nút cần bấm. **■ Dừng** tắt cả ffmpeg/giọng đọc
    bên trong; cảnh đang dựng dở bị bỏ (dựng vào file tạm, xong mới đổi tên), cảnh cũ giữ nguyên. Tích **Chạy thử** để chỉ
    xem sẽ làm gì.
@@ -50,6 +54,9 @@ python khuon.py tat-ca  ..\..\..\kenh\du-an\<ten>      # chạy hết các bư�
 
 Thêm `--xem` vào lệnh nào cũng được: in ra sẽ làm gì mà không ghi, không render. Sửa một cảnh thì chạy
 `dung <du_an> v3 --lai`, rồi `tron` (nếu đổi lời hoặc giây) và `ghep`.
+
+Bước `dung` (và nút 8. Dựng cảnh) tự soi cảnh trước (`khuon.py soi <dự án>`): còn cảnh lặp, rung hoặc hết clip thì
+**không dựng**. Cách làm kỹ từng khâu: [quy-trinh-ky-tung-khau.md](quy-trinh-ky-tung-khau.md).
 
 ## Trang Chung
 

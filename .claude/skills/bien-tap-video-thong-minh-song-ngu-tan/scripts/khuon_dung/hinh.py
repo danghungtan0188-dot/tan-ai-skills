@@ -51,6 +51,7 @@ class DuAn:
         lut = json.loads(_tim_len("tai-nguyen").joinpath("lut", "cong-thuc.json").read_text(encoding="utf-8"))
         self.MAU = ",".join(lut[k]["f"] for k in (self.chung.get("mau") or "ban-tin+am").split("+") if k)
         self.SANG = set(bang._ds(self.chung.get("clip_sang")))
+        self.GOC = tuple(bang._ds(self.chung.get("clip_goc")))  # clip giu mau goc (khong LUT), so khop dau ten
         self.TEN = bang._ds(self.chung.get("ten_giu"))
         self.SO_AM = {}
         for x in bang._ds(self.chung.get("so_am")):
@@ -148,6 +149,8 @@ def dat(f, ten, alpha=1.0, dx=0, dy=0, sc=1.0, sx=None):
 
 # ---------- doc canh goc ----------
 def loc(clip, extra=""):
+    if DA.GOC and clip.startswith(DA.GOC):
+        return extra or "null"
     f = DA.MAU + ("," + SANG_THEM if clip in DA.SANG else "")
     return f + ("," + extra if extra else "")
 
@@ -183,14 +186,26 @@ def zoom(img, z, cx, cy):
 
 def nguon_canh(m, n):
     """khung goc (uint8) cho muc v/h: noi cac canh, chia deu thoi luong, zoom muot"""
-    cs = m["canh"]; k = len(cs); per = [n // k + (1 if i < n % k else 0) for i in range(k)]
+    cs = m["canh"]
+    # canh co "ra" (phan tu thu 8): so khung co dinh = (ra - vao) / toc; cac canh con lai chia deu phan con lai
+    co_dinh = {i: max(1, round((c[7] - c[1]) / c[2] * DA.FPS)) for i, c in enumerate(cs) if c[0] not in ("anh", "the") and len(c) > 7}
+    con = n - sum(co_dinh.values()); tu_do = [i for i in range(len(cs)) if i not in co_dinh]; k = max(1, len(tu_do))
+    if con < 0 or (con > 0 and not tu_do):  # khong du cho: quay ve chia deu
+        co_dinh = {}; con = n; tu_do = list(range(len(cs))); k = len(cs)
+    per = [co_dinh[i] if i in co_dinh else con // k + (1 if tu_do.index(i) < con % k else 0) for i in range(len(cs))]
     for c, nn in zip(cs, per):
-        if c[0] == "anh":
+        if c[0] == "the":  # ("the", tep.mov, clip nen, vao): the do hoa tren nen mo, chen giua cac canh
+            the = doc_mov(DA.duong(c[1]), nn)
+            for i, g in enumerate(doc_clip(c[2], c[3], 1.0, nn)):
+                f = nen_the(g, i / DA.FPS); fr = next(the, None)
+                if fr is not None: dan_mov(f, fr)
+                yield np.clip(f, 0, 255).astype(np.uint8)
+        elif c[0] == "anh":
             _, clip, t, z0, z1, cx, cy = c; g = doc_anh(clip, t)
             for i in range(nn):
                 yield zoom(g, z0 + (z1 - z0) * ease(i / max(1, nn - 1)), cx, cy)
         else:
-            clip, vao, toc, z0, z1, cx, cy = c
+            clip, vao, toc, z0, z1, cx, cy = c[:7]
             for i, g in enumerate(doc_clip(clip, vao, toc, nn)):
                 yield zoom(g, z0 + (z1 - z0) * ease(i / max(1, nn - 1)), cx, cy)
 
@@ -296,8 +311,8 @@ def ve_pd(f, m, t):
 
 # ---------- chu khoa (ba lop, ve san bang do_hoa.py) ----------
 def ve_khoa(f, m, t, D, hook=False):
-    i = m["id"]; a0 = 0.08 if hook else 0.25; vx, vy = m.get("vi", (0, 0)); ket = D - (0.12 if hook else 0.3)
-    if not hook: ket = min(ket, a0 + 5.2)
+    i = m["id"]; a0 = 0.08 if hook else float(m.get("khoa_tu") or 0.25); vx, vy = m.get("vi", (0, 0)); ket = D - (0.12 if hook else 0.3)
+    if not hook: ket = min(ket, a0 + float(m.get("khoa_giay") or 5.2))  # khoa_giay: chu khoa tat som (vd truoc cu cat sang canh co mat nguoi)
     ra_a = 1 - ease(doan(t, ket - 0.25, ket))
     if t < a0 or ra_a <= 0: return
     if f"k_{i}_chu" not in DA.LOP: return  # chua ve chu khoa: chay do-hoa

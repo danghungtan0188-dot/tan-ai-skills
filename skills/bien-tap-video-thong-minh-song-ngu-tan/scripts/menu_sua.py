@@ -50,6 +50,12 @@ def nhan_canh(dong: list[dict], g: list[int], pd: dict) -> list[str]:
     return ra
 
 
+CHON = {"thu_muc_clip": "thu_muc", "logo": "anh", "the_mo": "thu_muc", "chu_the_mo": "mov", "the_ket": "thu_muc",
+        "nhac": "nhac", "thu_muc_giong": "thu_muc"}
+LOC_TEP = {"anh": [("Ảnh PNG", "*.png"), ("Tất cả", "*.*")], "mov": [("Video .mov", "*.mov"), ("Tất cả", "*.*")],
+           "nhac": [("Nhạc", "*.mp3 *.wav *.m4a"), ("Tất cả", "*.*")]}
+
+
 class ChinhSua:
     def __init__(self, menu, du_an: Path):
         import tkinter as tk
@@ -80,6 +86,7 @@ class ChinhSua:
         self.so.pack(fill="both", expand=True, padx=10, pady=(8, 0))
         self._trang_canh()
         self._trang_loi()
+        self._trang_chung()
 
         # --- thanh duoi
         duoi = tk.Frame(w, bg=NEN)
@@ -100,21 +107,27 @@ class ChinhSua:
         if self.nhom:
             self.chon_canh(0, 0)
         self.ve_cau()
+        self._ve_chung()
 
     # ---------- du lieu
     def nap(self):
         self.dong = sua.doc_dong(self.x)
         self.pd = sua.doc_loi(self.x)
+        self.chung = sua.doc_chung(self.x)
         self.moc = self.x.stat().st_mtime
         self.nhom = sua.nhom(self.dong)
+        self.nap_clip()
+        self.bo_chu, self.kieu_banner = bang._ds_kieu()
+
+    def nap_clip(self):
         try:
-            chung = bang.doc(self.x)["chung"]
-            tm = Path(chung.get("thu_muc_clip") or "clip")
+            tm = Path(self.chung.get("thu_muc_clip") or "clip")
             tm = tm if tm.is_absolute() else self.du_an / tm
             self.clips = sorted({p.stem for p in tm.iterdir() if p.suffix.lower() in (".mp4", ".mov", ".mxf", ".mts", ".jpg", ".png")}) if tm.is_dir() else []
         except OSError:
             self.clips = []
-        self.bo_chu, self.kieu_banner = bang._ds_kieu()
+        if "clip" in getattr(self, "o", {}):
+            self.o["clip"].configure(values=self.clips)
 
     def bao(self, s: str, mau=XANH_LA):
         self.tt.configure(text=s, fg=mau)
@@ -322,6 +335,53 @@ class ChinhSua:
         self.dong = sua.xoa(self.dong, c, j or None)
         self._sau_doi(max(0, c - (0 if j else 1)) if self.dong else 0)
 
+    # ---------- trang Chung
+    def _trang_chung(self):
+        """Ca video dung chung: thu muc clip, logo, the mo/ket, nhac, giong, ten file ra. Nut Chon mo hop chon."""
+        tk, ttk = self.tk, self.ttk
+        f = tk.Frame(self.so, bg="white", padx=14, pady=10)
+        self.so.add(f, text="  ⚙  Chung  ")
+        tk.Label(f, text="Điền một lần cho cả video. Bấm 📂 Chọn để chọn thư mục / file thay vì gõ đường dẫn.",
+                 bg="white", fg=XANH_DAM, font=(F, 11, "bold"), anchor="w").grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 8))
+        self.bien_chung: dict = {}
+        for r, (k, ten, goi_y) in enumerate(bang.CHUNG, start=1):
+            tk.Label(f, text=ten, bg="white", font=(F, 10, "bold"), anchor="w", width=15).grid(row=r, column=0, sticky="w", pady=1)
+            v = tk.StringVar()
+            v.trace_add("write", lambda *_: self._doi())
+            if k == "giong":
+                o = ttk.Combobox(f, textvariable=v, values=bang.GIONG_DS, width=58)
+            else:
+                o = ttk.Entry(f, textvariable=v, width=60)
+            o.grid(row=r, column=1, sticky="w", padx=6)
+            if k in CHON:
+                ttk.Button(f, text="📂 Chọn", command=lambda k=k: self._chon_tep(k)).grid(row=r, column=2, padx=2)
+            tk.Label(f, text=goi_y, bg="white", fg=XAM, font=(F, 9), anchor="w").grid(row=r, column=3, sticky="w", padx=6)
+            self.bien_chung[k] = v
+
+    def _ve_chung(self):
+        self._dang_nap = True
+        for k, v in self.bien_chung.items():
+            v.set(str(self.chung.get(k) or ""))
+        self._dang_nap = False
+
+    def _chon_tep(self, k: str):
+        from tkinter import filedialog
+        kieu = CHON[k]
+        cu = self.bien_chung[k].get()
+        dau = Path(cu) if cu and Path(cu).is_absolute() else self.du_an
+        dau = dau if dau.is_dir() else dau.parent
+        tieu_de = dict((a, b) for a, b, _ in bang.CHUNG)[k]
+        if kieu == "thu_muc":
+            p = filedialog.askdirectory(parent=self.w, initialdir=str(dau), title=tieu_de)
+        else:
+            p = filedialog.askopenfilename(parent=self.w, initialdir=str(dau), title=tieu_de,
+                                           filetypes=LOC_TEP.get(kieu, [("Tất cả", "*.*")]))
+        if p:
+            self.bien_chung[k].set(p)
+
+    def _doc_o_chung(self) -> dict:
+        return {k: v.get().strip() for k, v in self.bien_chung.items()}
+
     # ---------- trang Loi doc
     def _trang_loi(self):
         tk, ttk = self.tk, self.ttk
@@ -436,18 +496,22 @@ class ChinhSua:
                                        parent=self.w):
                 return False
         try:
-            sua.luu(self.x, self.dong, self.pd)
+            chung = self._doc_o_chung()
+            sua.luu(self.x, self.dong, self.pd, chung)
         except (RuntimeError, OSError) as e:
             self.bao(f"⚠ {e}", DO)
             return False
         self.moc = self.x.stat().st_mtime
         self.ban = False
-        loi = []
+        if chung != {k: str(self.chung.get(k) or "") for k in chung}:  # doi thu muc clip -> nap lai o chon clip
+            self.chung = chung
+            self.nap_clip()
+        loi = sua.loi_chung(self.x)
         if self.chon:
             ma = str(self.dong[self.nhom[self.chon[0]][0]].get("id"))
-            loi = sua.loi_cua_canh(self.x, ma)
+            loi += sua.loi_cua_canh(self.x, ma)
         if loi:
-            self.bao("Đã lưu, nhưng cảnh này còn lỗi:\n" + "\n".join(loi[:3]), DO)
+            self.bao("Đã lưu, nhưng còn lỗi:\n" + "\n".join(loi[:3]), DO)
         else:
             self.bao("✓ Đã lưu vào Excel." + (f" Cảnh {ma} không có lỗi." if self.chon else ""), XANH_LA)
         self.menu._hen_lam_moi(50)
