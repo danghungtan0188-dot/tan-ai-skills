@@ -98,10 +98,30 @@ class TestKiem(unittest.TestCase):
         (self.goc / "media" / "giong").mkdir(parents=True)
         for n in PD:
             (self.goc / "media" / "giong" / f"doan-{n:02d}.wav").write_bytes(b"x")
+        for d in ("dh/kl/mo-laser2", "dh/kl/ket"):
+            (self.goc / d).mkdir(parents=True)
+        for f in ("dh/lop/logo-mau.png", "dh/bo-chu-mo/chu-que-huong.mov"):
+            (self.goc / f).parent.mkdir(parents=True, exist_ok=True)
+            (self.goc / f).write_bytes(b"x")
         self.cfg = {"chung": {"thu_muc_clip": "clip"}, "pd": dict(PD), "muc": [dict(m) for m in MUC_CU]}
 
     def tearDown(self):
         self._tmp.cleanup()
+
+    def test_thieu_logo_the_mo_ket_nhac_o_trang_chung(self):
+        """Tap duot 26/12: du an moi tro toi dh/kl/mo-laser2... khong co -> Kiem phai bao, khong de toi luc dung moi do."""
+        import shutil
+        shutil.rmtree(self.goc / "dh")
+        self.cfg["chung"]["nhac"] = "media/nhac/khong-co.mp3"
+        loi = [x for x in bang.kiem(self.cfg, self.goc) if x.startswith("Chung")]
+        for o in ("Logo", "Thẻ mở", "Chữ thẻ mở", "Thẻ kết", "Nhạc nền"):
+            self.assertTrue(any(o in x and "trang Chung" in x for x in loi), (o, loi))
+
+    def test_khong_co_canh_mo_ket_thi_khong_doi_the(self):
+        import shutil
+        shutil.rmtree(self.goc / "dh" / "kl")
+        self.cfg["muc"] = [m for m in self.cfg["muc"] if m["loai"] not in ("i", "l")]
+        self.assertEqual([x for x in bang.kiem(self.cfg, self.goc) if x.startswith("Chung")], [])
 
     def test_du_an_dung_khong_loi(self):
         self.assertEqual(bang.kiem(self.cfg, self.goc), [])
@@ -164,6 +184,28 @@ class TestLenh(unittest.TestCase):
 
     def tearDown(self):
         self._tmp.cleanup()
+
+    def test_tao_lay_logo_the_nhac_tu_du_an_truoc(self):
+        """Tap duot 26/12: du an moi phai dung ngay logo, the mo/ket, nhac cua du an truoc (cung thu muc cha),
+        khong chep (~630 MB) ma ghi duong dan day du vao trang Chung."""
+        with tempfile.TemporaryDirectory() as t:
+            cha = Path(t)
+            truoc = cha / "truoc"
+            for d in ("dh/kl/mo-laser2", "dh/kl/ket", "media/nhac"):
+                (truoc / d).mkdir(parents=True)
+            for f in ("dh/lop/logo-mau.png", "dh/bo-chu-mo/chu-que-huong.mov", "media/nhac/nen.mp3"):
+                (truoc / f).parent.mkdir(parents=True, exist_ok=True)
+                (truoc / f).write_bytes(b"x")
+            self.assertEqual(self.k.main(["tao", str(cha / "moi")]), 0)
+            c = bang.doc(cha / "moi" / "du-an.xlsx")["chung"]
+            for k, f in (("logo", "dh/lop/logo-mau.png"), ("the_mo", "dh/kl/mo-laser2"), ("the_ket", "dh/kl/ket"),
+                         ("chu_the_mo", "dh/bo-chu-mo/chu-que-huong.mov"), ("nhac", "media/nhac/nen.mp3")):
+                self.assertEqual(Path(c[k]).resolve(), (truoc / f).resolve(), k)
+
+    def test_tao_chay_thu_khong_ghi_gi(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(self.k.main(["tao", str(Path(t) / "moi"), "--xem"]), 0)
+            self.assertEqual(list(Path(t).iterdir()), [])
 
     def test_tao_khong_ghi_de(self):
         self.assertEqual(self.k.main(["tao", str(self.goc)]), 0)
@@ -368,6 +410,8 @@ class TestSuaExcel(unittest.TestCase):
         self.assertEqual(self.doi.canh_can_dung(L, da), [])
         L = self._lich([dict(m, t0=9.5)])  # canh truoc dai ra: canh nay chi doi vi tri, hinh giong het
         self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [])
+        L = self._lich([dict(m, dong=m.get("dong", 5) + 3)])  # tap duot 26/12: xoa 1 dong o tren -> so dong doi
+        self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [])
         L = self._lich([dict(m, canh=[["C0001", 2, 1, 1, 1.1, .5, .5]])])
         self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [("v1", "đã sửa")])
         L = self._lich([m], pd={"1": "Câu một đã sửa."})
@@ -454,6 +498,18 @@ class TestSuaBangNut(unittest.TestCase):
         self.assertEqual(self.sua.gia_tri("cau", "7; 8"), "7;8")
         self.assertEqual(self.sua.gia_tri("cau", "3"), 3)
         self.assertIsNone(self.sua.gia_tri("clip", "  "))
+
+    def test_luu_trang_chung(self):
+        c = self.sua.doc_chung(self.x)
+        c["thu_muc_clip"] = "D:/clip moi"
+        c["file_ra"] = "tap-duot.mp4"
+        c["nhac"] = ""
+        self.sua.luu(self.x, chung=c)
+        moi = bang.doc(self.x)["chung"]
+        self.assertEqual(moi["thu_muc_clip"], "D:/clip moi")
+        self.assertEqual(moi["file_ra"], "tap-duot.mp4")
+        self.assertEqual(moi["nhac"], "")
+        self.assertEqual(len(bang.doc(self.x)["muc"]), len(MUC_CU))  # canh khong bi dong toi
 
     def test_hoan_tac_lay_lai_ban_truoc(self):
         truoc = self.x.read_bytes()

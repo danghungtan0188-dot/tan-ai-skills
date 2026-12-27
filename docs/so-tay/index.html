@@ -84,9 +84,9 @@
 <section id="moi">
   <h2>2. Làm video mới</h2>
   <ol class="buoc">
-    <li>Bấm <span class="nut">1. Tạo dự án mới</span> sau khi chọn một thư mục trống (ví dụ <code>kenh\du-an\le-hoi-xa</code>). Máy tạo sẵn <code>du-an.xlsx</code> và các thư mục <code>clip</code>, <code>media\giong</code>, <code>media\nhac</code>, <code>dh</code>, <code>ra</code>. Bấm lại trên dự án đã có thì máy <b>giữ nguyên</b> file, không ghi đè.</li>
-    <li>Chép clip thô vào thư mục <code>clip</code> (hoặc ghi đường dẫn thư mục clip ở trang Chung). Chép nhạc nền có giấy phép vào <code>media\nhac</code>.</li>
-    <li>Bấm <span class="nut">2. Mở Excel</span>. Điền trang <b>Chung</b> (một lần), <b>Lời đọc</b> (mỗi câu một dòng), <b>Cảnh</b> (mỗi dòng một cảnh). Xem mục <a href="#excel">3. Điền Excel</a>. Lưu file (Ctrl+S).</li>
+    <li>Bấm <span class="nut">1. Tạo dự án mới</span> sau khi chọn một thư mục trống (ví dụ <code>kenh\du-an\le-hoi-xa</code>). Máy tạo sẵn <code>du-an.xlsx</code> và các thư mục <code>clip</code>, <code>media\giong</code>, <code>media\nhac</code>, <code>dh</code>, <code>ra</code>. Bấm lại trên dự án đã có thì máy <b>giữ nguyên</b> file, không ghi đè. Máy <b>tự điền</b> đường dẫn logo, thẻ mở, thẻ kết, chữ thẻ mở, nhạc nền lấy từ dự án gần nhất cùng thư mục <code>kenh\du-an</code> (không chép file).</li>
+    <li>Chép clip thô vào thư mục <code>clip</code>, hoặc bấm <span class="nut" style="background:#1F3A5F;color:#fff">✎ CHỈNH SỬA</span> → thẻ <b>⚙ Chung</b> → <span class="nut">📂 Chọn</span> cạnh <b>Thư mục clip</b> để chọn thư mục đang có clip. Muốn nhạc khác thì chọn ở ô <b>Nhạc nền</b> (nhạc có giấy phép).</li>
+    <li>Điền lời đọc và cảnh: dễ nhất là trong <span class="nut" style="background:#1F3A5F;color:#fff">✎ CHỈNH SỬA</span> (xem <a href="#chinh-sua">Sửa bằng nút</a>). Hoặc bấm <span class="nut">2. Mở Excel</span>, điền trang <b>Chung</b> (một lần), <b>Lời đọc</b> (mỗi câu một dòng), <b>Cảnh</b> (mỗi dòng một cảnh), xem mục <a href="#excel">3. Điền Excel</a>, lưu file (Ctrl+S).</li>
     <li>Bấm <span class="nut">3. Kiểm Excel</span>. Có lỗi thì máy in dòng <b style="color:#B42318">LỖI</b> màu đỏ, chỉ đúng cảnh và dòng Excel. Sửa, lưu, bấm lại đến khi thấy <b>ĐẠT</b>.</li>
     <li>Bấm <span class="nut do">▶ LÀM HẾT</span>. Máy đọc giọng, tính giây, vẽ đồ họa, dựng từng cảnh, trộn tiếng, rồi xuất video ra <b>Desktop</b> với tên trùng tên thư mục dự án (ví dụ <code>le-hoi-xa.mp4</code>).</li>
     <li>Bấm <span class="nut">Mở video</span> để xem. Muốn sửa thì xem mục <a href="#sua">4. Sửa video</a>.</li>
@@ -174,6 +174,8 @@
   </ol>
   <img src="anh/chinh-sua-loi-doc.png" alt="Sửa lời đọc">
   <div class="chu-anh">Thẻ <b>Lời đọc</b>: bấm câu, sửa chữ, xem số chữ, số giây ước tính và cảnh nào đang dùng câu đó. <span class="nut">＋ Thêm câu</span>, <span class="nut">🗑 Xóa câu</span>.</div>
+  <img src="anh/chinh-sua-chung.png" alt="Thẻ Chung">
+  <div class="chu-anh">Thẻ <b>⚙ Chung</b>: thư mục clip, logo, thẻ mở/kết, nhạc nền, giọng đọc, tên file ra. Bấm <span class="nut">📂 Chọn</span> để chọn thư mục hoặc file thay vì gõ. Lưu xong máy báo ngay nếu ô nào trỏ tới file không có.</div>
   <div class="meo"><b>Sửa nhầm?</b> Mỗi lần Lưu, máy cất bản cũ vào <code>ra\sao-luu</code> (giữ 30 bản). Bấm <span class="nut">↶ Hoàn tác</span> để lấy lại bản trước, bấm tiếp để lùi thêm. Đang mở Excel cùng lúc thì máy báo “File du-an.xlsx đang mở trong Excel/WPS”: lưu, đóng Excel rồi bấm Lưu lại.</div>
   <table>
     <tr><th>Anh sửa</th><th>Máy tự làm lại</th></tr>
@@ -243,6 +245,9 @@
     <tr><td>Không có cảnh … (xem cột Mã trong trang Cảnh)</td><td>Mã gõ trong ô nút 7/8 không có trong Excel. Gõ đúng mã.</td></tr>
     <tr><td>Xem khung: gõ cảnh:giây, ví dụ v1:2.5</td><td>Gõ đúng dạng <code>v1:2.5</code>.</td></tr>
     <tr><td>không đọc được khung nào (thiếu clip, thẻ mở/kết hoặc sai đường dẫn trong trang Chung)</td><td>Kiểm tên clip và các đường dẫn ở trang Chung.</td></tr>
+    <tr><td>CHƯA ĐỌC GIỌNG / còn chữ số / chữ viết tắt / ký hiệu / vế dài</td><td>Lời đọc còn chỗ máy dễ đọc sai. Sửa câu đó ở trang <b>Lời đọc</b> (ví dụ <code>15/15</code> thành “mười lăm trên mười lăm”), hoặc tạo file <code>cach-doc.txt</code> trong thư mục dự án, mỗi dòng một từ: <code>OCOP = ô cốp</code>. Số, ngày, phần trăm và chữ viết tắt quen thuộc thì máy tự đổi.</td></tr>
+    <tr><td>KHÔNG DỰNG / LẶP / GIỐNG HÌNH / RUNG / NGẮN</td><td>Máy soi thấy cảnh lặp, rung hoặc clip hết sớm. Mở ảnh <code>thu\soi-canh.jpg</code> trong dự án để xem, rồi đổi clip hoặc đổi giây Vào của cảnh đó và bấm Dựng lại.</td></tr>
+    <tr><td>Chung: không thấy Logo / Thẻ mở / Chữ thẻ mở / Thẻ kết / Nhạc nền</td><td>Ô đó ở trang <b>Chung</b> trỏ tới file không có. Khi bấm <b>1. Tạo dự án mới</b>, máy tự điền đường dẫn tới logo, thẻ mở/kết, nhạc của dự án gần nhất cùng thư mục (không chép file). Dự án đầu tiên hoặc dự án trước đã bị xóa: dán đường dẫn đầy đủ, ví dụ <code>D:\GitHub\att-news\kenh\du-an\tri-an-thuong-binh-vingroup\dh\kl\mo-laser2</code>, hoặc chép thư mục <code>dh</code> của dự án cũ sang.</td></tr>
     <tr><td>Gõ cảnh:giây vào ô bên phải, ví dụ v1:2.5</td><td>Nút Xem khung cần biết cảnh nào, giây thứ mấy: gõ như <code>v1:2.5</code> vào ô cạnh nút rồi bấm lại.</td></tr>
     <tr><td>File du-an.xlsx đang mở trong Excel/WPS -> lưu và đóng file đó rồi bấm Lưu lại</td><td>Cửa sổ Chỉnh sửa và Excel không ghi cùng lúc được. Lưu, đóng file trong Excel/WPS, rồi bấm Lưu lại.</td></tr>
     <tr><td>phải là số / phải là số nguyên</td><td>Ô đó chỉ nhận số (ví dụ 1.5 hoặc 1,5). Sửa ô có ⚠ rồi bấm Lưu.</td></tr>

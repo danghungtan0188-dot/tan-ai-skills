@@ -82,10 +82,11 @@ def _moc(p: Path) -> float | None:
     return round(p.stat().st_mtime, 2) if p.exists() else None
 
 
-def van_tay(m: dict, L: dict, da) -> str:
-    """Moi thu ma hinh cua canh phu thuoc: dong Excel (tru t0), chu cac cau, muc Chung lien quan, file do hoa, giong."""
+def van_tay(m: dict, L: dict, da, bo: tuple = ("t0", "dong")) -> str:
+    """Moi thu ma hinh cua canh phu thuoc: dong Excel (tru t0 = vi tri trong video, dong = so dong Excel: xoa/them
+    dong o tren lam so dong doi ma hinh giong het), chu cac cau, muc Chung lien quan, file do hoa, giong."""
     from . import hinh
-    mm = {k: v for k, v in m.items() if k != "t0"}
+    mm = {k: v for k, v in m.items() if k not in bo}
     files = sorted(da.DH.glob(f"lop/k_{m['id']}_*.png"))
     if m.get("banner") or m.get("ban_tep"):
         files.append(hinh.tep_banner(m))
@@ -106,7 +107,8 @@ def canh_can_dung(L: dict, da) -> list[tuple[str, str]]:
         vt = da.RA / f"{m['id']}.van-tay"
         if not mp4.exists():
             ra.append((m["id"], "chưa có"))
-        elif vt.exists() and vt.read_text(encoding="utf-8") != van_tay(m, L, da):
+        # van tay cu (truoc 26/12) con tinh ca so dong Excel: van nhan, khong dung lai ca video
+        elif vt.exists() and vt.read_text(encoding="utf-8") not in (van_tay(m, L, da), van_tay(m, L, da, ("t0",))):
             ra.append((m["id"], "đã sửa"))
     return ra
 

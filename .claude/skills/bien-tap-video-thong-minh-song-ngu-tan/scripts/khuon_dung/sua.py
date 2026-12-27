@@ -176,7 +176,12 @@ def sao_luu(x: Path) -> Path:
     return p
 
 
-def luu(x: Path, dong: list[dict] | None = None, loi: dict[int, str] | None = None) -> Path:
+def doc_chung(x: Path) -> dict[str, str]:
+    return bang.doc(x)["chung"]
+
+
+def luu(x: Path, dong: list[dict] | None = None, loi: dict[int, str] | None = None,
+        chung: dict[str, str] | None = None) -> Path:
     """Ghi gia tri vao du-an.xlsx (giu giao dien). Tra file sao luu ban truoc."""
     from openpyxl import load_workbook
     _kiem_mo(x)
@@ -198,6 +203,13 @@ def luu(x: Path, dong: list[dict] | None = None, loi: dict[int, str] | None = No
             if ws.cell(r, 3).value is None:  # dong moi ngoai vung mau: them cong thuc dem chu / giay
                 ws.cell(r, 3).value = f'=IF(B{r}="","",LEN(TRIM(B{r}))-LEN(SUBSTITUTE(TRIM(B{r})," ",""))+1)'
                 ws.cell(r, 4).value = f'=IF(B{r}="","",ROUND(C{r}/3.7,1))'
+    if chung is not None:  # trang Chung: cot B = gia tri, cot D (an) = khoa
+        ws = wb["Chung"]
+        for r in range(2, ws.max_row + 1):
+            k = ws.cell(r, 4).value
+            if k in chung:
+                v = str(chung[k] or "").strip()
+                ws.cell(r, 2).value = v or None
     wb.save(x)
     return bk
 
@@ -217,3 +229,8 @@ def loi_cua_canh(x: Path, ma: str) -> list[str]:
     """Loi Kiem Excel cua mot canh (bo loi 'thieu giong': Lam het tu doc)."""
     cfg = bang.doc(x)
     return [m for m in bang.kiem(cfg, x.parent) if "thiếu giọng" not in m and (f"cảnh {ma} " in m or m.startswith(f"{ma}:"))]
+
+
+def loi_chung(x: Path) -> list[str]:
+    """Loi Kiem cua trang Chung (logo, the mo/ket, nhac... khong thay)."""
+    return [m for m in bang.kiem(bang.doc(x), x.parent) if m.startswith("Chung")]

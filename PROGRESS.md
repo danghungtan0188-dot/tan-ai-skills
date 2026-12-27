@@ -12,6 +12,7 @@ Cập nhật: 2026-11-20. Đầu mỗi phiên đọc file này; cuối phiên ("
   25/10) **xanh**. Xem lại bằng `gh run list --workflow test.yml`.
 
 ## Đã làm gần đây
+- 27/12: **Soi cảnh và chuẩn hóa kịch bản trước khi dựng** (att-news#83): `khuon.py soi` dò cảnh lặp, rung, clip hết sớm, còn lỗi thì `dung` từ chối; `chuan_loi.py` đổi số, ngày, viết tắt thành chữ trước khi đọc giọng; quy trình `references/quy-trinh-ky-tung-khau.md`; thẻ ⚙ Chung trong cửa sổ Chỉnh sửa. Bộ kiểm att-news: 1.116 bài, 1.114 đạt, 1 bỏ qua, 1 lỗi đồng bộ skill (đã đạt sau khi gộp). **Chưa làm:** đọc thử giọng Bình Phan qua `scripts/doc_giong_nhe.py` (chờ sửa máy).
 - 21/12: **44 emoji tự chuyển động Google Noto** (CC BY 4.0, phải ghi nguồn; đã đọc điều khoản trên trang chính thức) gọi `dong-<tên>` trong `sticker.py`: tải bằng `tai_sticker.py --noto` (13 MB, không lên git), Pillow tách khung 25 hình/giây, emoji bắt đầu từ khung đầu đúng lúc hiện; bảng `bang-dong.jpg`. 10 test (thử phá 4 kiểu: test bắt được). **Chuyển cảnh gpufx: đã tải ffmpeg-gpufx (81 MB, SHA khớp) nhưng Windows Smart App Control chặn chạy (mã 0xC0E90002)**, chờ người dùng chọn cách (xem references/chuyen-canh-gpufx.md).
 - 20/12: **64 sticker emoji động** (`skills/hieu-ung-video/scripts/sticker.py`): Microsoft Fluent Emoji, giấy phép MIT (đã đọc LICENSE gốc, ghim commit 1ffb34c), mỗi emoji có bản 3D PNG + phẳng SVG (2,2 MB). 6 kiểu: bật, nảy, trôi, lắc, xoay, tĩnh; nhiều sticker một lần render, `--xem`. `tai_sticker.py` tải lại có kiểm an toàn (PNG đúng định dạng, SVG không có mã chạy hay liên kết ngoài). 6 test, có render thật (thử phá vị trí và giờ: test bắt được). Sổ tài nguyên lên 453 mục. Chưa dùng trên video thật; chưa có Lottie.
 - 20/12: **20 kiểu phụ đề** (`skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phu_de_kieu.py`, ASS/libass): bản tin, hộp tối, karaoke, tô từ, bút dạ quang, nảy từ, từng chữ, một chữ to, neon… từ JSON whisper hoặc SRT; 2 dòng tối đa, chia đều câu (không chữ mồ côi), khung dọc chữ to + đẩy khỏi vùng nút bấm; `--video` đốt vào video. 11 test (có render thật kiểm chữ trong khung, test được thử phá để chắc bắt lỗi). Sổ tài nguyên lên 389 mục. Chưa dùng trên video thật.
@@ -38,6 +39,7 @@ Cập nhật: 2026-11-20. Đầu mỗi phiên đọc file này; cuối phiên ("
 ## Lỗi và việc còn tồn
 
 - **Máy hay sập khi chạy nặng** — luôn chạy một việc nặng một lúc, ffmpeg 2 luồng, Remotion 1 luồng. RAM chưa được kiểm tra lần nào.
+  27/12/2026: Windows ghi 28 lần tắt ngang trong 14 ngày, có lần lúc không chạy việc nặng, nghi phần cứng; chờ đem kiểm tra. Bộ kiểm chạy từng file một, 2 nhân, có nghỉ thì không tắt (thử 1 lần).
 - `remotion.exe` bị Windows chặn → `OffthreadVideo` lỗi; mẫu mới dùng `Video` của `@remotion/media`.
 - VieNeu-TTS đọc sai vài từ ("ủy", "Hữu"); số phải viết thành chữ.
 - Media nặng của `remotion-studio` (`giong.wav`, `nguon.mp4`) chỉ có trên máy, không có trên GitHub.

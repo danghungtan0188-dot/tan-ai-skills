@@ -31,7 +31,7 @@ COT = [
     ("cy", "Tâm dọc", "0..1"),
     ("anh", "Ảnh tĩnh", "có = lấy 1 khung làm ảnh rồi zoom chậm"),
     ("dai", "Dài (giây)", "cho mo-nhanh, the-mo, ket"),
-    ("ra", "Ra (giây)", "tiếng thật: giây kết thúc trong clip"),
+    ("ra", "Ra (giây)", "tiếng thật: giây kết thúc trong clip; cảnh thường: dừng cảnh ở giây này (đoạn sạch ngắn), các cảnh còn lại chia phần thời gian còn lại"),
     ("k_tay", "Chữ tay", "dòng chữ viết tay trên chữ lớn"),
     ("k_lon", "Chữ lớn", "chữ đỏ lớn mép dưới"),
     ("k_vien", "Chữ viền", "nhãn vàng dưới chữ lớn"),
@@ -58,6 +58,9 @@ CHUNG = [
     ("the_ket", "Thẻ kết", "thư mục khung hình KetLaser kết"),
     ("nhac", "Nhạc nền", "mp3/wav có giấy phép"),
     ("clip_sang", "Clip sáng thêm", "clip trong nhà cần sáng thêm, ngăn bằng ;"),
+    ("clip_goc", "Clip giữ màu gốc", "đầu tên clip không chỉnh màu (flycam_), ngăn bằng ;"),
+    ("clip_cam", "Clip tắt tiếng nền", "đầu tên clip có nhạc/giọng cũ, không lấy tiếng nền (canh_;flycam_)"),
+    ("tieng_do_hoa", "Tiếng đồ họa", "tắt = không có tiếng vút/pop khi thẻ, chữ hiện"),
     ("ten_giu", "Tên giữ liền", "tên riêng không xuống dòng giữa chừng, ngăn bằng ;"),
     ("so_am", "Số âm", "số đọc dài: 400=2; 23/12=6 (canh chữ chạy theo giọng)"),
     ("mau", "Màu", "công thức trong tai-nguyen/lut (mặc định ban-tin+am)"),
@@ -130,8 +133,9 @@ def _dong_canh(m: dict) -> list[dict]:
             _, clip, t, z0, z1, cx, cy = c
             dd.update(clip=clip, vao=t, z0=z0, z1=z1, cx=cx, cy=cy, anh="có")
         else:
-            clip, vao, toc, z0, z1, cx, cy = c
+            clip, vao, toc, z0, z1, cx, cy = c[:7]
             dd.update(clip=clip, vao=vao, toc=toc, z0=z0, z1=z1, cx=cx, cy=cy)
+            if len(c) > 7: dd["ra"] = c[7]  # canh dung dung den giay nay trong clip (doan sach ngan)
         if i:
             ra.append(dd)
     return ra
@@ -400,8 +404,35 @@ def ghi(p: Path, cfg: dict) -> None:
     wb.save(p)
 
 
+TAI_SAN = (  # (khoa trang Chung, file trong du an, can khi co canh loai...)  None = luon can
+    ("logo", "dh/lop/logo-mau.png", None),
+    ("the_mo", "dh/kl/mo-laser2", "i"),
+    ("chu_the_mo", "dh/bo-chu-mo/chu-que-huong.mov", "i"),
+    ("the_ket", "dh/kl/ket", "l"),
+)
+
+
+def tai_san_truoc(du_an: Path) -> dict:
+    """Logo, the mo/ket, chu the mo, nhac cua du an gan nhat cung thu muc cha (co logo kenh).
+    Tra duong dan day du -- khong chep (~630 MB moi du an)."""
+    cha = du_an.resolve().parent
+    if not cha.is_dir():
+        return {}
+    ung = [d for d in cha.iterdir() if d.is_dir() and d.resolve() != du_an.resolve()
+           and (d / "dh" / "lop" / "logo-mau.png").exists()]
+    ra = {}
+    if ung:
+        truoc = max(ung, key=lambda d: d.stat().st_mtime)
+        ra = {k: str((truoc / f).resolve()) for k, f, _ in TAI_SAN if (truoc / f).exists()}
+    nhac = [f for d in cha.iterdir() if d.is_dir() and d.resolve() != du_an.resolve()
+            for f in (d / "media" / "nhac").glob("*") if f.suffix.lower() in (".mp3", ".wav", ".m4a")]
+    if nhac:
+        ra["nhac"] = str(max(nhac, key=lambda f: f.stat().st_mtime).resolve())
+    return ra
+
+
 def tao_mau(p: Path) -> None:
-    ghi(p, {"chung": VI_DU_CHUNG, "pd": VI_DU_PD, "muc": VI_DU_MUC})
+    ghi(p, {"chung": {**VI_DU_CHUNG, **tai_san_truoc(p.parent)}, "pd": VI_DU_PD, "muc": VI_DU_MUC})
 
 
 # ---------- doc ----------
@@ -437,7 +468,8 @@ def _canh(d: dict):
     z0, z1, cx, cy = _so(d["z0"], 1.0), _so(d["z1"], 1.0), _so(d["cx"], .5), _so(d["cy"], .5)
     if _co(d["anh"]):
         return ("anh", clip, _so(d["vao"], 0.0), z0, z1, cx, cy)
-    return (clip, _so(d["vao"], 0.0), _so(d["toc"], 1.0), z0, z1, cx, cy)
+    c = (clip, _so(d["vao"], 0.0), _so(d["toc"], 1.0), z0, z1, cx, cy)
+    return c + (_so(d["ra"]),) if d.get("ra") not in (None, "") and _chu(d["loai"]).lower() != "tieng-that" else c
 
 
 def _muc(d: dict, canh, so: int) -> dict:
@@ -528,11 +560,25 @@ def kiem(cfg: dict, goc: Path) -> list[str]:
             if not tim_clip(chung, goc, c):
                 loi.append(f"{ten}: không thấy clip {c} trong thư mục clip")
         for c in m.get("canh", []):
-            z0, z1, cx, cy = c[3:]
+            z0, z1, cx, cy = c[3:7]
             if min(z0, z1) < 1:
                 loi.append(f"{ten}: zoom phải ≥ 1 (đang {min(z0, z1)})")
             if not (0 <= cx <= 1 and 0 <= cy <= 1):
                 loi.append(f"{ten}: tâm ngang/dọc phải trong 0..1")
+    loai = {m["loai"] for m in cfg["muc"]}
+    can = [(k, mac) for k, mac, lo in TAI_SAN if lo is None or lo in loai]
+    if "l" in loai and all(m.get("tep") for m in cfg["muc"] if m["loai"] == "l"):
+        can = [x for x in can if x[0] != "the_ket"]  # canh ket nao cung co file rieng
+    if chung.get("nhac"):
+        can.append(("nhac", None))
+    ten_o = {k: h for k, h, _ in CHUNG}
+    for k, mac in can:
+        v = str(chung.get(k) or mac)
+        p = Path(v).expanduser()
+        p = p if p.is_absolute() else goc / p
+        if not p.exists():
+            loi.append(f"Chung: không thấy {ten_o.get(k, k)} ({v}) -> sửa ô {ten_o.get(k, k)} ở trang Chung, "
+                       f"trỏ tới file của dự án trước")
     return loi
 
 
