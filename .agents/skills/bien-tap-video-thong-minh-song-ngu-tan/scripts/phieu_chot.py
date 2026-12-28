@@ -9,6 +9,9 @@ nam trong tai lieu nhung khong gi chan -> nguoi dung phai bat sua nhieu vong. Ph
                                                           # NHAN LENH: dien san phieu tu loi anh + kich ban + du an truoc
                                                           # + mac dinh kenh, ra MOT bang duyet-lan-dau.md cho anh duyet
     python phieu_chot.py tao  kenh/du-an/<ten>            # tao chot.json mau (mac dinh dung luat da chot)
+    python phieu_chot.py mau  kenh/du-an/<ten> --giong G.wav --tieu-de A.jpg --the B.jpg --banner C.jpg --bang-canh D.jpg
+                              --diem 9 --yeu "<cho yeu nhat>" [--xem]    # goi mau gui anh TRUOC khi dung (khong co the: --the khong)
+    python phieu_chot.py duyet-mau kenh/du-an/<ten> "<nguyen van loi anh>"  # anh da nghe, xem mau; doi giong/mau sau do -> duyet lai
     python phieu_chot.py kiem kenh/du-an/<ten>            # truoc khi dung: phieu du muc + nguoi dung da duyet
     python phieu_chot.py nhap kenh/du-an/<ten> NHAP.mp4   # ban nhap nhanh (540p + bang khung) gui anh xem ca nhip phim
     python phieu_chot.py do   kenh/du-an/<ten> BAN.mp4    # do may (video_qa, tieng cam, lap canh, giat hinh) ghi vao phieu
@@ -69,6 +72,10 @@ MUC_MAY_DO = {"do_to", "lap_canh", "tieng_cam", "giat_hinh"}
 CHU_TOI_DA_MOI_PHUT = 3   # chu CapCut: toi da 3 cho trong 60 s bat ky (video 23/12 dat 12, bo 5 moi vua)
 LOAI_CHU = {"capcut", "banner", "the", "chu"}
 NHAN_GIONG_AI = "Giọng đọc trong video được tạo bằng AI."  # Nghi dinh 142/2026, Dieu 18: ghi o mo ta bai dang
+# Goi mau (28/12/2026, video gia co de): dung xong ca phim moi dua nghe giong -> doc lai 24 cau, dung lai 20 canh.
+MUC_MAU = {"giong": "giọng đọc", "tieu_de": "tiêu đề mở", "the": "thẻ đồ họa", "banner": "banner", "bang_canh": "bảng cảnh"}
+MAU_BAT_BUOC = ("giong", "bang_canh")
+GIAY_MAU_GIONG = (10, 30)
 SUA_TOI_DA = 2             # mot cho sua 2 lan chua duoc -> dung, neu nguyen nhan + lua chon, anh quyet (28/12/2026)
 SAI_SO_THOI_LUONG = 0.10   # Popost: lech qua 10% so voi video tham khao / do dai da chot = hong (muc tieu 3%)
 
@@ -101,6 +108,7 @@ def phieu_mau() -> dict:
         "ban_nhap": {"file": "", "nguoi_dung_duyet": False, "gop_y": ""},
         "tham_khao": {"video": "", "thoi_luong": None},
         "muc_diem": DIEM_TOI_THIEU,
+        "mau": {},                  # lenh `mau` / `duyet-mau` tu ghi
         "duyet": {"nguoi_dung": False, "ngay": "", "loi_duyet": ""},
         "sua": [],                  # [{"cho", "loi": [...], "quyet": [...]}] - lenh `sua` / `quyet` tu ghi
         "chua_kiem": None,          # ["giây 40-52: chưa nghe lại vì..."]; [] = không sót gì; bỏ trống là không được giao
@@ -179,6 +187,100 @@ def kiem_phieu(phieu: dict, goc: Path) -> list[str]:
     d = phieu.get("duyet") or {}
     if d.get("nguoi_dung") is not True or _trong(d.get("ngay")) or _trong(d.get("loi_duyet")):
         loi.append("duyet: anh chưa duyệt phiếu (cần nguoi_dung: true, ngay, loi_duyet = nguyên văn lời anh)")
+    return loi + kiem_mau(phieu, goc)
+
+
+def _cau_hinh_mau(phieu: dict, goc: Path) -> dict:
+    """Lua chon ma goi mau dai dien. Doi mot thu la mau cu khong con dung. Giong that su doc nam trong Excel cua khuon."""
+    g = phieu.get("giong") or {}
+    ra = {"giọng": [g.get("ten"), g.get("cong_cu"), g.get("file_mau")],
+          "kiểu chữ": phieu.get("kieu_chu"), "banner": phieu.get("banner")}
+    excel = goc / "du-an.xlsx"  # = khuon.TEN_EXCEL
+    if excel.exists():
+        from khuon_dung import bang
+        chung = bang.doc(excel)["chung"]
+        ra["giọng trong Excel"] = [chung.get(k) or "" for k in ("giong", "giong_them", "thu_muc_giong")]
+    return ra
+
+
+def _do_giay(tep: Path) -> float:
+    if tep.suffix.lower() == ".wav":
+        import wave
+        try:
+            with wave.open(str(tep)) as w:
+                return w.getnframes() / w.getframerate()
+        except (wave.Error, EOFError):
+            pass  # wav dang float: de ffprobe do
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(tep)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        raise ValueError(f"không đo được độ dài {tep.name}") from None
+
+
+def ghi_mau(phieu: dict, goc: Path, tep: dict, diem, yeu: str) -> dict:
+    """Ghi goi mau se gui anh. Goi moi xoa loi duyet cu. Sai -> ValueError, phieu giu nguyen."""
+    ra = {}
+    for muc, ten in MUC_MAU.items():
+        f = tep.get(muc)
+        if str(f) == "khong":
+            if muc in MAU_BAT_BUOC:
+                raise ValueError(f"{ten}: video nào cũng phải có mẫu này")
+            ra[muc] = {"file": "khong"}
+            continue
+        if not f or not Path(f).is_file():
+            raise ValueError(f"{ten}: không thấy file mẫu '{f or ''}' (video không có phần này thì ghi khong)")
+        f = Path(f).resolve()
+        ra[muc] = {"file": f.relative_to(goc.resolve()).as_posix() if f.is_relative_to(goc.resolve()) else f.as_posix(),
+                   "dau_van": dau_van(f)}
+    giong = Path(tep["giong"])
+    giay = _do_giay(giong)
+    if not GIAY_MAU_GIONG[0] <= giay <= GIAY_MAU_GIONG[1]:
+        raise ValueError(f"giọng đọc: mẫu dài {giay:.1f} s, cần {GIAY_MAU_GIONG[0]}–{GIAY_MAU_GIONG[1]} s, đọc từ chính kịch bản này")
+    if isinstance(diem, bool) or not isinstance(diem, (int, float)) or not 0 <= diem <= 10:
+        raise ValueError("diem: phải tự chấm gói mẫu từ 0 đến 10")
+    if _trong(yeu):
+        raise ValueError("yeu: phải nói chỗ yếu nhất cho anh biết trước khi dựng")
+    phieu["mau"] = {"tep": ra, "diem": diem, "yeu": _chuan(yeu), "cau_hinh": _cau_hinh_mau(phieu, goc)}
+    return phieu["mau"]
+
+
+def duyet_mau(phieu: dict, goc: Path, loi_anh: str) -> None:
+    if _trong(loi_anh):
+        raise ValueError("cần nguyên văn lời anh")
+    loi = _lech_mau(phieu, goc)
+    if loi:
+        raise ValueError("; ".join(loi))
+    phieu["mau"]["loi_duyet"] = _chuan(loi_anh)
+
+
+def _lech_mau(phieu: dict, goc: Path) -> list[str]:
+    """Goi mau thieu, hoac khong con dung voi thu sap dung."""
+    m = phieu.get("mau")
+    if not isinstance(m, dict) or not m.get("tep"):
+        return ["mau: chưa gửi gói mẫu (giọng 10–30 s, tiêu đề, thẻ, banner, bảng cảnh) -> làm mẫu rồi chạy "
+                "`phieu_chot.py mau`, gửi anh nghe và xem TRƯỚC khi dựng"]
+    loi = []
+    for muc in MUC_MAU:
+        t = m["tep"].get(muc) or {}
+        if t.get("file") == "khong" and muc not in MAU_BAT_BUOC:
+            continue
+        if not t.get("dau_van") or not _file_co_that(t.get("file", ""), goc):
+            loi.append(f"mau.{muc}: không thấy file mẫu '{t.get('file', '')}'")
+        elif dau_van(goc / t["file"]) != t["dau_van"]:
+            loi.append(f"mau.{muc}: file mẫu đã đổi sau khi gửi -> chạy lại `mau` và xin duyệt lại")
+    cu = m.get("cau_hinh") or {}
+    for ten, gia in _cau_hinh_mau(phieu, goc).items():
+        if cu.get(ten) != gia:
+            loi.append(f"mau: {ten} đã đổi sau khi gửi mẫu ({cu.get(ten)} -> {gia}) -> làm mẫu mới, xin duyệt lại")
+    return loi
+
+
+def kiem_mau(phieu: dict, goc: Path) -> list[str]:
+    loi = _lech_mau(phieu, goc)
+    if not loi and _trong(phieu["mau"].get("loi_duyet")):
+        loi.append("mau: anh chưa duyệt gói mẫu -> gửi anh nghe, xem, rồi `phieu_chot.py duyet-mau` bằng nguyên văn lời anh")
     return loi
 
 
@@ -611,9 +713,39 @@ def bang_duyet(p: dict, nguon: dict) -> str:
     return "\n".join(dong) + "\n"
 
 
+def _lenh_mau(a) -> int:
+    try:
+        p = doc_phieu(a.du_an)
+    except (OSError, ValueError) as e:
+        print(f"Không đọc được phiếu {a.du_an / TEN_PHIEU}: {e}", file=sys.stderr)
+        return 2
+    try:
+        if a.viec == "duyet-mau":
+            duyet_mau(p, a.du_an, a.video)
+        else:
+            ghi_mau(p, a.du_an, {k: getattr(a, k) for k in MUC_MAU}, a.diem, a.yeu)
+    except ValueError as e:
+        print(f"CHƯA GHI: {e}")
+        return 1
+    m = p["mau"]
+    if a.viec == "duyet-mau":
+        print(f"Đã ghi lời duyệt gói mẫu: {m['loi_duyet']}")
+    else:
+        for k, ten in MUC_MAU.items():
+            print(f"  {ten}: {m['tep'][k]['file']}")
+        print(f"  tự chấm {m['diem']:g}/10, yếu nhất: {m['yeu']}")
+    if a.xem:
+        print("(chạy thử, chưa ghi gì)")
+        return 0
+    ghi_phieu(a.du_an, p)
+    if a.viec == "mau":
+        print("Gửi anh các file trên, CHỜ anh trả lời, rồi chạy duyet-mau.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["nhan", "tao", "kiem", "nhap", "do", "giao", "sua", "quyet", "xuat"])
+    ap.add_argument("viec", choices=["nhan", "tao", "kiem", "nhap", "do", "giao", "sua", "quyet", "xuat", "mau", "duyet-mau"])
     ap.add_argument("du_an", type=Path)
     ap.add_argument("video", nargs="?", help="nhap/do: đường dẫn video; nhan: nguyên văn lời anh; sua/quyet: tên chỗ")
     ap.add_argument("loi", nargs="?", help="sua: lỗi thấy được; quyet: nguyên văn lời anh")
@@ -621,7 +753,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kich-ban", type=Path, help="nhan: file kịch bản để dò tên, chức danh, cảnh chính")
     ap.add_argument("--theo", type=Path, help="nhan: dự án trước để lấy lựa chọn và file thẻ/logo (mặc định: dự án gần nhất)")
     ap.add_argument("--ten", help="nhan: tên video")
+    for muc, ten in MUC_MAU.items():
+        ap.add_argument("--" + muc.replace("_", "-"), help=f"mau: file mẫu {ten}"
+                        + ("" if muc in MAU_BAT_BUOC else ", hoặc khong"))
+    ap.add_argument("--diem", type=float, help="mau: điểm tự chấm gói mẫu, 0–10")
+    ap.add_argument("--yeu", help="mau: chỗ yếu nhất, nói thật với anh")
     a = ap.parse_args(argv)
+    if a.viec in ("mau", "duyet-mau"):
+        return _lenh_mau(a)
     if a.viec == "nhan":
         if not a.video:
             ap.error("nhan cần nguyên văn lời anh")

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -47,7 +48,29 @@ def phieu_dat(goc: Path) -> dict:
     nhap = goc / "ra" / "nhap.mp4"
     nhap.write_bytes(b"ban nhap")
     p["ban_nhap"] = {"file": "ra/nhap.mp4", "nguoi_dung_duyet": True, "gop_y": "ok, làm bản đẹp"}
+    goi_mau(goc, p)
     return p
+
+
+def ghi_wav(tep: Path, giay: float) -> None:
+    with wave.open(str(tep), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(8000)
+        w.writeframes(b"\0\0" * int(8000 * giay))
+
+
+def goi_mau(goc: Path, p: dict, loi_duyet: str = "Được, dựng đi") -> None:
+    """Goi mau 5 thu da gui va nguoi dung da duyet."""
+    d = goc / "thu" / "mau"
+    d.mkdir(parents=True, exist_ok=True)
+    ghi_wav(d / "giong.wav", 16)
+    for ten in ("tieu-de", "the", "banner", "bang-canh"):
+        (d / f"{ten}.jpg").write_bytes(ten.encode())
+    phieu_chot.ghi_mau(p, goc, {"giong": d / "giong.wav", "tieu_de": d / "tieu-de.jpg", "the": d / "the.jpg",
+                                "banner": d / "banner.jpg", "bang_canh": d / "bang-canh.jpg"}, 9.1, "thẻ hơi nhiều chữ")
+    if loi_duyet:
+        phieu_chot.duyet_mau(p, goc, loi_duyet)
 
 
 def ghi_lop_chu(goc: Path, lop: list) -> None:
@@ -76,6 +99,7 @@ class TestPhieuChotDau(unittest.TestCase):
         self.p["giong"]["ten"] = "Hùng Tân chân thật - script"
         self.assertTrue(any("giong" in x for x in phieu_chot.kiem_phieu(self.p, self.goc)))
         self.p["giong"]["nguoi_dung_chon"] = True
+        goi_mau(self.goc, self.p)  # doi giong thi phai gui mau moi
         self.assertEqual(phieu_chot.kiem_phieu(self.p, self.goc), [])
 
     def test_file_mau_giong_khong_co_that(self):
@@ -117,6 +141,98 @@ class TestPhieuChotDau(unittest.TestCase):
     def test_chua_duyet(self):
         self.p["duyet"]["loi_duyet"] = ""
         self.assertTrue(any(x.startswith("duyet") for x in phieu_chot.kiem_phieu(self.p, self.goc)))
+
+
+class TestDuyetMau(unittest.TestCase):
+    """28/12/2026 (video gia co de): dung xong ca phim moi dua nghe giong -> doc lai 24 cau, dung lai 20 canh.
+    Tu nay phai gui goi mau va co nguyen van loi duyet thi moi duoc dung."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.goc = Path(self._tmp.name)
+        self.p = phieu_dat(self.goc)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def loi(self):
+        return [x for x in phieu_chot.kiem_phieu(self.p, self.goc) if x.startswith("mau")]
+
+    def test_du_mau_va_da_duyet_thi_qua(self):
+        self.assertEqual(self.loi(), [])
+
+    def test_chua_gui_mau_thi_chan_du_phieu_da_duyet(self):
+        for trong in (None, {}):
+            self.p["mau"] = trong
+            self.assertTrue(self.loi(), trong)
+        del self.p["mau"]
+        self.assertTrue(self.loi())
+
+    def test_gui_mau_ma_chua_co_loi_duyet_thi_chan(self):
+        goi_mau(self.goc, self.p, loi_duyet="")
+        self.assertTrue(any("chưa duyệt" in x for x in self.loi()))
+
+    def test_gui_mau_moi_thi_loi_duyet_cu_het_hieu_luc(self):
+        goi_mau(self.goc, self.p, loi_duyet="")
+        self.assertFalse(self.p["mau"].get("loi_duyet"))
+
+    def test_doi_giong_kieu_chu_banner_sau_khi_duyet_thi_chan(self):
+        for doi in (lambda p: p["giong"].update(ten="Đức Trí"), lambda p: p.update(kieu_chu="khac"),
+                    lambda p: p.update(banner="tin-xa xanh")):
+            self.p = phieu_dat(self.goc)
+            doi(self.p)
+            self.assertTrue(any("đã đổi" in x for x in self.loi()))
+
+    def test_sua_file_mau_sau_khi_duyet_thi_chan(self):
+        (self.goc / "thu/mau/banner.jpg").write_bytes(b"khac")
+        self.assertTrue(any("banner" in x and "đã đổi" in x for x in self.loi()))
+
+    def test_mat_file_mau_thi_chan(self):
+        (self.goc / "thu/mau/giong.wav").unlink()
+        self.assertTrue(any("giong" in x for x in self.loi()))
+
+    def test_mau_giong_qua_ngan_hoac_qua_dai_khong_nhan(self):
+        d = self.goc / "thu/mau"
+        for giay in (4, 60):
+            ghi_wav(d / "giong.wav", giay)
+            with self.assertRaises(ValueError):
+                phieu_chot.ghi_mau(self.p, self.goc, {"giong": d / "giong.wav", "tieu_de": "khong", "the": "khong",
+                                   "banner": "khong", "bang_canh": d / "bang-canh.jpg"}, 9, "x")
+
+    def test_video_khong_co_the_thi_ghi_khong_con_giong_va_bang_canh_bat_buoc(self):
+        d = self.goc / "thu/mau"
+        du = {"giong": d / "giong.wav", "tieu_de": "khong", "the": "khong", "banner": "khong", "bang_canh": d / "bang-canh.jpg"}
+        phieu_chot.ghi_mau(self.p, self.goc, du, 9, "x")
+        phieu_chot.duyet_mau(self.p, self.goc, "ok")
+        self.assertEqual(self.loi(), [])
+        for bat_buoc in ("giong", "bang_canh"):
+            with self.assertRaises(ValueError):
+                phieu_chot.ghi_mau(self.p, self.goc, du | {bat_buoc: "khong"}, 9, "x")
+
+    def test_phai_tu_cham_va_noi_cho_yeu(self):
+        d = self.goc / "thu/mau"
+        du = {"giong": d / "giong.wav", "tieu_de": "khong", "the": "khong", "banner": "khong", "bang_canh": d / "bang-canh.jpg"}
+        for diem, yeu in ((None, "x"), (9, " "), (11, "x")):
+            with self.assertRaises(ValueError):
+                phieu_chot.ghi_mau(self.p, self.goc, du, diem, yeu)
+
+    def test_chua_gui_mau_thi_khong_ghi_duyet_duoc(self):
+        self.p["mau"] = {}
+        with self.assertRaises(ValueError):
+            phieu_chot.duyet_mau(self.p, self.goc, "ok")
+
+    def test_lenh_mau_roi_duyet_mau(self):
+        self.p["mau"] = {}
+        phieu_chot.ghi_phieu(self.goc, self.p)
+        d = self.goc / "thu/mau"
+        lenh = ["mau", str(self.goc), "--giong", str(d / "giong.wav"), "--tieu-de", str(d / "tieu-de.jpg"), "--the", "khong",
+                "--banner", str(d / "banner.jpg"), "--bang-canh", str(d / "bang-canh.jpg"), "--diem", "8.8", "--yeu", "giọng còn đều"]
+        self.assertEqual(phieu_chot.main([*lenh, "--xem"]), 0)
+        self.assertEqual(phieu_chot.doc_phieu(self.goc)["mau"], {})
+        self.assertEqual(phieu_chot.main(lenh), 0)
+        self.assertEqual(phieu_chot.main(["kiem", str(self.goc)]), 1)
+        self.assertEqual(phieu_chot.main(["duyet-mau", str(self.goc), "Giọng này được"]), 0)
+        self.assertEqual(phieu_chot.main(["kiem", str(self.goc)]), 0)
 
 
 class TestCongGiao(unittest.TestCase):
@@ -448,6 +564,15 @@ class TestCongDungKhuon(unittest.TestCase):
         p["duyet"]["nguoi_dung"] = True
         phieu_chot.ghi_phieu(self.goc, p)
         self.assertEqual(self.k.cong_dung(self.goc), 0)
+
+    def test_doi_giong_trong_excel_sau_khi_duyet_mau_thi_chan(self):
+        from khuon_dung import bang
+        phieu_chot.ghi_phieu(self.goc, phieu_dat(self.goc))
+        self.assertEqual(self.k.cong_dung(self.goc), 0)
+        cfg = bang.doc(self.goc / self.k.TEN_EXCEL)
+        cfg["chung"]["giong"] = "nam"
+        bang.ghi(self.goc / self.k.TEN_EXCEL, cfg)
+        self.assertEqual(self.k.cong_dung(self.goc), 1)
 
     def test_khong_xuat_thang_ra_ngoai_du_an(self):
         phieu_chot.ghi_phieu(self.goc, phieu_dat(self.goc))

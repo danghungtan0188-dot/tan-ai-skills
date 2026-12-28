@@ -62,5 +62,6 @@ Sau khi chạy `clone_voice.py enroll --name "..."`, tên giọng đó xuất hi
 |---|---|---|
 | `mc-an-thanh-thuy`, `mc-att` | MC Đài An Thạnh Thủy | Chuyên đọc script MC/bản tin để lồng vào MP4 và clip video |
 | `hung-tan-chan-that` | Giọng Hùng Tân chân thật | Chuyên đọc lời thuyết minh/kịch bản cho video và bản tin |
+| `tan-truyen-cam` | Tân chân thật - truyền cảm | Phương án tạm: chất giọng Tân, nhịp nhấn nhá giọng Đức Trí; dùng kèm `--style doc_truyen --am`. Người dùng vẫn chê chưa tự nhiên (28/12/2026), muốn hay hơn cần mẫu ghi âm mới |
 
 Các bí danh chỉ trỏ tới hồ sơ trong `~/.tan-giong-doc-ban-tin/voices/giong_cua_toi.json`. Repo không chứa embedding hoặc WAV mẫu.

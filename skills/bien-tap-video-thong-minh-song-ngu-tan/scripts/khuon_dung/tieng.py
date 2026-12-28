@@ -35,6 +35,27 @@ def doc_sfx(chu: str) -> list[tuple[str, float]]:
     return ra
 
 
+def che_do_do_hoa(chu) -> str:
+    """'tắt' -> khong tieng; 'chỉ laser' -> chi tieng tia laser o the mo/ket; con lai -> du tieng."""
+    c = str(chu or "").strip().lower()
+    if c in ("tắt", "tat", "khong", "không", "0"):
+        return "tat"
+    return "chi-laser" if "laser" in c else "du"
+
+
+def tieng_laser(L, ra: Path) -> Path:
+    sys.path.insert(0, str(_tim_len("skills") / "motion-graphics-tan" / "scripts"))
+    from sfx.mix import Mix
+    from sfx.synth import whoosh
+    mx = Mix(L["tong"])
+    for m in L["muc"]:
+        if m["loai"] in ("i", "l"):
+            mx.put(m["t0"] + 0.1, whoosh(1.4, 700, 5200, peak=0.85), 0.30)
+    p = ra / "sfx.wav"
+    mx.write(str(p))
+    return p
+
+
 def tieng_dong(L, ra: Path) -> Path:
     sys.path.insert(0, str(_tim_len("skills") / "motion-graphics-tan" / "scripts"))
     from sfx.mix import Mix
@@ -109,8 +130,9 @@ def tron(goc: Path, xem=False) -> Path | None:
     if xem:
         print(k, "nguon tieng (chua tinh tieng dong)" + ("" if nhac and nhac.exists() else "; KHONG co nhac nen"))
         return None
-    if str(chung.get("tieng_do_hoa", "")).strip().lower() not in ("tắt", "tat", "khong", "không", "0"):
-        sf = tieng_dong(L, ra)
+    che_do = che_do_do_hoa(chung.get("tieng_do_hoa"))
+    if che_do != "tat":
+        sf = tieng_laser(L, ra) if che_do == "chi-laser" else tieng_dong(L, ra)
         vao.extend(["-i", str(sf)]); loc.append(f"[{k}:a]aresample=48000,aformat=channel_layouts=stereo,highpass=f=250[a{k}]"); k += 1
     g = ";".join(loc) + ";" + "".join(f"[a{i}]" for i in range(k)) + f"amix=inputs={k}:normalize=0:duration=longest,atrim=0:{TONG:.3f}[tho]"
     tho = ra / "tieng-tho.wav"

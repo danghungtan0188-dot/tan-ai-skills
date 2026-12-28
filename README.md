@@ -109,6 +109,9 @@ Hướng dẫn kỹ thuật: [khuon-dung-excel.md](skills/bien-tap-video-thong-m
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tao kenh/du-an/<ten>        # Excel mẫu
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tat-ca kenh/du-an/<ten> --xem  # chạy khô
 python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/khuon.py tat-ca kenh/du-an/<ten>        # dựng
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/nghe_lai.py kenh/du-an/<ten> [--tron] [--xem]  # nghe chép lại giọng, so kịch bản (nhẹ máy)
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py mau kenh/du-an/<ten> --giong G --tieu-de A --the B --banner C --bang-canh D --diem 9 --yeu "..." [--xem]  # gói mẫu gửi duyệt trước khi dựng
+python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py duyet-mau kenh/du-an/<ten> "<nguyên văn lời duyệt>" [--xem]
 ```
 
 ## Chạy cả luồng bằng một lệnh: tan_studio

@@ -180,6 +180,28 @@ def _soi_truoc_khi_dung(du_an: Path, L: dict) -> int:
     return 1
 
 
+def _giay_mov(p: Path) -> float:
+    return float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(p)],
+                                capture_output=True, text=True, check=True).stdout.strip())
+
+
+def loi_lop_dong(ds: list, tep_the, tep_banner, giay=_giay_mov, fps: int = 25) -> list[str]:
+    """Banner/the dong phai CO file va the phai du dai. Truoc 28/12/2026: thieu banner thi may im lang bo qua,
+    doi giong lam cau dai ra thi the .mov het khung truoc canh."""
+    loi = []
+    for m in ds:
+        if (m.get("banner") or m.get("ban_tep")) and not tep_banner(m).exists():
+            loi.append(f"{m['id']}: chưa có banner {tep_banner(m).name} -> chạy khuon.py do-hoa trước")
+        if m["loai"] == "t" and str(m.get("the", "")).lower().endswith((".mov", ".webm")):
+            p = tep_the(m["the"])
+            if not p.exists():
+                loi.append(f"{m['id']}: chưa có thẻ {p.name}")
+            elif giay(p) < m["dai"] - 1.5 / fps:
+                loi.append(f"{m['id']}: thẻ {p.name} dài {giay(p):.2f} s, cảnh cần {m['dai']:.2f} s "
+                           "(thiếu đuôi, thẻ sẽ biến mất) -> xuất thẻ dài hơn, hoặc vẽ thêm phần đuôi rồi nối")
+    return loi
+
+
 def dung(du_an: Path, ids: list[str], xem=False, lai=False) -> int:
     from khuon_dung import hinh
     da = hinh.nap(du_an)
@@ -198,6 +220,10 @@ def dung(du_an: Path, ids: list[str], xem=False, lai=False) -> int:
                 doi.da_dung(m, da.L, da)
     ids = list(ly_do)
     print(f"Cần dựng {len(ids)} cảnh" + ("" if ids else " (không có gì đổi)"))
+    thieu = loi_lop_dong([M[i] for i in ids], da.duong, hinh.tep_banner, fps=da.FPS)
+    if thieu:
+        print("KHÔNG DỰNG:", *thieu, sep="\n  - ")
+        return 1
     if xem:
         for i in ids:
             print(f"  sẽ dựng {i} ({bang.TEN_LOAI[M[i]['loai']]}, {M[i]['dai']} s): {ly_do[i]}")
