@@ -62,6 +62,11 @@ class TestLuatKhac(unittest.TestCase):
         self.assertEqual([m[1] for m in loi("Mùa khô đến sớm.", co_ai=True)], ["thieu-nhan-ai"])
         self.assertEqual(loi("Mùa khô đến sớm.\nHình ảnh minh họa bằng AI.", co_ai=True), [])
 
+    def test_giong_ai_phai_co_dong_nhan(self):
+        self.assertEqual([m[1] for m in loi("Mùa khô đến sớm.", giong_ai=True)], ["thieu-nhan-giong"])
+        self.assertIn("thieu-nhan-giong", [m[1] for m in loi("Giọng đọc hay ai cũng khen.", giong_ai=True)])
+        self.assertEqual(loi("Mùa khô đến sớm.\nGiọng đọc trong video được tạo bằng AI.", giong_ai=True), [])
+
     def test_ten_rieng_la_canh_bao(self):
         cb = canh_bao("Ông Trần Văn Nam cho biết mùa khô đến sớm.")
         self.assertEqual([m[1] for m in cb], ["ten-khong-co"])
