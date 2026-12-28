@@ -122,7 +122,8 @@ Chưa rõ thuộc nhánh nào → gọi agent `orchestrator`.
 
 ## Rule bắt buộc đọc
 
-- [rules/global.md](rules/global.md) — không bịa; **NO TEST = NO PASS**; FAIL → sửa → chạy lại (tối đa 3 vòng)
+- [docs/quy-trinh-ai-agents.md](docs/quy-trinh-ai-agents.md) — hệ thống làm việc với AI: xếp mức việc, bậc quyền, tiêu chuẩn đạt, dừng khẩn, mẫu bàn giao
+- [rules/global.md](rules/global.md) — không bịa; **NO TEST = NO PASS**; FAIL → sửa → chạy lại (tối đa 2 lần sửa)
 - [rules/coding.md](rules/coding.md) — đọc trước khi sửa, thay đổi nhỏ nhất, không phá thứ đang PASS
 - [rules/security.md](rules/security.md) — secret, RLS, lệnh bị chặn
 - [rules/video.md](rules/video.md) — chuẩn output, render xong ≠ xong, không che mặt

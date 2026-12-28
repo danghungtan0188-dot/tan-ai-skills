@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1300" viewBox="0 0 680 650" role="img"><title>Quy trình làm việc với AI agents</title>
+<style>text{font-family:"Segoe UI",Arial,sans-serif}.th{font-size:14px;font-weight:600;fill:#222}.ts{font-size:12px;fill:#555}.box{fill:#fafafa;stroke:#ccc}.arr{stroke:#666;stroke-width:1.5}.c-gray rect,rect.c-gray{fill:#efefef;stroke:#5e5e5e}.c-amber rect,rect.c-amber{fill:#faeeda;stroke:#854f0b}.c-teal rect,rect.c-teal{fill:#e1f5ee;stroke:#0f6e56}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#666" stroke-width="1.5"/></marker></defs>
+<rect width="680" height="650" fill="#fff"/>
+<g class="c-teal"><rect x="40" y="40" width="600" height="48" rx="8" stroke-width="0.5"/><text class="th" x="340" y="54" text-anchor="middle" dominant-baseline="central">Kho tài sản của bạn</text><text class="ts" x="340" y="74" text-anchor="middle" dominant-baseline="central">Mục tiêu, tiêu chuẩn, bài học, đề thi AI</text></g>
+<rect class="box" x="40" y="112" width="190" height="414" rx="8" stroke-width="0.5"/><text class="th" x="135" y="132" text-anchor="middle" dominant-baseline="central">Bạn</text>
+<rect class="box" x="245" y="112" width="190" height="414" rx="8" stroke-width="0.5"/><text class="th" x="340" y="132" text-anchor="middle" dominant-baseline="central">AI điều phối</text>
+<rect class="box" x="450" y="112" width="190" height="414" rx="8" stroke-width="0.5"/><text class="th" x="545" y="132" text-anchor="middle" dominant-baseline="central">AI chuyên môn</text>
+<g class="c-gray"><rect x="50" y="150" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="135" y="168" text-anchor="middle" dominant-baseline="central">Giao việc</text><text class="ts" x="135" y="188" text-anchor="middle" dominant-baseline="central">Mục tiêu và điều cấm</text></g>
+<g class="c-gray"><rect x="255" y="150" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="168" text-anchor="middle" dominant-baseline="central">Lập kế hoạch</text><text class="ts" x="340" y="188" text-anchor="middle" dominant-baseline="central">Xếp mức nhỏ, vừa, lớn</text></g>
+<g class="c-gray"><rect x="460" y="150" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="545" y="168" text-anchor="middle" dominant-baseline="central">Chọn AI</text><text class="ts" x="545" y="188" text-anchor="middle" dominant-baseline="central">Qua đề thi mới dùng</text></g>
+<g class="c-amber"><rect x="50" y="250" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="135" y="268" text-anchor="middle" dominant-baseline="central">Duyệt kế hoạch</text><text class="ts" x="135" y="288" text-anchor="middle" dominant-baseline="central">Chốt bậc quyền</text></g>
+<g class="c-gray"><rect x="255" y="250" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="268" text-anchor="middle" dominant-baseline="central">Chia và giao việc</text><text class="ts" x="340" y="288" text-anchor="middle" dominant-baseline="central">Quyền vừa đủ</text></g>
+<g class="c-gray"><rect x="460" y="250" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="545" y="268" text-anchor="middle" dominant-baseline="central">AI làm</text><text class="ts" x="545" y="288" text-anchor="middle" dominant-baseline="central">Ghi nhật ký từng bước</text></g>
+<g class="c-amber"><rect x="50" y="350" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="135" y="368" text-anchor="middle" dominant-baseline="central">Duyệt kết quả</text><text class="ts" x="135" y="388" text-anchor="middle" dominant-baseline="central">Đạt, sửa hoặc bỏ</text></g>
+<g class="c-gray"><rect x="255" y="350" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="368" text-anchor="middle" dominant-baseline="central">Gom bằng chứng</text><text class="ts" x="340" y="388" text-anchor="middle" dominant-baseline="central">Nêu rõ chỗ chưa kiểm</text></g>
+<g class="c-gray"><rect x="460" y="350" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="545" y="368" text-anchor="middle" dominant-baseline="central">Kiểm độc lập</text><text class="ts" x="545" y="388" text-anchor="middle" dominant-baseline="central">Máy đo trước, AI sau</text></g>
+<g class="c-gray"><rect x="50" y="450" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="135" y="468" text-anchor="middle" dominant-baseline="central">Nhận bàn giao</text><text class="ts" x="135" y="488" text-anchor="middle" dominant-baseline="central">Đủ mẫu đầu ra</text></g>
+<g class="c-gray"><rect x="255" y="450" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="468" text-anchor="middle" dominant-baseline="central">Rút bài học</text><text class="ts" x="340" y="488" text-anchor="middle" dominant-baseline="central">Thành luật, bài kiểm</text></g>
+<g class="c-gray"><rect x="460" y="450" width="170" height="56" rx="8" stroke-width="0.5"/><text class="th" x="545" y="468" text-anchor="middle" dominant-baseline="central">Chỉnh bậc quyền</text><text class="ts" x="545" y="488" text-anchor="middle" dominant-baseline="central">Tốt thì nới, lỗi thì siết</text></g>
+<path d="M80 88 L80 147" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M220 178 L252 178" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M340 206 L340 228 L135 228 L135 247" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M545 206 L545 247" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M220 278 L252 278" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M425 278 L457 278" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M500 306 L500 347" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M545 350 L545 309" fill="none" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="553" y="332">Chưa đạt: sửa</text>
+<path d="M460 378 L428 378" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M255 378 L223 378" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M180 350 L180 328 L340 328 L340 309" fill="none" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="170" y="332" text-anchor="end">Góp ý để sửa</text>
+<path d="M135 406 L135 447" fill="none" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="145" y="431">Đạt</text>
+<path d="M220 478 L252 478" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M425 478 L457 478" fill="none" class="arr" marker-end="url(#arrow)"/>
+<path d="M630 478 L660 478 L660 64 L643 64" fill="none" class="arr" marker-end="url(#arrow)"/>
+<g class="c-amber"><rect x="40" y="542" width="600" height="48" rx="8" stroke-width="0.5"/><text class="th" x="340" y="556" text-anchor="middle" dominant-baseline="central">Dừng khẩn, hỏi bạn ở bất kỳ bước nào</text><text class="ts" x="340" y="576" text-anchor="middle" dominant-baseline="central">Thiếu dữ liệu, vượt quyền, vượt chi phí, sửa 2 lần vẫn lỗi</text></g>
+<rect class="c-gray" x="40" y="606" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="62" y="617">Người hoặc AI làm</text>
+<rect class="c-amber" x="230" y="606" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="252" y="617">Bạn quyết</text>
+<rect class="c-teal" x="370" y="606" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="392" y="617">Tài sản bền, đổi AI vẫn giữ</text>
+</svg>

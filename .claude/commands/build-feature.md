@@ -15,9 +15,9 @@ app-planner → app-builder → code-reviewer → app-tester → security-review
 
 2. Gọi agent `app-builder` với kế hoạch đó. Nhận `ImplementationResult`.
 
-3. Gọi agent `code-reviewer`. `verdict: FAIL` → quay lại `app-builder` kèm danh sách finding. Tối đa 3 vòng.
+3. Gọi agent `code-reviewer`. `verdict: FAIL` → quay lại `app-builder` kèm danh sách finding. Tối đa 2 lần sửa.
 
-4. Gọi agent `app-tester`. Có hạng mục `FAIL` → quay lại `app-builder` kèm log lỗi. Tối đa 3 vòng.
+4. Gọi agent `app-tester`. Có hạng mục `FAIL` → quay lại `app-builder` kèm log lỗi. Tối đa 2 lần sửa.
 
 5. Gọi agent `security-reviewer`. Có `blocker` → quay lại `app-builder`.
 

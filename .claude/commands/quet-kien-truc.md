@@ -39,7 +39,7 @@ Mục đích: lần sau mở dự án, đọc tài liệu này là hiểu hệ t
 python scripts/check_citations.py <file tài liệu> --root <thư mục dự án>
 ```
 
-Exit khác 0 → sửa trích dẫn sai rồi chạy lại (tối đa 3 vòng, theo [rules/global.md](rules/global.md)). **Không báo xong khi script chưa ra exit 0.**
+Exit khác 0 → sửa trích dẫn sai rồi chạy lại (tối đa 2 lần sửa, theo [rules/global.md](rules/global.md)). **Không báo xong khi script chưa ra exit 0.**
 
 Báo cáo:
 
