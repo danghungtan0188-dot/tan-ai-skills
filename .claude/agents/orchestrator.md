@@ -58,7 +58,7 @@ Không được báo hoàn tất khi chưa có:
 - APP: `TestReport` với ít nhất `lint`/`typecheck`/`build` ở trạng thái PASS hoặc NOT_RUN-có-lý-do, và `ReviewReport.verdict = PASS`.
 - VIDEO: `VideoQAReport.status` = PASS hoặc WARN (đã giải thích từng warning).
 
-FAIL → gửi lại đúng agent gây lỗi kèm nội dung lỗi, tối đa 3 vòng. Vòng 4 thì dừng và báo người dùng.
+FAIL → gửi lại đúng agent gây lỗi kèm nội dung lỗi, tối đa 2 lần sửa. Vẫn lỗi thì dừng và báo người dùng.
 
 ## Bước 5 — Tổng hợp
 

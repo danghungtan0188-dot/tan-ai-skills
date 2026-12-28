@@ -35,7 +35,7 @@ Tương tự với video: `RENDER: PASS` + `VIDEO QA: NOT RUN` **không** cho ph
 
 Khi validation FAIL: xác định nguyên nhân → sửa → **chạy lại chính lệnh vừa FAIL** → chỉ báo PASS khi lệnh đó exit sạch.
 
-Tối đa 3 vòng tự sửa cho cùng một lỗi. Sang vòng thứ 4 thì dừng, báo người dùng nguyên nhân và những gì đã thử.
+Tối đa 2 lần tự sửa cho cùng một lỗi. Vẫn lỗi thì dừng, báo người dùng nguyên nhân, những gì đã thử và các lựa chọn.
 
 ## 4. Phạm vi
 
