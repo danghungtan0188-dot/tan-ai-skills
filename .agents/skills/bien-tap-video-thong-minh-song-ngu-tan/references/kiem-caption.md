@@ -25,3 +25,12 @@ Máy chỉ bắt được lỗi đo được. Sau khi máy báo đạt, người
 - Caption cài thêm "40% diện tích": máy báo LỖI `so-khong-co`.
 - Caption thêm tên "Trần Văn Nam" không có trong kịch bản: máy báo CẢNH BÁO `ten-khong-co`.
 - Số 2027 không bị báo, vì kịch bản thật có câu "mùa khô năm 2026 đến năm 2027".
+
+## Nhãn giọng AI
+
+Lời đọc bằng giọng AI (kể cả giọng nhân bản từ người thật) thì thêm `--giong-ai`; thiếu dòng nhãn là LỖI `thieu-nhan-giong`.
+Câu chuẩn: **Giọng đọc trong video được tạo bằng AI.**
+
+- **Mô tả bài đăng là chỗ chính.** Nghị định 142/2026, Điều 18 đòi nhãn có trước hoặc ngay lúc người xem tiếp cận; cho phép ghi ở phần mô tả.
+- **Thẻ kết** của `khuon.py` tự có dòng này khi có lời đọc. Ô `Nhãn giọng AI` ở trang Chung: để trống = câu chuẩn, `không` = người đọc thật.
+- Người đọc thật: ghi thêm `giong.nguoi_that: true` trong phiếu để biên bản giao không nhắc.

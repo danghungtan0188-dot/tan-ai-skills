@@ -68,6 +68,7 @@ MUC_CHAM = {
 MUC_MAY_DO = {"do_to", "lap_canh", "tieng_cam", "giat_hinh"}
 CHU_TOI_DA_MOI_PHUT = 3   # chu CapCut: toi da 3 cho trong 60 s bat ky (video 23/12 dat 12, bo 5 moi vua)
 LOAI_CHU = {"capcut", "banner", "the", "chu"}
+NHAN_GIONG_AI = "Giọng đọc trong video được tạo bằng AI."  # Nghi dinh 142/2026, Dieu 18: ghi o mo ta bai dang
 SUA_TOI_DA = 2             # mot cho sua 2 lan chua duoc -> dung, neu nguyen nhan + lua chon, anh quyet (28/12/2026)
 SAI_SO_THOI_LUONG = 0.10   # Popost: lech qua 10% so voi video tham khao / do dai da chot = hong (muc tieu 3%)
 
@@ -80,6 +81,7 @@ def phieu_mau() -> dict:
             "cong_cu": "VietVoice-TTS",
             "file_mau": "~/.codex/skills/giong-doc-binh-phan/assets/mau-giong.wav",
             "nguoi_dung_chon": False,
+            "nguoi_that": False,    # true = người đọc thật, không phải giọng AI
         },
         "kieu_chu": "",
         "banner": "",
@@ -393,6 +395,11 @@ def lam_nhap(du_an: Path, video: Path, xem: bool = False) -> int:
     return 0
 
 
+def nhan_mo_ta(phieu: dict) -> str:
+    """Dong phai dan vao mo ta bai dang. Chi bo khi phieu ghi giong.nguoi_that: true (nguoi doc that)."""
+    return "" if (phieu.get("giong") or {}).get("nguoi_that") is True else NHAN_GIONG_AI
+
+
 def bien_ban(phieu: dict, ra: Path) -> str:
     """Bien ban giao: bang chung tung muc, cho sua nhieu lan, cho chua kiem duoc. Chi lay tu phieu, khong them loi."""
     c, o = phieu["cham"], lambda s: str(s).replace("|", "/").replace("\n", " ")
@@ -408,6 +415,8 @@ def bien_ban(phieu: dict, ra: Path) -> str:
     if phieu.get("sua"):
         dong += ["", "## Chỗ đã phải sửa", *[f"- {o(x['cho'])}: {len(x['loi'])} lần báo lỗi, lần cuối: {o(x['loi'][-1])}"
                                             for x in phieu["sua"]]]
+    if nhan_mo_ta(phieu):
+        dong += ["", "## Dán vào mô tả khi đăng", "", nhan_mo_ta(phieu)]
     return "\n".join(dong) + "\n"
 
 
@@ -436,6 +445,8 @@ def xuat(du_an: Path, dich: Path | None = None, xem: bool = False) -> int:
     bb.parent.mkdir(parents=True, exist_ok=True)
     bb.write_text(bien_ban(phieu, ra), encoding="utf-8")
     print(f"ĐÃ GIAO: {ra} (khớp bản đã chấm)\nBiên bản: {bb}")
+    if nhan_mo_ta(phieu):
+        print(f"NHỚ dán vào mô tả khi đăng: {nhan_mo_ta(phieu)}")
     return 0
 
 

@@ -374,6 +374,15 @@ class TestXuat(unittest.TestCase):
         self.assertEqual(phieu_chot.xuat(self.goc, self.ban), 1)
         self.assertEqual(list(self.ban.iterdir()), [])
 
+    def test_bien_ban_nhac_nhan_giong_ai_tru_khi_nguoi_doc_that(self):
+        self.assertEqual(phieu_chot.xuat(self.goc, self.ban), 0)
+        bb = self.goc / "ra" / "bien-ban-giao.md"
+        self.assertIn(phieu_chot.NHAN_GIONG_AI, bb.read_text(encoding="utf-8"))
+        self.p["giong"]["nguoi_that"] = True
+        phieu_chot.ghi_phieu(self.goc, self.p)
+        self.assertEqual(phieu_chot.xuat(self.goc, self.ban), 0)
+        self.assertNotIn(phieu_chot.NHAN_GIONG_AI, bb.read_text(encoding="utf-8"))
+
     def test_bien_ban_co_bang_chung_va_cho_chua_kiem(self):
         self.p["chua_kiem"] = ["giây 40–52: chưa nghe lại"]
         phieu_chot.ghi_sua(self.p, "v5", "rung")

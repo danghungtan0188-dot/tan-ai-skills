@@ -452,7 +452,33 @@ def _ket(m) -> Path:
     return DA.duong(tep)
 
 
+def anh_nhan_ai(chu):
+    """Dong nhan giong AI: nen toi mo, chu trang; cau dai thi thu chu cho vua khung."""
+    co = 36
+    fo = FB
+    while fo.getlength(chu) > W - 250 and co > 22:
+        co -= 2
+        fo = ImageFont.truetype(_FONT_PD, co) if os.path.exists(_FONT_PD) else ImageFont.load_default(co)
+    im = Image.new("RGBA", (int(fo.getlength(chu)) + 56, co + 26), (0, 0, 0, 0)); dr = ImageDraw.Draw(im)
+    dr.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 14, fill=(14, 4, 6, 165))
+    dr.text((im.width / 2, im.height / 2), chu, font=fo, fill=(255, 255, 255, 255), anchor="mm")
+    a = np.array(im).astype(np.float32)
+    return a[..., 2::-1].copy(), a[..., 3:] / 255.0
+
+
 def khung_muc(m):
+    """Khung cua muc m; canh ket them dong nhan giong AI o mep duoi, hien suot canh (khong sua file the ket goc)."""
+    chu = bang.nhan_giong_ai(DA.chung, DA.L.get("pd", {})) if m["loai"] == "l" else ""
+    if not chu:
+        yield from _khung_muc(m)
+        return
+    bgr, a = anh_nhan_ai(chu)
+    for f in _khung_muc(m):
+        dan(f, bgr, a, (W - bgr.shape[1]) / 2, H - 54 - bgr.shape[0], 1.0)
+        yield f
+
+
+def _khung_muc(m):
     """sinh tung khung (float32 BGR) cua muc m"""
     D = m["dai"]; n = round(D * DA.FPS); lo = m["loai"]
     if lo == "l":

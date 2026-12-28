@@ -297,6 +297,51 @@ class TestHinh(unittest.TestCase):
                 hinh._xoa_tam(tam)  # het lan thu: im lang, khong nem loi
 
 
+class TestNhanGiongAI(unittest.TestCase):
+    """28/12/2026: giong doc AI phai co nhan (Nghi dinh 142/2026, Dieu 18). Mac dinh co, tat phai ghi ro."""
+
+    def test_mac_dinh_co_tat_bang_khong_va_doi_cau(self):
+        self.assertEqual(bang.nhan_giong_ai({}, {1: "Lời."}), bang.NHAN_GIONG_AI)
+        self.assertEqual(bang.nhan_giong_ai({}, {}), "")  # video khong loi doc
+        self.assertEqual(bang.nhan_giong_ai({"nhan_ai": " Không "}, {1: "Lời."}), "")
+        self.assertEqual(bang.nhan_giong_ai({"nhan_ai": "Câu khác"}, {1: "Lời."}), "Câu khác")
+
+    def _khung(self, chung, loai="l"):
+        import json
+        import cv2
+        import numpy as np
+        from khuon_dung import doi, hinh
+        with tempfile.TemporaryDirectory() as t:
+            goc = Path(t).resolve()
+            (goc / "dh/kl/ket").mkdir(parents=True)
+            cv2.imwrite(str(goc / "dh/kl/ket/0001.png"), np.full((hinh.H, hinh.W, 3), 200, np.uint8))
+            m = {"id": "ket", "loai": "l", "dai": 0.2, "t0": 0}
+            L = {"chung": chung, "muc": [m], "pd": {"1": "Lời."}}
+            (goc / "lich.json").write_text(json.dumps(L), encoding="utf-8")
+            hinh.nap(goc)
+            return list(hinh.khung_muc(m)), doi.van_tay(dict(m, loai=loai), L, hinh.DA), hinh
+
+    def test_the_ket_co_nhan_moi_khung_o_mep_duoi(self):
+        co, vt_co, hinh = self._khung({})
+        khong, vt_khong, _ = self._khung({"nhan_ai": "không"})
+        self.assertEqual(len(co), 5)
+        for f, g in zip(co, khong):
+            dong, cot = abs(f - g).max(axis=2).nonzero()
+            self.assertGreater(len(dong), 1000)
+            self.assertGreater(dong.min(), hinh.H * 0.85)
+            self.assertLess(dong.max(), hinh.H - 40)
+            self.assertGreater(cot.min(), 90)
+            self.assertLess(cot.max(), hinh.W - 90)
+        self.assertNotEqual(vt_co, vt_khong)  # bat/tat nhan thi canh ket dung lai
+
+    def test_canh_khac_khong_phai_dung_lai(self):
+        self.assertEqual(self._khung({}, "h")[1], self._khung({"nhan_ai": "không"}, "h")[1])
+
+    def test_cau_dai_van_nam_trong_khung(self):
+        from khuon_dung import hinh
+        self.assertLess(hinh.anh_nhan_ai("Giọng đọc trong video được tạo bằng trí tuệ nhân tạo, " * 2)[0].shape[1], hinh.W - 180)
+
+
 class TestFont(unittest.TestCase):
     """Loi that khi chay tron ven 25/12: du an khong co font-face.css rieng -> url font sai -> 'NetworkError',
     va bo font chung thieu Montserrat VN (chu khoa se len font khac)."""

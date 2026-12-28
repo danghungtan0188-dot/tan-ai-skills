@@ -32,6 +32,7 @@ HASHTAG_TOI_DA = 3
 GIAT_TIT = ["sốc", "gây sốc", "không thể tin", "bạn sẽ bất ngờ", "bất ngờ chưa", "gây bão", "chấn động", "rúng động",
             "kinh hoàng", "cực hot", "hot nhất", "xem ngay kẻo", "sự thật đằng sau", "ai cũng phải", "không ai ngờ"]
 NHAN_AI = ("hình ảnh minh họa bằng ai", "hình ảnh minh hoạ bằng ai")
+_NHAN_GIONG = re.compile(r"[Gg]iọng (?:đọc|nói)[^.!?\n]*(?<!\w)(?:AI|trí tuệ nhân tạo)(?!\w)")  # "AI" viet hoa, khong phai "ai cung khen"
 _SO = re.compile(r"\d(?:[\d.,/:-]*\d)?%?")
 _HASHTAG = re.compile(r"#\w+")
 
@@ -76,7 +77,7 @@ def _cum_ten(van: str) -> list[str]:
     return ra
 
 
-def kiem(caption: str, kich_ban: str, co_ai: bool = False) -> list[tuple[str, str, str]]:
+def kiem(caption: str, kich_ban: str, co_ai: bool = False, giong_ai: bool = False) -> list[tuple[str, str, str]]:
     """-> [(LOI|CANH-BAO, ma, chi tiet)]"""
     ra: list[tuple[str, str, str]] = []
     kb, kb_chu = _chuan(kich_ban), _chuan(normalize_text(kich_ban))
@@ -104,6 +105,8 @@ def kiem(caption: str, kich_ban: str, co_ai: bool = False) -> list[tuple[str, st
             ra.append(("LOI", "tieu-de-viet-hoa", "tieu de viet hoa toan bo"))
     if co_ai and not any(n in thuong for n in NHAN_AI):
         ra.append(("LOI", "thieu-nhan-ai", "co canh AI: phai ghi 'Hinh anh minh hoa bang AI'"))
+    if giong_ai and not _NHAN_GIONG.search(unicodedata.normalize("NFC", than)):
+        ra.append(("LOI", "thieu-nhan-giong", "giong doc AI: phai ghi 'Giọng đọc trong video được tạo bằng AI.'"))
     for cum in dict.fromkeys(_cum_ten(than)):
         c = _chuan(cum)
         bo_dau_cau = " ".join(c.split()[1:])
@@ -126,9 +129,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--kich-ban", type=Path, required=True)
     ap.add_argument("--them", type=Path, nargs="*", default=[], help="tu lieu da duyet khac (so nguon, ghi cong...)")
     ap.add_argument("--co-ai", action="store_true", help="video co canh/anh tao bang AI")
+    ap.add_argument("--giong-ai", action="store_true", help="loi doc bang giong AI: bat buoc dong nhan giong AI")
     a = ap.parse_args(argv)
     kb = "\n".join(p.read_text(encoding="utf-8-sig") for p in [a.kich_ban, *a.them])
-    ds = kiem(a.caption.read_text(encoding="utf-8-sig"), kb, a.co_ai)
+    ds = kiem(a.caption.read_text(encoding="utf-8-sig"), kb, a.co_ai, a.giong_ai)
     for muc, ma, ct in ds:
         print(f"{muc:8} {ma:18} {ct}")
     n = sum(m[0] == "LOI" for m in ds)

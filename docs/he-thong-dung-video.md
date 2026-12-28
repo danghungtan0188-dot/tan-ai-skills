@@ -47,6 +47,7 @@ nghe thật rồi ghi mốc giây; chưa xem thì ghi `NOT RUN`, không được
 | Cảnh | Đúng ý câu, sáng rõ, không cắt mặt, nền không có việc lạ | bảng ảnh `thu/soi-canh.jpg` | Mắt |
 | Hình cuối | Không lặp: giống ≥ 0,95 liên tục ≥ 1,5 s, cách ≥ 8 s là lặp | `kiem_lap_canh.py` | Đo |
 | Hình cuối | Không giật, không khung lặp hay rớt đều nhịp | `kiem_giat_hinh.py` | Đo |
+| Nhãn giọng AI | Giọng đọc AI thì mô tả bài đăng có dòng “Giọng đọc trong video được tạo bằng AI.”; thẻ kết tự có nhãn | `kiem_caption.py --giong-ai`, biên bản giao nhắc | Đo |
 | Chữ | Không che mặt; đủ dấu; cách mép ≥ 5%; phụ đề cách đáy ≥ 8%, ≤ 2 dòng, ≤ 42 ký tự mỗi dòng | xem khung, `check_subtitles.py` | Mắt + đo |
 | Chữ | Đọc kịp: ≥ 1 s cho 3 chữ; chữ CapCut ≤ 3 chỗ trong 60 s | mắt; `phieu_chot.py` | Mắt + chặn |
 | Tiếng | Độ to −18..−12 LUFS (bản tin −16, mạng xã hội −14); đỉnh ≤ −1 dBTP | `video_qa.py --strict --audio` | Đo |

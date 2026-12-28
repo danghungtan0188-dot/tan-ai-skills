@@ -95,7 +95,8 @@ def van_tay(m: dict, L: dict, da, bo: tuple = ("t0", "dong")) -> str:
     files += [bang.file_giong(da.goc, n, L.get("chung", {})) for n in m.get("cau", [])]
     if (da.goc / "the_rieng.py").exists() and m.get("the"):
         files.append(da.goc / "the_rieng.py")
-    return ma_bam({"muc": mm, "cau": [L["pd"].get(str(n), L["pd"].get(n)) for n in m.get("cau", [])],
+    nhan = bang.nhan_giong_ai(L.get("chung", {}), L.get("pd", {})) if m["loai"] == "l" else ""
+    return ma_bam({**({"nhan_ai": nhan} if nhan else {}), "muc": mm, "cau": [L["pd"].get(str(n), L["pd"].get(n)) for n in m.get("cau", [])],
                    "chung": {k: L.get("chung", {}).get(k) for k in CHUNG_ANH_HUONG_HINH},
                    "tep": [(f.name, _moc(f)) for f in files]})
 

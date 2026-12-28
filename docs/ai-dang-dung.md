@@ -14,7 +14,7 @@ Cột "Có nguồn" là số liệu đã công bố. Cột "Suy ra" là nhận �
 | Dự báo 2028: ít nhất 15% quyết định công việc hằng ngày do AI tự làm; trên 40% dự án AI agents bị bỏ trước hết 2027 vì chi phí, giá trị mơ hồ, kiểm soát yếu [2] | Dùng AI ở chỗ có lợi rõ, không chạy theo phong trào | Xếp mức việc, chi phí tối đa, thi AI trước khi đổi |
 | Rủi ro hàng đầu của agents: bị lái mục tiêu, dùng sai công cụ, lạm quyền, đầu độc trí nhớ, lỗi dây chuyền, người tin AI quá mức [3] | AI càng nối nhiều tài khoản thì càng phải bó quyền | Quyền vừa đủ, chữ bên ngoài là dữ liệu, dừng khẩn |
 | Chuẩn chung MCP và AGENTS.md đã về một quỹ độc lập có nhiều hãng lớn [4] | Đổi AI sẽ dễ hơn nếu tài sản của mình ở dạng mở | Luật, bài học, đề thi để bằng file chữ trong repo |
-| Việt Nam: Luật Trí tuệ nhân tạo hiệu lực 01/03/2026; Nghị định 142/2026 Điều 18 buộc gắn nhãn âm thanh, hình, video AI **mô phỏng người thật hoặc tái hiện sự kiện thật** [5] | **Giọng nhân bản từ người thật** và cảnh AI dựng lại sự kiện nhiều khả năng phải gắn nhãn | Luật số 8; hỏi lại người am hiểu pháp luật trước khi phát |
+| Việt Nam: Luật Trí tuệ nhân tạo hiệu lực 01/03/2026; Nghị định 142/2026 Điều 18 buộc gắn nhãn âm thanh, hình, video AI **mô phỏng người thật hoặc tái hiện sự kiện thật** [5] | **Giọng nhân bản từ người thật** và cảnh AI dựng lại sự kiện nhiều khả năng phải gắn nhãn; không thấy miễn cho cơ quan nhà nước hay tuyên truyền | Luật số 8; máy tự ghi nhãn trên thẻ kết và nhắc dán vào mô tả |
 
 **Điều có thể làm bảng này sai:** AI chững lại, giá tăng mạnh, luật đổi, hoặc phép đo không phản ánh việc thật.
 
@@ -58,4 +58,4 @@ Bộ đề chung: **chưa có**. Video đã có bài thi máy ở `evaluations/b
 2. Gartner, 25/06/2025: <https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027> (đọc qua kết quả tìm kiếm)
 3. OWASP Agentic Top 10, 09/12/2025: <https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/> (đã đọc trang gốc)
 4. Linux Foundation, 09/12/2025: <https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation> (đọc qua kết quả tìm kiếm)
-5. Nghị định 142/2026/NĐ-CP: <https://phapluat.gov.vn/legal-documents/002f2310-f938-11f1-8069-9d09a255f3ac> (đọc qua kết quả tìm kiếm, **chưa đối chiếu nguyên văn**, không phải tư vấn pháp lý)
+5. Nghị định 142/2026/NĐ-CP: <https://phapluat.gov.vn/legal-documents/002f2310-f938-11f1-8069-9d09a255f3ac> (đã đọc Điều 2, 17, 18 trên cổng chính thức ngày 28/12/2026; chưa đọc nguyên văn Luật 134/2025, không phải tư vấn pháp lý)

@@ -68,6 +68,7 @@ CHUNG = [
     ("giong_them", "Giọng thêm", "tham số thêm cho synthesize.py, vd --sua-tr"),
     ("thu_muc_giong", "Thư mục giọng", "nơi có doan-01.wav, doan-02.wav... (mặc định media/giong)"),
     ("do_hoa", "Thư mục đồ họa", "chữ khóa, banner, bộ chữ (mặc định dh)"),
+    ("nhan_ai", "Nhãn giọng AI", "để trống = tự ghi trên thẻ kết khi có lời đọc; không = giọng người đọc thật; hoặc gõ câu khác"),
     ("file_ra", "File ra", "tên file mp4 cuối trong ra/"),
 ]
 VI_DU_CHUNG = {"ten_video": "Tên video mẫu", "thu_muc_clip": "clip", "logo": "dh/lop/logo-mau.png",
@@ -84,6 +85,7 @@ VI_DU_MUC = [
          mo_ra=10),
     dict(id="ket", loai="l", dai=5.0),
 ]
+NHAN_GIONG_AI = "Giọng đọc trong video được tạo bằng AI"  # Nghi dinh 142/2026, Dieu 18 (28/12/2026)
 CO = {"có", "co", "x", "1", "yes", "true"}
 
 
@@ -580,6 +582,14 @@ def kiem(cfg: dict, goc: Path) -> list[str]:
             loi.append(f"Chung: không thấy {ten_o.get(k, k)} ({v}) -> sửa ô {ten_o.get(k, k)} ở trang Chung, "
                        f"trỏ tới file của dự án trước")
     return loi
+
+
+def nhan_giong_ai(chung: dict, pd: dict) -> str:
+    """Dong nhan tren the ket. Khuon doc loi bang AI nen mac dinh co nhan; ghi 'khong' khi giong nguoi doc that."""
+    v = str(chung.get("nhan_ai") or "").strip()
+    if v.lower() in {"không", "khong"}:
+        return ""
+    return v or (NHAN_GIONG_AI if pd else "")
 
 
 # ---------- lich ----------
