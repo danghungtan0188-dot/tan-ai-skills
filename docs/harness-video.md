@@ -19,7 +19,7 @@ Tài liệu đó tự ghi: *không cần ép repo giống hoàn toàn — đây 
       │
  4. Dựng ────────── cắt ghép → màu → đồ hoạ → âm thanh → phụ đề → render
  5. Kiểm tự động ── video_qa --strict --audio + xem khung hình → PASS / FAIL
-      │  FAIL → tự sửa → dựng lại → kiểm lại (tối đa 3 vòng, rồi báo người dùng)
+      │  FAIL → tự sửa → dựng lại → kiểm lại (tối đa 2 lần, rồi báo người dùng)
  ■ CỔNG DUYỆT 2 ── người dùng xem video: chấp nhận / góp ý (góp ý → quay lại 3)
       │
  6. Giao + rút kinh nghiệm ── /rut-kinh-nghiem → bài học ĐỀ XUẤT → người dùng duyệt → test/luật
@@ -72,7 +72,7 @@ Máy tự làm mọi bước **đo và kiểm**. Người giữ 2 việc **quy�
 | Q1 | **Không dời thư mục** theo sơ đồ đích; thành phần mới đặt đúng tên trong sơ đồ (evaluations/, observability/) | Dời thư mục làm gãy hook, test, `tan_studio`, `~/.claude/settings.json`, junction skill mà video không tốt hơn |
 | Q2 | **Hai cổng duyệt là bắt buộc**, không có chế độ tự động 100% | Máy đo được kỹ thuật, không đo được "đúng ý"; `tan_studio` đã tách `status` (kỹ thuật) khỏi `noi_dung` (người đánh giá) |
 | Q3 | **AI chỉ đề xuất bài học**, người duyệt mới thành luật | Tránh lỗi tự nhân lên; giống `tan_studio/rules.py` |
-| Q4 | Cửa vào mới **gọi lại** 3 lệnh đang có, không viết lại | Giữ thứ đang chạy; mỗi lệnh đã có QA 3 vòng |
+| Q4 | Cửa vào mới **gọi lại** 3 lệnh đang có, không viết lại | Giữ thứ đang chạy; mỗi lệnh đã có bước QA |
 | Q7 | Skill do công cụ khác quản (HyperFrames, GSAP, Playwright CLI) **không chép vào repo**; repo giữ danh sách + script kiểm/cài lại (`scripts/cai_skill_ngoai.py`) | Chép vào = hai bản lệch nhau; danh sách giúp máy mới dựng lại đủ bộ bằng một lệnh |
 | Q6 | Nhật ký **ngoài repo** và **chỉ ghi nhãn**, không ghi nội dung lệnh | Repo công khai; lệnh có thể chứa secret hoặc đường dẫn riêng tư (luật "không ghi dữ liệu nhạy cảm vào log") |
 | Q5 | Đầu vào bài thi **tự sinh bằng code** | Repo công khai: không bản quyền, không ảnh cá nhân, file nhỏ, máy không nóng |

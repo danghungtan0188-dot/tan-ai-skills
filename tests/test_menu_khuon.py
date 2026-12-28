@@ -20,8 +20,8 @@ class TestLenhNut(unittest.TestCase):
 
     def test_dung_canh_va_dung_lai(self):
         c = mk.lenh("dung", self.da, "v1, s3 ", lai=True)
-        self.assertEqual(c[4:], ["dung", str(self.da), "v1", "s3", "--lai"])
-        self.assertEqual(mk.lenh("dung", self.da)[4:], ["dung", str(self.da)])
+        self.assertEqual(c[4:], ["dung", str(self.da), "v1", "s3", "--lai", "--nguoi-bam"])
+        self.assertEqual(mk.lenh("dung", self.da)[4:], ["dung", str(self.da), "--nguoi-bam"])
 
     def test_khung_can_o_nhap(self):
         with self.assertRaises(ValueError):

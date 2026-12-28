@@ -119,6 +119,7 @@ Chưa rõ thuộc nhánh nào → gọi agent `orchestrator`.
 `/dung-tu-kho` (nhiều clip thô → một bản tin) `/rut-kinh-nghiem` (sau mỗi video)
 `/quet-kien-truc` (quét code dự án app → tài liệu kiến trúc có dẫn nguồn `file:dòng`)
 `/dung-video` (tư liệu + gợi ý → tự định tuyến, 2 cổng duyệt, tự kiểm/sửa, rút kinh nghiệm — cửa vào chung của nhánh VIDEO)
+**Mọi video:** quy trình, tiêu chuẩn có số, luật và đầu ra bắt buộc ở `docs/he-thong-dung-video.md` (đọc trước khi dựng)
 
 ## Rule bắt buộc đọc
 

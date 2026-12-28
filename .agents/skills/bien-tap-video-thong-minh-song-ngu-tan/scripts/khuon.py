@@ -12,6 +12,10 @@
     python khuon.py ghep    kenh/du-an/<ten> [--xem] [--ra file.mp4]
     python khuon.py tat-ca  kenh/du-an/<ten> [--xem]  # kiem -> lich -> soi -> do-hoa -> dung -> tron -> ghep
 
+dung / tron / ghep / tat-ca doi phieu chot (chot.json) da duoc nguoi dung duyet; chua duyet thi khong chay.
+Xuat ra ngoai du an (Desktop) phai qua `phieu_chot.py xuat`. Cua so nut bam gui kem --nguoi-bam: nguoi dung tu bam
+la tu quyet, chi NHAC cho con thieu. Tro ly AI khong duoc them co nay.
+
 Moi buoc chay nhe (uu tien thap, mot viec nang mot luc, nghi 4 s giua cac canh). Loi in tieng Viet, ghi ro canh / dong Excel.
 Exit 0 = dat; 1 = co loi.
 """
@@ -133,6 +137,31 @@ def do_hoa(du_an: Path, xem=False) -> int:
     return 0
 
 
+def cong_dung(du_an: Path, nguoi_bam=False, ra: Path | None = None) -> int:
+    """Cong truoc phan ton cong: phieu chot da duyet, khong cho nao sua qua so lan, khong xuat thang ra ngoai du an.
+    Bai hoc 26/12/2026: hook chi chan dung.py/tron.py/ghep.py nen dung bang khuon.py lot het cac cong."""
+    import phieu_chot
+    if not (du_an / phieu_chot.TEN_PHIEU).exists():
+        loi = ["chưa có phiếu chốt -> phieu_chot.py nhan <dự án> \"<lời anh>\" rồi đưa bảng cho anh duyệt"]
+    else:
+        try:
+            phieu = phieu_chot.doc_phieu(du_an)
+            loi = phieu_chot.kiem_phieu(phieu, du_an) + phieu_chot.kiem_so_lan_sua(phieu)
+        except ValueError as e:
+            loi = [f"không đọc được {phieu_chot.TEN_PHIEU}: {e}"]
+    if ra and not ra.resolve().is_relative_to(du_an.resolve()):
+        loi.append(f"xuất ra ngoài dự án ({ra}) -> ghép trong ra/, chấm đủ, rồi chạy phieu_chot.py xuat <dự án>")
+    if not loi:
+        return 0
+    if nguoi_bam:
+        print(f"NHẮC: phiếu chốt còn {len(loi)} mục chưa đủ (anh tự bấm nên máy vẫn làm):")
+    else:
+        print("CHƯA ĐƯỢC DỰNG:")
+    for x in loi:
+        print("  -", x)
+    return 0 if nguoi_bam else 1
+
+
 def soi(du_an: Path, cho_qua: list[str] = ()) -> int:
     import soi_lich
     return soi_lich.soi(du_an, list(cho_qua))
@@ -250,6 +279,7 @@ def _main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lai", action="store_true", help="dung: dung lai ca canh da co")
     ap.add_argument("--cho-qua", action="append", default=[], metavar="MA:CLIP",
                     help="soi: nguoi dung da xem va dong y giu canh nay")
+    ap.add_argument("--nguoi-bam", action="store_true", help="chi cua so nut bam dung: nguoi dung tu bam, chi nhac")
     ap.add_argument("--ra", type=Path, help="ghep: duong dan mp4 cuoi")
     a = ap.parse_args(argv)
     du_an = a.du_an.resolve()
@@ -269,6 +299,8 @@ def _main(argv: list[str] | None = None) -> int:
         return xem_canh(du_an, a.them)
     if a.viec in ("soi", "do-hoa", "dung", "khung", "tron", "ghep") and not (du_an / "lich.json").exists():
         print("Chưa tính giây -> bấm 5. Tính giây trước"); return 1
+    if a.viec in ("dung", "tron", "ghep", "tat-ca") and not a.xem and cong_dung(du_an, a.nguoi_bam, a.ra):
+        return 1
     if a.viec == "soi":
         return soi(du_an, a.cho_qua)
     if a.viec == "do-hoa":

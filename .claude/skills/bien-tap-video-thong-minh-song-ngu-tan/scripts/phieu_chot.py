@@ -12,6 +12,9 @@ nam trong tai lieu nhung khong gi chan -> nguoi dung phai bat sua nhieu vong. Ph
     python phieu_chot.py kiem kenh/du-an/<ten>            # truoc khi dung: phieu du muc + nguoi dung da duyet
     python phieu_chot.py nhap kenh/du-an/<ten> NHAP.mp4   # ban nhap nhanh (540p + bang khung) gui anh xem ca nhip phim
     python phieu_chot.py do   kenh/du-an/<ten> BAN.mp4    # do may (video_qa, tieng cam, lap canh, giat hinh) ghi vao phieu
+    python phieu_chot.py sua  kenh/du-an/<ten> "<cho>" "<loi>"      # ghi moi lan phai sua lai mot cho; qua 2 lan -> DUNG
+    python phieu_chot.py quyet kenh/du-an/<ten> "<cho>" "<nguyen van loi anh>"   # anh da chon huong -> lam tiep
+    python phieu_chot.py xuat kenh/du-an/<ten> [--xem]    # du cong giao thi chep dung file da cham ra Desktop
     python phieu_chot.py giao kenh/du-an/<ten>            # truoc khi giao: moi muc cham PASS co so do, diem >= muc
                                                           # va ket qua cham gan dung file (render lai -> cham lai)
 
@@ -30,6 +33,7 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 import unicodedata
@@ -64,6 +68,7 @@ MUC_CHAM = {
 MUC_MAY_DO = {"do_to", "lap_canh", "tieng_cam", "giat_hinh"}
 CHU_TOI_DA_MOI_PHUT = 3   # chu CapCut: toi da 3 cho trong 60 s bat ky (video 23/12 dat 12, bo 5 moi vua)
 LOAI_CHU = {"capcut", "banner", "the", "chu"}
+SUA_TOI_DA = 2             # mot cho sua 2 lan chua duoc -> dung, neu nguyen nhan + lua chon, anh quyet (28/12/2026)
 SAI_SO_THOI_LUONG = 0.10   # Popost: lech qua 10% so voi video tham khao / do dai da chot = hong (muc tieu 3%)
 
 
@@ -95,6 +100,8 @@ def phieu_mau() -> dict:
         "tham_khao": {"video": "", "thoi_luong": None},
         "muc_diem": DIEM_TOI_THIEU,
         "duyet": {"nguoi_dung": False, "ngay": "", "loi_duyet": ""},
+        "sua": [],                  # [{"cho", "loi": [...], "quyet": [...]}] - lenh `sua` / `quyet` tu ghi
+        "chua_kiem": None,          # ["giây 40-52: chưa nghe lại vì..."]; [] = không sót gì; bỏ trống là không được giao
         "cham": {**{m: {"ket_qua": "", "bang_chung": ""} for m in MUC_CHAM}, "diem": None,
                  "file": {"duong": "", "dau_van": ""}},
     }
@@ -200,9 +207,43 @@ def kiem_file_cham(phieu: dict) -> list[str]:
     return []
 
 
+def _con_lai(x: dict) -> int:
+    """So lan con duoc sua: moi lan anh quyet mo them SUA_TOI_DA lan."""
+    return SUA_TOI_DA * (1 + len(x.get("quyet") or [])) - len(x.get("loi") or [])
+
+
+def kiem_so_lan_sua(phieu: dict) -> list[str]:
+    return [f"sua: '{x.get('cho')}' đã sửa {len(x['loi']) - 1} lần vẫn lỗi ({x['loi'][-1]}) -> DỪNG, nêu nguyên nhân và "
+            "các lựa chọn, chờ anh quyết (phieu_chot.py quyet)" for x in phieu.get("sua") or [] if _con_lai(x) < 0]
+
+
+def ghi_sua(phieu: dict, cho: str, loi: str) -> dict:
+    """Ghi them mot lan bi loi o mot cho. Lan dau = phat hien; tu lan sau = sua roi van loi."""
+    ds = phieu.setdefault("sua", [])
+    x = next((d for d in ds if _chuan(d["cho"]).lower() == _chuan(cho).lower()), None)
+    if x is None:
+        x = {"cho": _chuan(cho), "loi": [], "quyet": []}
+        ds.append(x)
+    x["loi"].append(_chuan(loi))
+    return x
+
+
+def kiem_soi(goc: Path) -> list[str]:
+    """Du an dung bang khuon (co lich.json): lan soi canh phai dat va khop lich dang dung."""
+    p = goc / "lich.json"
+    if not p.exists():
+        return []
+    import soi_lich
+    try:
+        ly_do = soi_lich.chan_dung(goc, json.loads(p.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError) as e:
+        ly_do = f"không đọc được lịch / kết quả soi: {e}"
+    return [f"soi_canh: {ly_do}"] if ly_do else []
+
+
 def kiem_giao(phieu: dict, goc: Path) -> list[str]:
     """Loi cua cong truoc khi giao. Rong = duoc giao."""
-    loi = kiem_phieu(phieu, goc)
+    loi = kiem_phieu(phieu, goc) + kiem_so_lan_sua(phieu) + kiem_soi(goc)
     cham = phieu.get("cham") or {}
     for m, cach in MUC_CHAM.items():
         c = cham.get(m) or {}
@@ -210,6 +251,9 @@ def kiem_giao(phieu: dict, goc: Path) -> list[str]:
             loi.append(f"cham.{m}: {c.get('ket_qua') or 'chưa chấm'} ({cach})")
         elif _trong(c.get("bang_chung")) or not re.search(r"\d", c["bang_chung"]):
             loi.append(f"cham.{m}: PASS nhưng không có số đo thật trong bang_chung")
+    ck = phieu.get("chua_kiem")
+    if not isinstance(ck, list) or any(_trong(x) for x in ck):
+        loi.append("chua_kiem: chưa khai chỗ nào chưa kiểm được (không sót gì thì ghi [])")
     loi += kiem_file_cham(phieu)
     loi += kiem_lop_chu(phieu, goc)
     loi += kiem_ban_nhap(phieu, goc)
@@ -346,6 +390,52 @@ def lam_nhap(du_an: Path, video: Path, xem: bool = False) -> int:
     ghi_phieu(du_an, phieu)
     print(f"Bản nháp: {ra}\nBảng khung: {ra.with_suffix('.jpg')}\n"
           "Gửi anh xem cả phim, gom góp ý một lần, rồi ghi nguoi_dung_duyet + gop_y.")
+    return 0
+
+
+def bien_ban(phieu: dict, ra: Path) -> str:
+    """Bien ban giao: bang chung tung muc, cho sua nhieu lan, cho chua kiem duoc. Chi lay tu phieu, khong them loi."""
+    c, o = phieu["cham"], lambda s: str(s).replace("|", "/").replace("\n", " ")
+    dong = [f"# Biên bản giao: {phieu['video']}", "", f"- File: `{ra}`", f"- Dấu vân tay: `{c['file']['dau_van']}`",
+            f"- Điểm tự chấm: {c['diem']:g} (mức đòi {phieu.get('muc_diem', DIEM_TOI_THIEU):g})",
+            f"- Duyệt kế hoạch ({phieu['duyet']['ngay']}): “{o(phieu['duyet']['loi_duyet'])}”",
+            f"- Góp ý bản nháp: “{o(phieu['ban_nhap']['gop_y'])}”", "",
+            "| Mục | Kết quả | Ai kiểm | Bằng chứng |", "|---|---|---|---|"]
+    for m in [*MUC_CHAM, *(["thoi_luong"] if "thoi_luong" in c else [])]:
+        ai = "máy đo" if m in MUC_MAY_DO | {"thoi_luong"} else "người dựng"
+        dong.append(f"| {m} | {c[m]['ket_qua']} | {ai} | {o(c[m]['bang_chung'])} |")
+    dong += ["", "## Chỗ chưa kiểm được", *([f"- {o(x)}" for x in phieu["chua_kiem"]] or ["- Không có"])]
+    if phieu.get("sua"):
+        dong += ["", "## Chỗ đã phải sửa", *[f"- {o(x['cho'])}: {len(x['loi'])} lần báo lỗi, lần cuối: {o(x['loi'][-1])}"
+                                            for x in phieu["sua"]]]
+    return "\n".join(dong) + "\n"
+
+
+def xuat(du_an: Path, dich: Path | None = None, xem: bool = False) -> int:
+    """Chep DUNG file da cham ra Desktop khi du cong giao. Khong ghi de: trung ten thi them -2, -3."""
+    phieu = doc_phieu(du_an)
+    loi = kiem_giao(phieu, du_an)
+    if loi:
+        for x in loi:
+            print(f"FAIL  {x}")
+        print(f"KẾT LUẬN: CHƯA ĐƯỢC GIAO ({len(loi)} lỗi), chưa chép gì")
+        return 1
+    nguon = Path(phieu["cham"]["file"]["duong"])
+    dich = dich or Path.home() / "Desktop"
+    ra, i = dich / f"{du_an.resolve().name}{nguon.suffix}", 2
+    while ra.exists():
+        ra, i = dich / f"{du_an.resolve().name}-{i}{nguon.suffix}", i + 1
+    if xem:
+        print(f"Sẽ chép {nguon} -> {ra} (chạy thử, chưa chép)")
+        return 0
+    shutil.copy2(nguon, ra)
+    if dau_van(ra) != phieu["cham"]["file"]["dau_van"]:
+        print(f"FAIL  {ra} khác bản đã chấm, chép lại", file=sys.stderr)
+        return 1
+    bb = du_an / "ra" / "bien-ban-giao.md"
+    bb.parent.mkdir(parents=True, exist_ok=True)
+    bb.write_text(bien_ban(phieu, ra), encoding="utf-8")
+    print(f"ĐÃ GIAO: {ra} (khớp bản đã chấm)\nBiên bản: {bb}")
     return 0
 
 
@@ -512,10 +602,11 @@ def bang_duyet(p: dict, nguon: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["nhan", "tao", "kiem", "nhap", "do", "giao"])
+    ap.add_argument("viec", choices=["nhan", "tao", "kiem", "nhap", "do", "giao", "sua", "quyet", "xuat"])
     ap.add_argument("du_an", type=Path)
-    ap.add_argument("video", nargs="?", help="nhap/do: đường dẫn video; nhan: nguyên văn lời anh")
-    ap.add_argument("--xem", action="store_true", help="nhan/nhap: in kết quả, không ghi file")
+    ap.add_argument("video", nargs="?", help="nhap/do: đường dẫn video; nhan: nguyên văn lời anh; sua/quyet: tên chỗ")
+    ap.add_argument("loi", nargs="?", help="sua: lỗi thấy được; quyet: nguyên văn lời anh")
+    ap.add_argument("--xem", action="store_true", help="nhan/nhap/xuat: in kết quả, không ghi file")
     ap.add_argument("--kich-ban", type=Path, help="nhan: file kịch bản để dò tên, chức danh, cảnh chính")
     ap.add_argument("--theo", type=Path, help="nhan: dự án trước để lấy lựa chọn và file thẻ/logo (mặc định: dự án gần nhất)")
     ap.add_argument("--ten", help="nhan: tên video")
@@ -538,6 +629,28 @@ def main(argv: list[str] | None = None) -> int:
         (a.du_an / "duyet-lan-dau.md").write_text(bang, encoding="utf-8")
         print(f"Đã ghi {a.du_an / TEN_PHIEU} và {a.du_an / 'duyet-lan-dau.md'}")
         return 0
+    if a.viec in ("sua", "quyet", "xuat"):
+        try:
+            if a.viec == "xuat":
+                return xuat(a.du_an, xem=a.xem)
+            if _trong(a.video) or _trong(a.loi):
+                ap.error(f'{a.viec} cần "<chỗ>" và "<{"lỗi" if a.viec == "sua" else "nguyên văn lời anh"}>"')
+            p = doc_phieu(a.du_an)
+        except (OSError, ValueError) as e:
+            print(f"Không đọc được phiếu {a.du_an / TEN_PHIEU}: {e}", file=sys.stderr)
+            return 2
+        if a.viec == "sua":
+            x = ghi_sua(p, a.video, a.loi)
+        else:
+            x = next((d for d in p.get("sua") or [] if _chuan(d["cho"]).lower() == _chuan(a.video).lower()), None)
+            if x is None:
+                print(f"Chưa ghi lần sửa nào cho '{a.video}'")
+                return 1
+            x.setdefault("quyet", []).append(_chuan(a.loi))
+        ghi_phieu(a.du_an, p)
+        dung = [d for d in kiem_so_lan_sua(p) if d.startswith(f"sua: '{x['cho']}'")]
+        print(dung[0] if dung else f"'{x['cho']}': đã ghi {len(x['loi'])} lần lỗi, còn được sửa {_con_lai(x) + 1} lần")
+        return 1 if dung else 0
     if a.video is not None:
         a.video = Path(a.video)
     if a.viec == "tao":

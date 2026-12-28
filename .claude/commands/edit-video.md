@@ -26,6 +26,6 @@ argument-hint: <đường dẫn video> <muốn làm gì>
 
 Xác nhận với người dùng **trước khi chạy** nếu kế hoạch có: cắt bỏ đoạn dài, đổi thời lượng tổng, đổi nhạc, hoặc ghi đè file gốc. Ngoài mấy trường hợp đó thì làm luôn.
 
-**4. QA.** Gọi agent `video-reviewer`. FAIL → sửa → render lại → QA lại, tối đa 3 vòng.
+**4. QA.** Gọi agent `video-reviewer`. FAIL → sửa → render lại → QA lại, tối đa 2 lần sửa.
 
 Báo cáo: `EditPlan` đã dùng, lệnh ffmpeg thật đã chạy, kết quả `VideoQAReport`, đường dẫn output. Không nhận đã xong khi QA chưa PASS.

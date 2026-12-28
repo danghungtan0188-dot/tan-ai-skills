@@ -19,6 +19,20 @@ soi kỹ cảnh lặp, rung... rồi mới dựng, và nghiêm túc thực hiệ
 | 8. Dựng, ghép | Dựng một lần, ghép một lần | Giải mã trọn, không lỗi |
 | 9. Kiểm bản thật | Lặp, rung, đứng hình, tiếng lạ trên file đã ghép, **trước** khi gửi | Có số đo từng mục |
 
+## Hai cổng và chốt dừng (28/12/2026)
+
+Video "Dấu ấn 2026" đã duyệt phiếu đầu, nhưng bản nháp chưa ai duyệt, bảng chấm trống, mà file vẫn ra Desktop.
+Từ nay máy chặn ngay trong lệnh, mở phiên ở thư mục nào cũng vậy:
+
+- **Cổng 1:** `khuon.py dung | tron | ghep | tat-ca` không chạy khi `chot.json` chưa có hoặc người dùng chưa duyệt.
+- **Cổng 2:** giao video chỉ bằng `phieu_chot.py xuat <dự án>`. Lệnh này đòi bản nháp đã duyệt, bảng chấm đủ và đạt,
+  soi cảnh đạt và khớp lịch đang dùng, file chưa đổi sau khi chấm. Không tự chép `.mp4` ra Desktop bằng lệnh khác.
+- **Sửa quá 2 lần thì dừng:** mỗi lần một chỗ bị lỗi, ghi `phieu_chot.py sua <dự án> "<chỗ>" "<lỗi>"`. Sửa 2 lần vẫn lỗi
+  thì máy khóa dựng và giao: nêu nguyên nhân, đưa lựa chọn, người dùng chọn rồi ghi `phieu_chot.py quyet` bằng nguyên văn lời họ.
+- Người dùng tự bấm nút trong cửa sổ là người quyết: máy chỉ **nhắc** mục còn thiếu. Cờ `--nguoi-bam` dành riêng cho cửa sổ đó,
+  trợ lý AI không được dùng.
+- Dừng hỏi ngay khi: thiếu dữ liệu, vượt quyền được giao, hoặc thấy kế hoạch đã duyệt không còn đúng.
+
 ## Máy chặn gì, mắt phải xem gì
 
 - `khuon.py dung` tự soi và **từ chối dựng** khi còn lỗi. Đổi cảnh sau khi soi thì phải soi lại; sửa chữ, sửa tiếng thì không.

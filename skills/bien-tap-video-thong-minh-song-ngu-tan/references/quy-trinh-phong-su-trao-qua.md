@@ -28,7 +28,7 @@ Thêm 25/12 (hai vòng sửa video 23/12 chưa có gì chặn, và để gom gó
 
 Người dựng ghi mọi lớp chữ đã đặt vào `lop_chu.json` trong thư mục dự án: `[{"loai": "capcut|banner|the|chu", "t0": giây, "t1": giây, "chu": "..."}]`. Thứ tự: dựng → `nhap` → anh xem bản nháp, góp ý một lần → sửa → bản đẹp → `do` → `giao`.
 
-Hook `kenh/hooks/chan_phieu_chot.py` chặn `dung.py`/`tron.py`/`ghep.py` của dự án khi phiếu chưa đạt, và chặn lệnh xuất/chép `.mp4` ra Desktop khi cổng giao chưa đạt (còn mục FAIL, PASS không có số đo, điểm dưới mức). Chưa đạt thì sửa tiếp, không giao kèm lời xin lỗi.
+`khuon.py` tự chặn dựng khi phiếu chưa duyệt; giao bằng `phieu_chot.py xuat`. Hook `kenh/hooks/chan_phieu_chot.py` (chỉ att-news) chặn thêm `dung.py`/`tron.py`/`ghep.py` của dự án khi phiếu chưa đạt, và chặn lệnh xuất/chép `.mp4` ra Desktop khi cổng giao chưa đạt (còn mục FAIL, PASS không có số đo, điểm dưới mức). Chưa đạt thì sửa tiếp, không giao kèm lời xin lỗi.
 
 | Hỏi | Lần này chốt |
 |---|---|

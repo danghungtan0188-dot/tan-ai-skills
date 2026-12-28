@@ -30,7 +30,7 @@ Cần phụ đề song ngữ Anh trên / Việt dưới → dùng skill `bien-ta
 
 **4. Dựng.** Gọi agent `video-editor` với `VideoAnalysis` + template + thông tin người dùng cung cấp. Thứ tự: cắt/ghép → màu → title → lower-third → logo/icon → chuyển cảnh → xử lý âm thanh → **burn phụ đề sau cùng** → render.
 
-**5. QA.** Gọi agent `video-reviewer`. FAIL → xác định lỗi, quay lại bước 4, render lại, QA lại. Tối đa 3 vòng.
+**5. QA.** Gọi agent `video-reviewer`. FAIL → xác định lỗi, quay lại bước 4, render lại, QA lại. Tối đa 2 lần sửa.
 
 Báo cáo cuối:
 

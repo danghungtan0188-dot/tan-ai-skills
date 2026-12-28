@@ -5,6 +5,7 @@ argument-hint: <thư mục/file tư liệu> "<gợi ý: loại video, độ dài
 
 Đầu vào: **$ARGUMENTS**
 
+Tiêu chuẩn, luật, đầu ra: [docs/he-thong-dung-video.md](docs/he-thong-dung-video.md).
 Vòng khép kín ở [docs/harness-video.md](docs/harness-video.md) mục 1. Đọc [rules/video.md](rules/video.md) trước.
 Lệnh này **không tự dựng**: nó hiểu yêu cầu, chọn cửa vào đang có, giữ hai cổng duyệt, rồi giao việc dựng
 cho cửa vào đó. Thư mục làm việc: `<thư mục tư liệu>/edit/` (cạnh tư liệu, không để trong repo).
@@ -173,7 +174,7 @@ Soát trên **bản nháp**: ảnh nhiều khung từng cảnh, khung 1080p cắ
 **Chống tự cho điểm cao:** mỗi điểm trừ và mỗi chỗ "đạt" phải có mốc giây và điều nhìn/nghe thấy. Chưa xem/nghe đoạn
 nào thì đoạn đó chưa được chấm, không được tính là đạt. Không bao giờ cho 10/10. Không nâng điểm để qua cổng.
 
-**Dưới 9,0** → sửa đúng cảnh trượt → render nháp lại **chỉ đoạn đó** → chấm lại. Tối đa **3 vòng**. Sau 3 vòng vẫn
+**Dưới 9,0** → sửa đúng cảnh trượt → render nháp lại **chỉ đoạn đó** → chấm lại. Tối đa **2 lần sửa** mỗi chỗ (`phieu_chot.py sua` đếm). Sau 2 lần vẫn
 dưới 9,0 thì **không render bản cuối**: dừng, đưa bảng điểm và lỗi còn lại để người dùng chọn hướng.
 
 **Đạt ≥ 9,0** → render bản cuối, rồi kiểm kỹ thuật:
@@ -187,7 +188,7 @@ Script OCR thoát mã 3 = `NOT RUN` (máy thiếu Tesseract tiếng Việt), kh�
 
 **Xem khung hình bản cuối** ở các mốc có chữ / đồ hoạ (chữ che mặt, phụ đề ngoài vùng an toàn, hình vỡ): gộp thành
 một ảnh nhiều khung, chỉ mở khung to khi nghi có lỗi hoặc script báo FAIL.
-FAIL → sửa → render lại → kiểm lại, **tối đa 3 vòng**; vẫn FAIL thì dừng và báo người dùng lỗi gì.
+FAIL → sửa → render lại → kiểm lại, **tối đa 2 lần**; vẫn FAIL thì dừng và báo người dùng lỗi gì.
 
 Kèm **3 phương án caption** và **3 tiêu đề ảnh bìa**: chỉ dùng sự thật có trong tư liệu/kịch bản, không câu giật tít,
 không hứa điều video không có.
@@ -205,6 +206,8 @@ màu, nhạc, chữ chỗ khác). Sửa xong render lại, kiểm lại, rồi �
 
 Góp ý chung (không gắn mốc, đổi cả video) → thêm vào `must_have` / `must_avoid`, `gate_final: "gop_y"`, quay lại
 bước 3 (kế hoạch mới lại qua cổng 1 nếu đổi độ dài, cắt bỏ đoạn dài hoặc đổi cửa vào). Chấp nhận → `gate_final: "chap_nhan"`.
+
+Dự án trong `kenh/du-an/` giao bằng `phieu_chot.py xuat kenh/du-an/<ten>` (kèm biên bản giao), không tự chép ra Desktop.
 
 ## 5. Rút kinh nghiệm
 

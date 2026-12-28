@@ -78,7 +78,7 @@ VIDEO QA (kỹ thuật):  PASS | WARN | FAIL   ← từ video_qa.py
 VIDEO QA (hình ảnh):  PASS | FAIL | NOT RUN ← từ bước 2
 ```
 
-`FAIL` ở bất kỳ mục nào → trả về `video-editor` kèm **lỗi cụ thể và nguyên nhân nghi ngờ**, không chỉ nói "chưa đạt". Tối đa 3 vòng, sau đó dừng và báo người dùng.
+`FAIL` ở bất kỳ mục nào → trả về `video-editor` kèm **lỗi cụ thể và nguyên nhân nghi ngờ**, không chỉ nói "chưa đạt". Tối đa 2 lần sửa, sau đó dừng và báo người dùng.
 
 `WARN` được đi tiếp nhưng phải liệt kê từng warning và giải thích vì sao chấp nhận được trong trường hợp này.
 
