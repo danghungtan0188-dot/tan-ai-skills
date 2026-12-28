@@ -44,6 +44,14 @@ VOICE_SHORTCUTS: Dict[str, str] = {
     "mc-an-thanh-thuy": "MC Đài An Thạnh Thủy",
     "mc-att": "MC Đài An Thạnh Thủy",
     "hung-tan-chan-that": "Giọng Hùng Tân chân thật",
+    "tan-truyen-cam": "Tân chân thật - truyền cảm",
+}
+
+# Giong ghep: chat giong (speaker_emb) cua giong nay + nhip nhan nha (codes) cua giong kia.
+# 28/12/2026: do go hon cac mau truoc, nhung nghe ca bai nguoi dung VAN che chua tu nhien, chua cam xuc -> chi la
+# phuong an tam, khong phai giong mac dinh. Dung voi --style doc_truyen --am, khong keo cham, khong nen.
+GIONG_GHEP: Dict[str, Tuple[str, str]] = {
+    "Tân chân thật - truyền cảm": ("Giọng Hùng Tân chân thật", "Đức Trí"),
 }
 
 # Danh muc 14 giong dung san cua VieNeu-TTS-v3-Turbo (chi de tra cuu/hien thi —
@@ -112,7 +120,19 @@ def load_custom_voices(vieneu_instance: Any, path: Path | None = None) -> int:
             "codes": np.asarray(codes, dtype=np.int64) if codes is not None else None,
         }
         count += 1
+    ghep_giong(preset_dict)
     return count
+
+
+def ghep_giong(preset_dict: Dict[str, Any]) -> List[str]:
+    """Them cac giong trong GIONG_GHEP khi du ca hai giong goc. Tra ve ten da them."""
+    them = []
+    for ten, (chat, nhip) in GIONG_GHEP.items():
+        if chat in preset_dict and nhip in preset_dict:
+            preset_dict[ten] = {**preset_dict[chat], "codes": preset_dict[nhip]["codes"], "style": "doc_truyen",
+                                "description": f"Chất giọng {chat}, nhịp nhấn nhá {nhip}"}
+            them.append(ten)
+    return them
 
 
 def save_enrolled_voice(vieneu_instance: Any, path: Path | None = None) -> str:

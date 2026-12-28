@@ -79,6 +79,17 @@ def _convert_to_mp3(wav_path: Path, mp3_path: Path, bitrate: str) -> bool:
     return True
 
 
+LOC_AM = ("highpass=f=65,bass=g=2.5:f=160:w=0.7,equalizer=f=350:t=q:w=1:g=-1,"
+          "equalizer=f=3500:t=q:w=1.2:g=1,alimiter=limit=0.89:level=false")
+
+
+def lam_am(wav: Path, sample_rate: int = 48000) -> None:
+    tam = wav.with_suffix(".am.wav")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "1", "-i", str(wav), "-af", LOC_AM,
+                    "-ar", str(sample_rate), str(tam)], check=True)
+    tam.replace(wav)
+
+
 def _main() -> int:
     parser = argparse.ArgumentParser(
         description="Tổng hợp giọng đọc bản tin tiếng Việt từ file TXT/DOCX bằng VieNeu-TTS."
@@ -116,6 +127,11 @@ def _main() -> int:
         "--sua-tr",
         action="store_true",
         help='Sửa âm "tr" bị đọc thành "ch" (vá phiên âm sea-g2p: tʃ → tɹ ở từ bắt đầu bằng "tr")',
+    )
+    parser.add_argument(
+        "--am",
+        action="store_true",
+        help="Làm ấm nhẹ (tăng trầm 2,5 dB, bớt đục, thêm nét), không nén, không kéo chậm",
     )
     args = parser.parse_args()
 
@@ -222,6 +238,8 @@ def _main() -> int:
     )
 
     vieneu.save(combined, str(wav_path))
+    if args.am:
+        lam_am(wav_path, sample_rate)
     print(f"✅ Đã lưu WAV {sample_rate} Hz: {wav_path}")
 
     if not args.no_mp3:

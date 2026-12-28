@@ -121,6 +121,8 @@ Kiểm trước khi đưa: chữ không che mặt, không nằm ở vùng nút b
 đủ dấu tiếng Việt. Rồi **dừng lượt** để người dùng duyệt. Sửa → sửa đúng khung được góp ý, chụp lại.
 
 Bỏ qua bước này khi: video chỉ cắt ghép giữ nguyên hình (không thêm chữ/đồ hoạ), hoặc gợi ý nói "không cần duyệt".
+**Dự án trong `kenh/du-an/`:** gửi gói mẫu (`phieu_chot.py mau`: giọng 10–30 s, tiêu đề, thẻ, banner, bảng cảnh), chờ người dùng
+nghe và xem, rồi `phieu_chot.py duyet-mau` bằng nguyên văn lời họ. Chưa có thì máy không cho dựng, kể cả khi bỏ qua bước này.
 Gộp chung với cổng 1 trong **một lượt** được nếu chụp khung nhẹ (không render nặng) — đỡ phải dừng hai lần.
 
 ## 4. Dựng + kiểm tự động

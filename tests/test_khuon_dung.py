@@ -469,6 +469,53 @@ class TestSuaExcel(unittest.TestCase):
         self.assertEqual(self.doi.canh_can_dung(L, self.hinh.DA), [])
 
 
+class TestLopDong(unittest.TestCase):
+    """28/12/2026: thieu banner thi dung im lang bo qua; doi giong lam the .mov ngan hon canh."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.goc = Path(self._tmp.name)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def loi(self, m, giay=0.0):
+        import khuon
+        return khuon.loi_lop_dong([m], lambda p: self.goc / p, lambda m: self.goc / f"{m['id']}.mov", giay=lambda p: giay)
+
+    def test_banner_chua_ve_thi_chan(self):
+        m = dict(id="v4", loai="v", dai=5.0, banner="tin-xa")
+        self.assertIn("do-hoa", self.loi(m)[0])
+        (self.goc / "v4.mov").write_bytes(b"x")
+        self.assertEqual(self.loi(m), [])
+
+    def test_the_ngan_hon_canh_thi_chan(self):
+        (self.goc / "the4.mov").write_bytes(b"x")
+        m = dict(id="the4", loai="t", dai=12.6, the="the4.mov")
+        self.assertIn("thiếu đuôi", self.loi(m, 11.52)[0])
+        self.assertEqual(self.loi(m, 12.8), [])
+        self.assertEqual(self.loi(m, 12.56), [])  # thieu 1 khung khong thay duoc
+
+    def test_the_ve_san_va_canh_khong_lop_thi_qua(self):
+        self.assertEqual(self.loi(dict(id="t1", loai="t", dai=3.0, the="tien")), [])
+        self.assertEqual(self.loi(dict(id="v1", loai="v", dai=3.0)), [])
+
+
+class TestCheDoDoHoa(unittest.TestCase):
+    def test_ba_che_do(self):
+        from khuon_dung import tieng
+        for chu, ra in (("tắt", "tat"), ("Không", "tat"), ("chỉ laser", "chi-laser"), ("chi-laser", "chi-laser"), ("", "du"), (None, "du")):
+            self.assertEqual(tieng.che_do_do_hoa(chu), ra, chu)
+
+
+class TestNgheLai(unittest.TestCase):
+    def test_so_sanh_chi_ra_chu_lech(self):
+        import nghe_lai
+        khop, lech = nghe_lai.so_sanh("Một đoạn đê đã nứt.", "một đoạn đê đã nít")
+        self.assertAlmostEqual(khop, 0.8)
+        self.assertEqual(lech, [("nứt", "nít")])
+
+
 if __name__ == "__main__":
     unittest.main()
 

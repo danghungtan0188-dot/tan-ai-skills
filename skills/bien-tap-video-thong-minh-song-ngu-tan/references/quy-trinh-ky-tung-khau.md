@@ -25,6 +25,14 @@ Video "Dấu ấn 2026" đã duyệt phiếu đầu, nhưng bản nháp chưa ai
 Từ nay máy chặn ngay trong lệnh, mở phiên ở thư mục nào cũng vậy:
 
 - **Cổng 1:** `khuon.py dung | tron | ghep | tat-ca` không chạy khi `chot.json` chưa có hoặc người dùng chưa duyệt.
+- **Cổng duyệt mẫu** (28/12/2026): `khuon.py dung | tron | ghep | tat-ca` cũng không chạy khi người dùng chưa duyệt gói mẫu.
+  Video gia cố đê dựng xong cả phim mới đưa nghe giọng, phải đọc lại 24 câu và dựng lại 20 cảnh.
+  1. Làm mẫu: giọng 10–30 s đọc từ **chính kịch bản này**; tiêu đề, thẻ, banner đặt trên **khung hình thật**; bảng cảnh đã chọn.
+  2. `phieu_chot.py mau <dự án> --giong … --tieu-de … --the … --banner … --bang-canh … --diem 9 --yeu "<chỗ yếu nhất>"`
+     (video không có tiêu đề, thẻ hay banner thì ghi `khong`), rồi gửi người dùng và **chờ**.
+  3. `phieu_chot.py duyet-mau <dự án> "<nguyên văn lời họ>"`. Lời kiểu "giữ giọng đó" khi chưa nghe mẫu **không** tính là duyệt.
+  4. Đổi giọng (cả trong Excel), kiểu chữ, banner, hoặc sửa file mẫu thì lời duyệt hết hiệu lực, phải gửi lại.
+  Máy không biết lời duyệt có thật hay không: tự ghi thay người dùng là vi phạm luật.
 - **Cổng 2:** giao video chỉ bằng `phieu_chot.py xuat <dự án>`. Lệnh này đòi bản nháp đã duyệt, bảng chấm đủ và đạt,
   soi cảnh đạt và khớp lịch đang dùng, file chưa đổi sau khi chấm. Không tự chép `.mp4` ra Desktop bằng lệnh khác.
 - **Sửa quá 2 lần thì dừng:** mỗi lần một chỗ bị lỗi, ghi `phieu_chot.py sua <dự án> "<chỗ>" "<lỗi>"`. Sửa 2 lần vẫn lỗi

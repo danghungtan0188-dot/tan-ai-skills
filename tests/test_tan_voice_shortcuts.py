@@ -27,6 +27,16 @@ class TestATTVoiceShortcuts(unittest.TestCase):
             "Giọng Hùng Tân chân thật",
         )
 
+    def test_giong_ghep_lay_chat_giong_nay_nhip_giong_kia(self):
+        kho = {"Giọng Hùng Tân chân thật": {"speaker_emb": "tan", "codes": "cu"}, "Đức Trí": {"speaker_emb": "tri", "codes": "nhip"}}
+        ten = voices_store.resolve_voice_name("tan-truyen-cam")
+        self.assertEqual(voices_store.ghep_giong(kho), [ten])
+        self.assertEqual((kho[ten]["speaker_emb"], kho[ten]["codes"]), ("tan", "nhip"))
+        self.assertEqual(kho["Giọng Hùng Tân chân thật"]["codes"], "cu")
+
+    def test_thieu_giong_goc_thi_khong_ghep(self):
+        self.assertEqual(voices_store.ghep_giong({"Đức Trí": {}}), [])
+
 
 if __name__ == "__main__":
     unittest.main()

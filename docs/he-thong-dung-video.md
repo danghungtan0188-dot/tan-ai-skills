@@ -1,6 +1,6 @@
 # Hệ thống dựng video: quy trình, tiêu chuẩn, luật, đầu ra
 
-Tài liệu gốc cho mọi video từ 28/12/2026. Một video đi đúng một đường: **6 bước, 3 lần người duyệt, 1 biên bản giao**.
+Tài liệu gốc cho mọi video từ 28/12/2026. Một video đi đúng một đường: **6 bước, 4 lần người duyệt, 1 biên bản giao**.
 Số trong bảng lấy từ các bộ kiểm đang chạy; đổi ngưỡng thì đổi ở script trước rồi mới sửa ở đây.
 Chi tiết từng khâu: [quy-trinh-ky-tung-khau.md](../skills/bien-tap-video-thong-minh-song-ngu-tan/references/quy-trinh-ky-tung-khau.md).
 Luật chung: [rules/video.md](../rules/video.md).
@@ -12,6 +12,7 @@ Luật chung: [rules/video.md](../rules/video.md).
 2. TIÊU CHUẨN   Phiếu chốt điền sẵn, chỗ thiếu gom thành MỘT bảng hỏi
 3. KẾ HOẠCH     Lời đọc đã chuẩn hóa · bảng câu ↔ cảnh · 3 khung mẫu · giờ dự kiến
    ◆ DUYỆT 1: kế hoạch            chưa duyệt → máy không cho dựng
+   ◆ DUYỆT 1b: gói mẫu            giọng, tiêu đề, thẻ, banner, bảng cảnh; chưa duyệt → máy không cho dựng
 4. THỰC HIỆN    Giọng đạt → soi cảnh đạt → dựng → ghép → bản nháp
    ◆ DUYỆT 2: bản nháp            người duyệt xem cả phim, góp ý một lượt
    Sửa đúng chỗ được góp → bản cuối
@@ -25,11 +26,21 @@ Luật chung: [rules/video.md](../rules/video.md).
 | 1–2 | `phieu_chot.py nhan <dự án> "<lời giao>" --kich-ban <file>` | Đã xem hết clip; mọi mục phiếu có giá trị và nguồn |
 | 3 | `khuon.py kiem`, `lich`, `soi`, `khung` | Mỗi câu có cảnh đúng ý; `SOI: ĐẠT`; đã mở bảng ảnh xem mắt |
 | ◆ 1 | ghi `duyet` bằng nguyên văn lời người duyệt | `phieu_chot.py kiem` báo ĐƯỢC DỰNG |
+| ◆ 1b | `phieu_chot.py mau` (giọng, tiêu đề, thẻ, banner, bảng cảnh), gửi, rồi `duyet-mau "<nguyên văn>"` | Người duyệt đã nghe và xem mẫu; đổi giọng hay mẫu thì duyệt lại |
 | 4 | `khuon.py giong`, nghe chép lại, rồi `tat-ca` | Mọi câu khớp lời; dựng một lần, ghép một lần |
 | ◆ 2 | `phieu_chot.py nhap <dự án> <video>` | Người duyệt đã xem, góp ý ghi vào `ban_nhap` |
 | 5 | `phieu_chot.py do <dự án> <video>`, chấm tay, `giao` | Báo ĐƯỢC GIAO |
 | Giao | `phieu_chot.py xuat <dự án>` | File ra khớp bản đã chấm, có biên bản |
 | 6 | `/rut-kinh-nghiem` | Mỗi bài học có số đo và chỗ neo |
+
+**Chốt nào máy chặn, chốt nào còn dựa vào người**
+
+| Chốt | Máy chặn được | Còn dựa vào người |
+|---|---|---|
+| Đề bài | Phiếu còn ô trống thì không cho dựng | Đề bài có đúng ý không |
+| Kế hoạch, gói mẫu | Thiếu mẫu, thiếu lời duyệt, đổi giọng hay mẫu sau khi duyệt | Lời duyệt có thật không; mẫu có hay không |
+| Từng khâu | Cảnh lặp, rung, clip hết sớm, thẻ ngắn, thiếu banner | Giọng có cảm xúc không; cảnh có đúng ý câu không |
+| Thẩm định | Thiếu số đo, điểm dưới 9, file đổi sau khi chấm | Điểm chấm tay có trung thực không |
 
 ## 2. Tiêu chuẩn
 

@@ -17,13 +17,45 @@ bỏ cải tiến thì sau vài tháng quy trình lỗi thời. Không có hệ 
 
 ![Sơ đồ quy trình làm việc với AI agents](quy-trinh-ai-agents.svg)
 
+### Bản chặt cho việc mức Lớn: đúng từ đầu
+
+Nguyên tắc: **lỗi phải lộ ở chỗ sửa rẻ nhất**. Sửa trên mẫu mất vài phút, sửa trên thành phẩm mất cả buổi.
+
+```text
+1. ĐẦU VÀO       Đề bài · Mục tiêu · Dữ liệu · Ràng buộc · Quyền hạn
+   ▣ CHỐT ĐỀ BÀI: AI nói lại bằng lời mình, gom chỗ thiếu hỏi MỘT lần   (còn thiếu → chưa đi tiếp)
+      ↓
+2. TIÊU CHUẨN    Mỗi tiêu chí có: ngưỡng đạt · cách đo · ai đo · bài học cũ liên quan
+      ↓
+3. KẾ HOẠCH      Các bước · chỗ dễ sai nhất · cách quay lại
+   ◆ CỔNG 1: người duyệt kế hoạch                     (chưa ổn → về 1, 2 hoặc 3)
+      ↓
+4. LÀM MẪU       Phần nhỏ nhất nhưng dễ sai nhất, làm thật, kèm điểm tự chấm và chỗ yếu nhất
+   ◆ CỔNG 2: người duyệt mẫu                          (chưa ưng → sửa mẫu, CHƯA làm hết)
+      ↓
+5. THỰC HIỆN     Từng khâu: làm → đo → đạt mới sang khâu sau   (đổi thứ đã duyệt → về cổng 2)
+      ↓
+6. KIỂM ĐỘC LẬP  Đo trên bản cuối, người làm không tự chấm      (dưới ngưỡng → chưa đưa cho người xem)
+      ↓
+7. ĐẦU RA        Sản phẩm · Bằng chứng · Chỗ chưa kiểm được
+   ◆ CỔNG 3: người thẩm định
+      ├─ Đạt       → Nghiệm thu
+      ├─ Chưa đạt  → Về đúng khâu gây lỗi, kiểm lại từ khâu đó   (2 lần vẫn lỗi → dừng, đưa lựa chọn)
+      └─ Loại bỏ   → Dừng, xem lại đề bài
+      ↓
+8. RÚT KINH NGHIỆM   Lỗi nào lọt, đáng lẽ chốt nào phải bắt? → sửa CHỐT đó, không chỉ ghi thêm chữ
+```
+
+**Duyệt chỉ tính khi** người duyệt đã nghe, xem đúng thứ đó và nói ra lời. Im lặng, "cứ làm đi" từ trước khi có mẫu,
+hoặc AI tự suy ra đều không phải duyệt.
+
 ## 1. Xếp mức việc trước khi làm
 
 | Mức | Là việc | Người duyệt | Ai kiểm |
 |---|---|---|---|
 | Nhỏ | Sai thì sửa lại được ngay, không ra ngoài | Không cần, báo lại sau | AI tự kiểm |
 | Vừa | Nhiều bước, vẫn quay lại được | 1 lần, ở kết quả | AI tự kiểm, kèm bằng chứng |
-| Lớn | Tốn nhiều giờ hoặc tiền, hoặc ra công chúng | 2 lần: kế hoạch và kết quả | Bên độc lập với người làm |
+| Lớn | Tốn nhiều giờ hoặc tiền, hoặc ra công chúng | 3 lần: kế hoạch, mẫu và kết quả | Bên độc lập với người làm |
 
 **Khó quay lại thì luôn hỏi ngay trước lúc làm, dù việc nhỏ:** xóa, gửi, đăng, trả tiền, gộp code, đổi quyền.
 Phân vân giữa hai mức thì chọn mức cao hơn.
@@ -35,9 +67,9 @@ Phân vân giữa hai mức thì chọn mức cao hơn.
 3. **Lập kế hoạch:** thiếu gì gom hỏi một lần; nêu rủi ro và cách quay lại.
 4. **Duyệt 1:** chốt kế hoạch và **bậc quyền** của AI trong việc này.
 5. **Chia việc:** chỉ chia khi các phần độc lập. Mỗi AI phụ nhận đủ bối cảnh, đầu ra rõ, quyền vừa đủ.
-6. **Làm:** phần rẻ trước, phần tốn sau; giữ bản gốc; ghi nhật ký; xong phần nào lưu phần đó.
+6. **Làm:** việc Lớn thì làm mẫu và chờ duyệt mẫu trước; phần rẻ trước, phần tốn sau; khâu trước chưa đạt không sang khâu sau; giữ bản gốc; ghi nhật ký; xong phần nào lưu phần đó.
 7. **Kiểm độc lập:** máy đo trước, AI khác kiểm sau, con người xem phần cần gu và phán đoán.
-8. **Duyệt 2:** đạt, sửa đúng chỗ góp ý, hoặc bỏ.
+8. **Duyệt kết quả:** đạt, sửa đúng chỗ góp ý, hoặc bỏ.
 9. **Bàn giao, rút bài học, chỉnh bậc quyền.**
 
 ## 3. Tiêu chuẩn "đạt"
