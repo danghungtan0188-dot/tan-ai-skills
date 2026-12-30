@@ -163,7 +163,7 @@ Check every "Done when" line in the spec — any line not met means not shipped.
 - Delete / payment / email actions: confirmed and logged.
 
 In this repo, the agent chain already covers S3–S5 for software:
-`/build-feature` = `app-planner → app-builder → code-reviewer → app-tester → security-reviewer`.
+`/build-feature` = `app-planner → ◆ người dùng duyệt → app-builder → code-reviewer → app-tester → security-reviewer`.
 
 ---
 

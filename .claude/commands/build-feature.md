@@ -1,5 +1,5 @@
 ---
-description: Xây tính năng mới cho app/website qua chuỗi plan → code → review → test → security
+description: Xây tính năng mới cho app/website — trình kế hoạch, chờ duyệt, rồi code → review → test → security
 argument-hint: <mô tả tính năng cần xây>
 ---
 
@@ -8,12 +8,16 @@ Yêu cầu tính năng: **$ARGUMENTS**
 Chạy chuỗi APP đầy đủ. Đọc [rules/global.md](rules/global.md) và [rules/coding.md](rules/coding.md) trước.
 
 ```text
-app-planner → app-builder → code-reviewer → app-tester → security-reviewer
+app-planner → ◆ NGƯỜI DÙNG DUYỆT → app-builder → code-reviewer → app-tester → security-reviewer
 ```
 
-1. Gọi agent `app-planner`. Nhận `ImplementationPlan`. Trình bày kế hoạch ngắn gọn cho người dùng (file sẽ đụng, rủi ro, lệnh validation) rồi **làm tiếp luôn** — không dừng chờ xác nhận trừ khi kế hoạch cần quyết định kiến trúc lớn hoặc đụng dữ liệu/secret.
+1. Gọi agent `app-planner`. Nhận `ImplementationPlan`. Trình bày ngắn gọn cho người dùng: tiêu chí nghiệm thu, file sẽ đụng, chỗ dễ sai nhất, lệnh validation, cách quay lại.
 
-2. Gọi agent `app-builder` với kế hoạch đó. Nhận `ImplementationResult`.
+   **◆ CỔNG 1: DỪNG ở đây, chờ người dùng trả lời.** Chưa có lời duyệt kế hoạch này thì không gọi `app-builder`, không sửa file nào.
+   Im lặng, hoặc câu "cứ làm đi" nói từ trước khi có kế hoạch, không phải là duyệt. Góp ý → sửa kế hoạch rồi trình lại.
+   Đang làm mà kế hoạch không còn đúng (thêm file ngoài danh sách, đổi thư viện, đổi dữ liệu) → dừng, trình phần thay đổi.
+
+2. Gọi agent `app-builder` với kế hoạch **đã duyệt**. Nhận `ImplementationResult`.
 
 3. Gọi agent `code-reviewer`. `verdict: FAIL` → quay lại `app-builder` kèm danh sách finding. Tối đa 2 lần sửa.
 
@@ -31,6 +35,6 @@ BUILD:     …
 SECURITY:  …
 ```
 
-Kèm: file đã tạo/sửa, chỗ lệch kế hoạch, việc còn bỏ dở và lý do.
+Kèm: từng tiêu chí nghiệm thu đạt hay chưa, file đã tạo/sửa, chỗ lệch kế hoạch đã duyệt, việc còn bỏ dở và lý do.
 
 Không commit, không push, không deploy.

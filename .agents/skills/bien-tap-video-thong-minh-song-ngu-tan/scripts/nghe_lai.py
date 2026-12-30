@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import difflib
+import json
 import re
 import sys
 import time
@@ -30,6 +31,17 @@ def so_sanh(kich_ban: str, nghe: str) -> tuple[float, list[tuple[str, str]]]:
     return r.ratio(), [(" ".join(a[p:q]), " ".join(b[u:v])) for o, p, q, u, v in r.get_opcodes() if o != "equal"]
 
 
+def loi_doc(du_an: Path) -> tuple[dict[int, str], object]:
+    """({so cau: chu}, ham so cau -> file giong). Uu tien du-an.xlsx (chu dang dung that), khong co thi kich-ban.txt."""
+    if (du_an / "du-an.xlsx").exists():
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from khuon_dung import bang
+        cfg = bang.doc(du_an / "du-an.xlsx")
+        return dict(cfg["pd"]), lambda n: bang.file_giong(du_an, n, cfg["chung"])
+    ds = (du_an / "kich-ban.txt").read_text(encoding="utf-8").strip().split("\n\n")
+    return dict(enumerate(ds, 1)), lambda n: du_an / f"media/giong/doan-{n:02d}.wav"
+
+
 def chay_nhe() -> None:
     if sys.platform == "win32":
         k = ctypes.windll.kernel32
@@ -45,9 +57,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mo-hinh", default="small")
     ap.add_argument("--xem", action="store_true")
     a = ap.parse_args(argv)
-    pd = (a.du_an / "kich-ban.txt").read_text(encoding="utf-8").strip().split("\n\n")
-    viec = [("tron", a.du_an / "ra/tieng.wav", " ".join(pd))] if a.tron else \
-        [(str(n), a.du_an / f"media/giong/doan-{n:02d}.wav", pd[n - 1]) for n in (a.cau or range(1, len(pd) + 1))]
+    pd, giong = loi_doc(a.du_an)
+    la = [n for n in a.cau if n not in pd]
+    if la:
+        print("LỖI: không có câu", ", ".join(map(str, la)), "trong trang Lời đọc")
+        return 1
+    viec = [("tron", a.du_an / "ra/tieng.wav", " ".join(pd.values()))] if a.tron else \
+        [(str(n), giong(n), pd[n]) for n in (a.cau or sorted(pd))]
     thieu = [str(f) for _, f, _ in viec if not f.exists()]
     if thieu:
         print("Thiếu file:", *thieu, sep="\n  ")
@@ -56,12 +72,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Sẽ nghe {len(viec)} file bằng mô hình {a.mo_hinh}, 2 luồng")
         return 0
     chay_nhe()
+    kq: dict = {}
     from faster_whisper import WhisperModel
     m = WhisperModel(a.mo_hinh, device="cpu", compute_type="int8", cpu_threads=2)
     for ten, f, chu in viec:
         khop, lech = so_sanh(chu, " ".join(s.text for s in m.transcribe(str(f), language="vi", condition_on_previous_text=False)[0]))
         print(f"{ten}: khớp {khop:.2f}", lech or "", flush=True)
+        kq[ten] = {"khop": round(khop, 3), "lech": lech, "tep": f.stat().st_mtime}
         time.sleep(0.5)
+    p = a.du_an / "thu" / "nghe-lai.json"
+    cu = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    p.parent.mkdir(exist_ok=True)
+    p.write_text(json.dumps({**cu, **kq}, ensure_ascii=False, indent=1), encoding="utf-8")
+    can = [t for t, k in kq.items() if k["lech"]]
+    print(f"NGHE LẠI: {len(kq)} file, {len(can)} chỗ máy nghe khác kịch bản" + (f" ({', '.join(can)}) -> mở nghe bằng tai" if can else ""))
     return 0
 
 

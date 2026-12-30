@@ -12,6 +12,7 @@ Phỏng theo `andrej-karpathy-skills`, đã điều chỉnh cho quy trình của
 - Nêu rõ giả định đang dùng, rồi **làm tiếp** — đừng dừng chờ xác nhận.
 - Nếu có nhiều cách hiểu, chọn cách hợp lý nhất, **nói rõ đã chọn cách nào**, rồi làm.
 - Chỉ dừng lại hỏi khi: giả định sai sẽ phải **làm lại toàn bộ**, hoặc thao tác **không thể hoàn tác** (xóa file, đẩy lên mạng, gửi đi cho người khác).
+- **Cổng duyệt thì luôn dừng**: kế hoạch app (`/build-feature`), kế hoạch, gói mẫu và bản nháp video. Đã qua cổng thì làm tiếp, không hỏi vặt.
 - Với pipeline video: tự động định tuyến vào chuỗi skill, lặp tới khi được duyệt. **Không hỏi lại mỗi vòng.**
 
 ## 2. Đơn giản trước

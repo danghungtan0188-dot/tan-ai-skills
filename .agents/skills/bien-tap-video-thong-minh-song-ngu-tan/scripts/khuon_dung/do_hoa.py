@@ -191,6 +191,13 @@ def lenh_dong(da: DuAn) -> list[tuple[Path, Path, list[str]]]:
             lenh = [*py, str(sk / "banner_dai.py"), loai, "--chu", m["ban_chu"], *them, "--ra", str(tam)]
             if doi.dong_can_lam(tep_banner(m), lenh):
                 ra.append((tep_banner(m), tam / f"banner-{loai}.mov", lenh))
+        if m.get("the_3d"):
+            kieu, _, chu = m["the_3d"].partition("|")
+            dich = da.duong(m["the"])
+            tam = dich.parent / f"_tam-{m['id']}"
+            lenh = [*py, str(sk / "the_3d.py"), kieu.strip(), "--chu", chu, "--giay", f"{m['dai']:g}", "--ra", str(tam)]
+            if doi.dong_can_lam(dich, lenh):
+                ra.append((dich, tam / f"the-{kieu.strip()}.mov", lenh))
         if m.get("bochu"):
             kieu, _, chu = m["bochu"].partition("|")
             tam = tep_bo_chu(m).parent / f"_tam-{m['id']}"

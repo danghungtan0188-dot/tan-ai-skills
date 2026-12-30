@@ -82,7 +82,7 @@ Mỗi câu một dòng. Phụ đề hiện **đúng chữ này**; giọng đọc
 | `mo-nhanh` | mấy cảnh mở đầu nhanh có chớp | Clip, Vào, Tốc độ, Zoom, Dài; Chữ tay / Chữ lớn / Chữ viền nếu muốn |
 | `the-mo` | thẻ KetLaser + logo + chữ vàng | Dài |
 | `loi-binh` | cảnh có giọng đọc | Câu, Clip, Vào, Tốc độ, Zoom đầu/cuối, Tâm |
-| `the` | thẻ thông tin trên nền mờ | Câu, Clip (làm nền), Thẻ (file .mov từ `render_mau.py` / `render_tieu_de.py`) |
+| `the` | thẻ thông tin | Câu, Thẻ: `kiểu\|chữ tay\|CHỮ LỚN\|nhãn 1\|…` = thẻ 3D máy tự vẽ (`the_3d.py --ds`), không cần Clip; hoặc file .mov (`render_mau.py` / `render_tieu_de.py`) + Clip làm nền mờ |
 | `tieng-that` | phỏng vấn, tiếng hiện trường | Clip, Vào, Ra; Banner kiểu + Banner chữ |
 | `ket` | thẻ kết | Dài; Thẻ (nếu khác thẻ kết ở trang Chung) |
 
@@ -95,6 +95,22 @@ Mỗi câu một dòng. Phụ đề hiện **đúng chữ này**; giọng đọc
 - **Một cảnh chỉ một chữ ở mép dưới:** Chữ khóa, Bộ chữ và Banner tên đều nằm mép dưới. Cảnh có Chữ khóa thì
   không điền Bộ chữ hoặc Banner (Kiểm Excel sẽ báo lỗi). Muốn cả hai thì tách thành 2 cảnh.
 - **Che mặt:** chữ khóa nằm mép dưới, banner theo `banner_dai.py`; xem khung (`khung`) trước khi dựng.
+
+## Bảng nút 3 nhóm (29/12/2026)
+
+① Chuẩn bị → ② Nghe và xem thử → ③ Dựng và xuất. Bài học từ hai video cuối tháng 12 đã thành nút:
+
+| Nút | Lệnh | Ghi ra |
+|---|---|---|
+| 4. Nghe thử giọng | `khuon.py nghe-thu` | `thu/nghe-thu.wav` (câu đã đọc dùng luôn) |
+| 5. Đọc hết lời (ô: đọc lại câu) | `khuon.py giong [3 5]` | `media/giong/` |
+| 6. Nghe lại giọng | `khuon.py nghe-lai [3 5]` | `thu/nghe-lai.json` |
+| 7. Soi cảnh (cửa sổ Sửa / Giữ cảnh này) | `khuon.py soi [--cho-qua MA:CLIP]` | `soi.json`, `thu/soi-canh.jpg` |
+| 11. Xuất ra Desktop | `khuon.py xuat` (= tron + ghep) | mp4 |
+| 12. Kiểm video | `khuon.py kiem-video [--ra file.mp4]` | `thu/bang-video.jpg`, `thu/kiem-video.json` |
+
+Không còn nút Tính giây: Excel hoặc giọng mới hơn `lich.json` thì các lệnh sau tự tính lại.
+Đo trên dự án tập dượt (38 s): thẻ 3D 10,4 s vẽ 78 s, dựng 2 cảnh 51 s, xuất 13 s, kiểm video 10 s.
 
 ## Thẻ viết riêng (khi có AI hoặc người biết code)
 

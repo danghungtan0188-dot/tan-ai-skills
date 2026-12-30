@@ -84,4 +84,16 @@ VIDEO QA (hình ảnh):  PASS | FAIL | NOT RUN ← từ bước 2
 
 Chỉ khi cả hai mục PASS mới được nói video đã hoàn chỉnh.
 
+**Dự án trong `kenh/du-an/`: ghi thêm báo cáo kiểm riêng**, thiếu nó máy không cho giao:
+
+```bash
+P=skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/phieu_chot.py
+python $P tham-dinh <dự án> > <dự án>/tham-dinh.json     # lấy đề, đúng file đang kiểm
+python $P tham-dinh <dự án> <dự án>/tham-dinh.json       # điền xong thì ghi vào phiếu
+```
+
+Điền `nguoi_kiem: "video-reviewer"`, từng mục có mốc `phút:giây` đã xem, `diem` (lấy theo cảnh thấp nhất), `yeu_nhat`, `chua_kiem`.
+Không mở `chot.json` để xem điểm tự chấm trước khi chấm xong. Thấy lỗi thì ghi FAIL, không nới cho qua: việc của bạn là tìm lỗi.
+Mục `giong` không nghe được thì ghi `NOT RUN` và khai trong `chua_kiem`. Đây là file duy nhất bạn được ghi.
+
 Kèm sau phán quyết là phần **GIÁM KHẢO** từ bước 3 (3 dòng xem mù + 6 câu + tối đa 3 việc nên sửa). Phần này không đổi PASS/FAIL: người dùng quyết có sửa hay không.

@@ -104,6 +104,17 @@ class TestCommands(unittest.TestCase):
                 self.assertIn(agent, text, f"{name} phai goi agent {agent}")
 
 
+    def test_lam_app_phai_cho_duyet_ke_hoach(self):
+        """Cong 1 cua nhanh APP (30/12/2026): truoc do lenh ghi "lam tiep luon"."""
+        chu = (COMMANDS / "build-feature.md").read_text(encoding="utf-8")
+        self.assertNotIn("làm tiếp luôn", chu)
+        self.assertLess(chu.index("CỔNG 1: DỪNG"), chu.index("2. Gọi agent `app-builder`"))
+
+    def test_nguoi_kiem_video_biet_ghi_bao_cao_rieng(self):
+        self.assertIn("tham-dinh", (AGENTS / "video-reviewer.md").read_text(encoding="utf-8"))
+        self.assertIn("video-reviewer", (COMMANDS / "dung-video.md").read_text(encoding="utf-8"))
+
+
 class TestHooks(unittest.TestCase):
     def test_settings_hop_le(self):
         self.assertTrue(SETTINGS.is_file(), "Thieu .claude/settings.json")

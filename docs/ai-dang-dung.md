@@ -40,6 +40,8 @@ Bộ đề chung: **chưa có**. Video đã có bài thi máy ở `evaluations/b
 
 ## 4. Sổ theo dõi năm số và bậc quyền
 
+Video ghi tự động vào `kenh/du-an/so-theo-doi.csv` (lệnh `phieu_chot.py xuat` và `loi-lot`). Bảng dưới dành cho việc khác.
+
 | Ngày | Việc, loại việc | AI | Bậc | Lỗi lọt | Làm lại | Đạt lần đầu | Giờ thật / báo | Chi phí |
 |---|---|---|---|---|---|---|---|---|
 | _(chưa ghi việc nào)_ | | | | | | | | |

@@ -23,7 +23,7 @@ Không đoán khi yêu cầu chứa cả hai (ví dụ "làm web đăng video") 
 **APP**
 
 ```text
-app-planner → app-builder → code-reviewer → app-tester → security-reviewer
+app-planner → ◆ người dùng duyệt → app-builder → code-reviewer → app-tester → security-reviewer
 ```
 
 - Bug nhỏ, đã biết rõ nguyên nhân: bỏ `app-planner`, vào thẳng `app-builder`.

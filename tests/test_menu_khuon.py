@@ -15,7 +15,7 @@ class TestLenhNut(unittest.TestCase):
 
     def test_xuat_ra_desktop_khong_ghi_de_du_an(self):
         c = mk.lenh("xuat", self.da)
-        self.assertEqual(c[3:5], [str(mk.KHUON), "ghep"])
+        self.assertEqual(c[3:5], [str(mk.KHUON), "xuat"])
         self.assertEqual(Path(c[c.index("--ra") + 1]), Path.home() / "Desktop" / "le-hoi.mp4")
 
     def test_dung_canh_va_dung_lai(self):
@@ -39,6 +39,20 @@ class TestLenhNut(unittest.TestCase):
         for ma, _, _ in mk.VIEC:
             if ma not in ("excel", "khung"):
                 self.assertIsNotNone(mk.lenh(ma, self.da), ma)
+
+    def test_giu_canh_giu_nguyen_ten_clip_co_khoang_trang(self):
+        self.assertEqual(mk.lenh("soi", self.da, "v3:gio tay, 2")[4:], ["soi", str(self.da), "--cho-qua", "v3:gio tay, 2"])
+        self.assertEqual(mk.lenh("soi", self.da)[4:], ["soi", str(self.da)])
+
+    def test_doc_lai_cau_va_xem_thu_the(self):
+        self.assertEqual(mk.lenh("giong", self.da, "3, 5")[4:], ["giong", str(self.da), "3", "5"])
+        c = mk.lenh("the-anh", self.da, "sao-vang|Chữ, tay|CHỮ  LỚN|a")
+        self.assertEqual(c[3:7], [str(mk.THE_3D), "sao-vang", "--chu", "Chữ, tay|CHỮ  LỚN|a"])
+        self.assertTrue(mk.THE_3D.exists())
+
+    def test_moi_nut_deu_nam_trong_bang(self):
+        co = [m for *_, ds in mk.NHOM_NUT for m in ds] + ["tat-ca"]
+        self.assertEqual(co, [m for m, _, _ in mk.VIEC])
 
     def test_dung_tat_ca_chuong_trinh_con(self):
         """Nut Dung phai tat ca ffmpeg / giong doc ben trong, khong de chay ngam lam may nong."""
@@ -123,6 +137,24 @@ class TestTrangThai(unittest.TestCase):
         self.assertIn("2 câu", tt["giong"][1])
         self.assertIs(tt["lich"][0], False)
         self.assertEqual(mk.buoc_tiep(tt), "kiem")
+
+    def test_soi_con_loi_thi_nhac_sua_va_nghe_lai_theo_dung_file(self):
+        """Soi con loi -> buoc tiep la Soi; doc lai cau (file moi hon) thi ket qua nghe lai cu khong con tinh."""
+        import json
+        from khuon_dung import bang
+        import khuon
+        khuon.main(["tao", str(self.da)])
+        cfg = bang.doc(self.da / "du-an.xlsx")
+        self.assertEqual(mk._tt_nghe_lai(self.da, cfg), "")
+        f = bang.file_giong(self.da, 1, cfg["chung"])
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(b"x")
+        (self.da / "thu").mkdir(exist_ok=True)
+        k = self.da / "thu" / "nghe-lai.json"
+        k.write_text(json.dumps({"1": {"khop": .5, "lech": ["x"], "tep": f.stat().st_mtime}}), encoding="utf-8")
+        self.assertIn("nên nghe bằng tai câu 1", mk._tt_nghe_lai(self.da, cfg))
+        k.write_text(json.dumps({"1": {"khop": .5, "lech": ["x"], "tep": f.stat().st_mtime - 60}}), encoding="utf-8")
+        self.assertEqual(mk._tt_nghe_lai(self.da, cfg), "")
 
     def test_xong_het_thi_khong_con_buoc(self):
         tt = {m: (True, "") for m, _, _ in mk.VIEC}
@@ -234,6 +266,46 @@ class TestCuaSoChinhSua(unittest.TestCase):
         c = bang.doc(self.da / "du-an.xlsx")["chung"]
         self.assertEqual(c["file_ra"], "tap-duot.mp4")
         self.assertIn("Logo", cs.tt.cget("text"))  # bao loi trang Chung ngay khi luu
+
+    def test_dat_the_3d_bang_nut(self):
+        """Nut The do hoa 3D: them canh the moi, chu co dau | duoc doi, luu vao Excel va mo lai dung noi dung."""
+        from khuon_dung import bang
+        self.m.mo_sua()
+        cs = self.m.cua_sua
+        n = len(cs.nhom)
+        cs.chon_canh(0)
+        cs.the_3d()
+        the = cs.cua_the
+        the.dung()  # chua go chu lon: bao loi, khong them canh
+        self.assertEqual(len(cs.nhom), n)
+        self.assertIn("thiếu chữ lớn", the.nhac.cget("text"))
+        for (v, _, _), x in zip(the.o, ["Vụ này", "ĐƯỢC MÙA|LỚN", "Lúa"]):
+            v.set(x)
+        the.dung()
+        self.assertEqual(len(cs.nhom), n + 1)
+        cs.bien["cau"].set("1")
+        self.assertTrue(cs.luu())
+        m = [x for x in bang.doc(self.da / "du-an.xlsx")["muc"] if x["loai"] == "t" and "|" in str(x.get("the"))]
+        self.assertEqual(m[0]["the"], "sao-vang|Vụ này|ĐƯỢC MÙA/LỚN|Lúa")
+        cs.the_3d()
+        self.assertEqual(cs.cua_the.o[1][0].get(), "ĐƯỢC MÙA/LỚN")
+        cs.cua_the.w.destroy()
+
+    def test_cua_so_soi_liet_ke_loi_va_nut_giu(self):
+        import json
+        (self.da / "soi.json").write_text(json.dumps({"dat": False, "loi_ma": [["v1:a b", "RUNG: v1 (0:08) a b"]]}), encoding="utf-8")
+        goi = []
+        self.m.chay = lambda viec, o="", sau=None: goi.append((viec, o))
+        self.m.mo_soi()
+        (ma, sua_nut, giu_nut), = self.m.cua_soi.nut
+        giu_nut.invoke()
+        self.assertEqual(goi, [("soi", "v1:a b")])
+        self.assertIn("Chống rung", self.m.cua_soi.ds.get("1.0", "end"))
+        sua_nut.invoke()
+        cs = self.m.cua_sua
+        self.assertEqual(cs.dong[cs.nhom[cs.chon[0]][0]]["id"], "v1")
+        self.m.cua_soi.dong()
+        self.assertIsNone(self.m.cua_soi)
 
     def test_go_sai_khong_luu(self):
         self.m.mo_sua()

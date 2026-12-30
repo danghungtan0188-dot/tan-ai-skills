@@ -42,7 +42,7 @@ COT = [
     ("ban_t", "Banner giây", "giây banner hiện (mặc định 0.6)"),
     ("ban_dy", "Banner dịch", "dời banner xuống bao nhiêu điểm ảnh"),
     ("on_dinh", "Ổn định", "có = chống rung clip"),
-    ("the", "Thẻ", "file .mov (render_mau / tieu-de) đặt trên nền mờ; hoặc tên thẻ riêng trong the_rieng.py"),
+    ("the", "Thẻ", "file .mov (render_mau / tieu-de) đặt trên nền mờ; hoặc kiểu|chữ tay|CHỮ LỚN|nhãn 1|nhãn 2 (máy tự vẽ thẻ 3D, bấm Tạo thẻ)"),
     ("mo_vao", "Mờ vào (khung)", "số khung hiện dần từ đen"),
     ("mo_ra", "Mờ ra (khung)", "số khung tối dần về đen"),
     ("tat_pd", "Tắt phụ đề", "có = không hiện phụ đề lời đọc"),
@@ -203,7 +203,25 @@ def _ds_kieu() -> tuple[list[str], list[str]]:
     return ra[0], ra[1]
 
 
-GIONG_DS = ["hung-tan-chan-that", "mc-an-thanh-thuy", "nam", "nu"]
+GIONG_DS = ["tan-truyen-cam", "hung-tan-chan-that", "mc-an-thanh-thuy", "nam", "nu"]
+
+
+def _the_3d():
+    """Mo-dun the_3d.py (ds kieu + kiem chu); None khi repo thieu skill motion-graphics-tan."""
+    import importlib.util
+    for g in Path(__file__).resolve().parents:
+        f = g / "skills" / "motion-graphics-tan" / "scripts" / "the_3d.py"
+        if f.exists():
+            sp = importlib.util.spec_from_file_location("the_3d", f)
+            md = importlib.util.module_from_spec(sp)
+            sp.loader.exec_module(md)
+            return md
+    return None
+
+
+def la_the_3d(the) -> bool:
+    """Cot The ghi 'kieu|chu tay|CHU LON|nhan...' = the may tu ve; con lai la file .mov hoac the rieng."""
+    return "|" in str(the or "")
 
 
 def ghi(p: Path, cfg: dict) -> None:
@@ -543,7 +561,12 @@ def kiem(cfg: dict, goc: Path) -> list[str]:
             loi.append(f"{ten}: cần cột Dài (giây)")
         if lo in ("h", "v") and not m.get("canh"):
             loi.append(f"{ten}: cần Clip")
-        if lo == "t" and not m.get("nen"):
+        if lo == "t" and la_the_3d(m.get("the")):
+            kieu, _, chu = m["the"].partition("|")
+            sai = _the_3d().kiem_chu(kieu.strip(), chu)
+            if sai:
+                loi.append(f"{ten}: Thẻ 3D chưa đúng: {sai}")
+        elif lo == "t" and not m.get("nen"):
             loi.append(f"{ten}: thẻ cần Clip làm nền mờ")
         if lo == "s":
             if not m.get("clip"):
@@ -609,6 +632,9 @@ def lap_lich(cfg: dict, do_dai) -> dict:
         elif m["loai"] == "s":
             m["dai"] = round(m["ra"] - m["vao"], 3)
         m["dai"] = round(round(m["dai"] * FPS) / FPS, 3)
+        if m["loai"] == "t" and la_the_3d(m.get("the")):  # may tu ve, dai dung bang canh -> khong bao gio het the giua chung
+            m["the_3d"] = m["the"]
+            m["the"] = f"{cfg['chung'].get('do_hoa') or 'dh'}/the/{m['id']}.mov"
         m["t0"] = round(t, 3)
         t += m["dai"]
         muc.append(m)
