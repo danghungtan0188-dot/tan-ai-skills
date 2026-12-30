@@ -19,23 +19,29 @@ NHO = Path.home() / ".att-news-menu.json"
 
 SO_TAY = DAY.parents[2] / "docs" / "so-tay" / "index.html"
 
+DO, XANH_DAM, CAM, XANH_LA, XAM, NEN = "#C4161C", "#1F3A5F", "#C96A12", "#0E7C3A", "#6B7280", "#F4F6F9"
+
 # (ma, nhan nut, giai thich)
 VIEC = [
     ("tao", "1. Tạo dự án mới", "Tạo thư mục + file Excel mẫu"),
     ("excel", "2. Mở Excel", "Điền 3 trang: Chung, Lời đọc, Cảnh"),
     ("kiem", "3. Kiểm Excel", "Báo lỗi theo cảnh, theo dòng"),
-    ("giong", "4. Đọc giọng", "Đọc câu chưa có giọng hoặc vừa sửa chữ"),
-    ("lich", "5. Tính giây", "Tính thời lượng từng cảnh"),
-    ("do-hoa", "6. Vẽ đồ họa", "Chữ khóa, banner tên, bộ chữ"),
-    ("khung", "7. Xem 1 khung", "Gõ cảnh:giây, ví dụ v1:2.5"),
-    ("dung", "8. Dựng cảnh", "Trống = cảnh chưa có hoặc đã sửa; hoặc gõ v1 s3"),
-    ("tron", "9. Trộn tiếng", "Giọng + tiếng thật + nhạc, -14 LUFS"),
-    ("xuat", "10. Xuất ra Desktop", "Ghép video, lưu ra Desktop"),
-    ("tat-ca", "▶  Làm hết", "Chạy bước 3 → 10, tự làm lại đúng phần đã sửa"),
+    ("nghe-thu", "4. Nghe thử giọng", "Đọc vài câu đầu, nghe ưng mới đọc hết"),
+    ("giong", "5. Đọc hết lời", "Đọc câu chưa có giọng hoặc vừa sửa chữ"),
+    ("nghe-lai", "6. Nghe lại giọng", "Máy nghe từng câu, chỉ ra câu đọc sai"),
+    ("soi", "7. Soi cảnh", "Tìm cảnh lặp, rung, hết clip; sửa hoặc giữ"),
+    ("do-hoa", "8. Vẽ thẻ và chữ", "Thẻ 3D, chữ khóa, banner tên, bộ chữ"),
+    ("khung", "9. Xem 1 khung", "Xem ảnh một giây bất kỳ"),
+    ("dung", "10. Dựng cảnh", "Dựng cảnh chưa có hoặc đã sửa"),
+    ("xuat", "11. Xuất ra Desktop", "Trộn tiếng, nhạc rồi ghép thành video"),
+    ("kiem-video", "12. Kiểm video", "Soi bản đã xuất: âm lượng, lặp, giật, mất tiếng"),
+    ("tat-ca", "▶  Làm hết", "Chạy từ Đọc giọng đến Xuất, tự làm lại đúng phần đã sửa"),
 ]
-NHOM_NUT = [("①  Chuẩn bị", ("tao", "excel", "kiem", "giong")),
-            ("②  Dựng", ("lich", "do-hoa", "khung", "dung")),
-            ("③  Xuất", ("tron", "xuat"))]
+NHOM_NUT = [("①  CHUẨN BỊ", "điền nội dung", DO, ("tao", "excel", "kiem")),
+            ("②  NGHE VÀ XEM THỬ", "nhanh, chưa dựng video", CAM, ("nghe-thu", "giong", "nghe-lai", "soi", "do-hoa", "khung")),
+            ("③  DỰNG VÀ XUẤT", "lâu hơn, máy tự chạy", XANH_LA, ("dung", "xuat", "kiem-video"))]
+O_NHAP = {"giong": "đọc lại câu", "khung": "cảnh:giây", "dung": "chỉ cảnh"}  # nut co o go them (nhan canh o)
+THE_3D = DAY.parents[1] / "motion-graphics-tan" / "scripts" / "the_3d.py"
 
 
 def _moi(p: Path, *sau: Path) -> bool:
@@ -65,13 +71,29 @@ def trang_thai(du_an: Path) -> dict[str, tuple[bool | None, str]]:
     tt["kiem"] = (True, "đạt") if not loi else (False, f"{len(loi)} lỗi, bấm để xem")
     can = doi.cau_can_doc(cfg, du_an)
     tt["giong"] = (True, f"đủ {len(cfg['pd'])} câu") if not can else (False, f"{len(can)} câu cần đọc")
+    nt = du_an / "thu" / "nghe-thu.txt"
+    from khuon import ten_giong
+    if nt.exists() and nt.read_text(encoding="utf-8") == ten_giong(cfg):
+        tt["nghe-thu"] = (True, "đã nghe giọng này")
+    elif can:
+        tt["nghe-thu"] = (False, "nên nghe trước khi đọc cả bài")
+    tt["nghe-lai"] = (None, _tt_nghe_lai(du_an, cfg))
     lich = du_an / "lich.json"
     giong = [bang.file_giong(du_an, n, cfg["chung"]) for n in cfg["pd"]]
     if not _moi(lich, x, *giong):
         tt["lich"] = (False, "Excel hoặc giọng mới sửa, cần tính lại" if lich.exists() else "chưa tính")
+        tt["soi"] = (False, "cảnh hoặc giọng vừa đổi, cần soi" if lich.exists() else "chưa soi")
         return tt
     L = json.loads(lich.read_text(encoding="utf-8"))
     tt["lich"] = (True, f"{L['tong'] // 60:.0f} phút {L['tong'] % 60:04.1f} giây")
+    import soi_lich
+    if soi_lich.chan_dung(du_an, L) is None:
+        tt["soi"] = (True, "đạt")
+    else:
+        from menu_phu import doc_soi
+        cu = json.loads((du_an / soi_lich.TEN).read_text(encoding="utf-8")) if (du_an / soi_lich.TEN).exists() else {}
+        moi = "loi_ma" in cu and cu.get("dau_van") == soi_lich.dau_van(L)
+        tt["soi"] = (False, f"{len(doc_soi(du_an))} chỗ cần xem, bấm để sửa" if moi else "cảnh vừa đổi, cần soi" if cu else "chưa soi")
     try:
         from khuon_dung import do_hoa, hinh
         da = hinh.nap(du_an)
@@ -89,15 +111,37 @@ def trang_thai(du_an: Path) -> dict[str, tuple[bool | None, str]]:
             return tt
         doan = [da.RA / f"{m['id']}.mp4" for m in L["muc"]]
         tieng = du_an / "ra" / "tieng.wav"
-        tt["tron"] = (True, "xong") if _moi(tieng, lich, *giong) else (False, "cần trộn lại" if tieng.exists() else "chưa trộn")
-        if tt["tron"][0]:
-            v = ten_ra(du_an)
-            tt["xuat"] = (True, f"đã xuất {v.name}") if _moi(v, tieng, *doan) else (False, "chưa xuất bản mới nhất")
+        v = ten_ra(du_an)
+        tt["xuat"] = (True, f"đã xuất {v.name}") if _moi(tieng, lich, *giong) and _moi(v, tieng, *doan) else (False, "chưa xuất bản mới nhất")
+        if tt["xuat"][0]:
+            tt["kiem-video"] = _tt_kiem_video(du_an, v)
     except Exception as e:  # noqa: BLE001 -- trang thai chi de xem, khong chan bam nut
         tt.setdefault("do-hoa", (None, f"chưa xem được: {e}"))
     return tt
 
-CO_O = {"khung", "dung"}  # nut dung o nhap ben phai
+
+def _tt_nghe_lai(du_an: Path, cfg: dict) -> str:
+    """Bao nhieu cau may da nghe lai (dung file giong hien tai), cau nao nen nghe bang tai."""
+    from khuon_dung import bang
+    p = du_an / "thu" / "nghe-lai.json"
+    k = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    ok, lech = [], []
+    for n in cfg["pd"]:
+        f = bang.file_giong(du_an, n, cfg["chung"])
+        x = k.get(f"{n:02d}") or k.get(str(n)) or k.get(f"câu {n}")
+        if x and f.exists() and abs(f.stat().st_mtime - x["tep"]) < 1:
+            (lech if x["lech"] else ok).append(n)
+    if lech:
+        return "nên nghe bằng tai câu " + ", ".join(map(str, lech[:6]))
+    return f"máy nghe khớp {len(ok)}/{len(cfg['pd'])} câu" if ok else ""
+
+
+def _tt_kiem_video(du_an: Path, v: Path) -> tuple[bool | None, str]:
+    p = du_an / "thu" / "kiem-video.json"
+    k = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    if k.get("luc") != v.stat().st_mtime:
+        return False, "chưa kiểm bản mới xuất"
+    return (True, "đạt") if not k["hong"] else (None, f"{k['hong']} mục cần xem, bấm để đọc lại")
 
 
 def ten_ra(du_an: Path) -> Path:
@@ -110,9 +154,18 @@ def lenh(viec: str, du_an: Path, o: str = "", xem: bool = False, lai: bool = Fal
     if viec == "excel":
         return None
     goc = [sys.executable, "-X", "utf8", str(KHUON)]
+    if viec == "the-anh":  # xem thu the 3D: o = "kieu|chu tay|CHU LON|..." giu nguyen dau phay, khoang trang
+        kieu, _, chu = o.partition("|")
+        return [sys.executable, "-X", "utf8", str(THE_3D), kieu, "--chu", chu, "--anh", "--ra", str(Path(du_an) / "thu")]
+    if viec == "soi":  # moi dong = mot ma canh nguoi dung muon giu (ten clip co the co khoang trang)
+        return [*goc, "soi", str(du_an), *(x for m in o.splitlines() if m.strip() for x in ("--cho-qua", m.strip()))]
     o = " ".join(o.replace(",", " ").split())
     if viec == "xuat":
-        c = [*goc, "ghep", str(du_an), "--ra", str(ten_ra(du_an))]
+        c = [*goc, "xuat", str(du_an), "--ra", str(ten_ra(du_an))]
+    elif viec == "kiem-video":
+        c = [*goc, "kiem-video", str(du_an), "--ra", str(ten_ra(du_an))]
+    elif viec == "giong":
+        c = [*goc, "giong", str(du_an), *o.split()]
     elif viec == "tat-ca":
         c = [*goc, "tat-ca", str(du_an), "--ra", str(ten_ra(du_an))]
     elif viec == "khung":
@@ -131,7 +184,7 @@ def lenh(viec: str, du_an: Path, o: str = "", xem: bool = False, lai: bool = Fal
         c = [*goc, viec, str(du_an)]
     if xem and viec not in ("tao", "khung", "xem"):
         c.append("--xem")
-    elif viec in ("dung", "tron", "xuat", "tat-ca"):
+    elif viec in ("dung", "xuat", "tat-ca"):
         c.append("--nguoi-bam")  # nguoi dung tu bam: phieu chot thieu thi chi nhac
     return c
 
@@ -159,7 +212,6 @@ def mo(p: Path) -> None:
         os.startfile(str(p))  # noqa: S606 -- mo file/thu muc bang ung dung mac dinh cua Windows
 
 
-DO, XANH_DAM, CAM, XANH_LA, XAM, NEN = "#C4161C", "#1F3A5F", "#C96A12", "#0E7C3A", "#6B7280", "#F4F6F9"
 DAU = {True: ("✓", XANH_LA), False: ("●", CAM), None: ("•", XAM)}
 
 
@@ -175,7 +227,7 @@ class Menu:
         self.tk, self.root = tk, root
         root.title("ATT NEWS – Dựng video từ Excel")
         ty = max(1.0, root.winfo_fpixels("1i") / 96)  # man hinh 125% -> cua so to theo, chu net
-        rong, cao = int(1220 * ty), int(700 * ty)
+        rong, cao = int(1260 * ty), int(720 * ty)
         cao = min(cao, root.winfo_screenheight() - int(70 * ty))  # chua cho thanh tac vu
         root.geometry(f"{rong}x{cao}+{int(20 * ty)}+{int(8 * ty)}")
         root.minsize(int(1100 * ty), min(int(620 * ty), cao))
@@ -188,6 +240,7 @@ class Menu:
         self.tt: dict = {}
         self._hen = None
         self.cua_sua = None
+        self.cua_soi = None
         self._sau = None
         self._ra: list[str] = []
 
@@ -250,40 +303,44 @@ class Menu:
         kc.pack(side="left", padx=12, fill="x", expand=True)
         ttk.Label(kc, text="Sửa Excel → lưu → bấm đây.", style="The.TLabel", font=(F, 10, "bold")).pack(anchor="w")
         ttk.Label(kc, text="Máy tự làm lại đúng phần đã sửa, xuất video ra Desktop.", style="Mo.TLabel").pack(anchor="w")
-        self.tom = ttk.Label(kc, text="", style="The.TLabel", foreground=CAM, font=(F, 10, "bold"))
+        self.tom = ttk.Label(kc, text="", style="The.TLabel", foreground=CAM, font=(F, 10, "bold"),
+                             wraplength=int(320 * ty))
         self.tom.pack(anchor="w", pady=(2, 0))
 
         # --- 3 nhom buoc
-        self.o_khung, self.o_dung = tk.StringVar(), tk.StringVar()
+        self.o_nhap = {m: tk.StringVar() for m in O_NHAP}
         self.xem = tk.BooleanVar(value=False)
         self.lai = tk.BooleanVar(value=False)
         ten = {m: (n, g) for m, n, g in VIEC}
-        for tieu_de, ma_s in NHOM_NUT:
-            k = ttk.Frame(trai, style="The.TFrame", padding=(12, 8))
-            k.pack(fill="x", pady=(0, 8))
-            ttk.Label(k, text=tieu_de, style="Nhom.TLabel").grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 4))
+        for tieu_de, phu, mau, ma_s in NHOM_NUT:
+            vo = tk.Frame(trai, bg=mau)  # vach mau ben trai: moi nhom mot mau
+            vo.pack(fill="x", pady=(0, 6))
+            k = ttk.Frame(vo, style="The.TFrame", padding=(10, 4))
+            k.pack(fill="x", padx=(5, 0))
+            k.columnconfigure(0, minsize=int(158 * ty))  # nut to dam khong day lech cot
+            hd = ttk.Frame(k, style="The.TFrame")
+            hd.grid(row=0, column=0, columnspan=6, sticky="w", pady=(0, 2))
+            tk.Label(hd, text=tieu_de, bg="white", fg=mau, font=(F, 11, "bold")).pack(side="left")
+            tk.Label(hd, text="  " + phu, bg="white", fg=XAM, font=(F, 9)).pack(side="left")
             r = 1
             for ma in ma_s:
                 nhan, gt = ten[ma]
                 bt = ttk.Button(k, text=nhan, width=19, command=lambda m=ma: self.bam(m))
-                bt.grid(row=r, column=0, sticky="w", pady=2)
+                bt.grid(row=r, column=0, sticky="we", pady=1)
                 self.nut.append(bt)
                 self.nut_ma[ma] = bt
                 d = tk.Label(k, text="•", fg=XAM, bg="white", font=(F, 12, "bold"), width=2)
                 d.grid(row=r, column=1)
-                tr = ttk.Label(k, text=gt, style="Mo.TLabel", width=46)
+                tr = ttk.Label(k, text=gt, style="Mo.TLabel", width=42)
                 tr.grid(row=r, column=2, sticky="w")
                 self.dau[ma] = (d, tr, gt)
                 r += 1
-                if ma in ("khung", "dung"):
-                    o = ttk.Frame(k, style="The.TFrame")
-                    o.grid(row=r, column=2, sticky="w", pady=(0, 4))
-                    ttk.Label(o, text="Gõ:", style="Mo.TLabel").pack(side="left")
-                    ttk.Entry(o, textvariable=self.o_khung if ma == "khung" else self.o_dung, width=16).pack(side="left", padx=4)
-                    if ma == "dung":
-                        ttk.Checkbutton(o, text="Dựng lại cả cảnh đã có", variable=self.lai,
-                                        style="The.TCheckbutton").pack(side="left", padx=4)
-                    r += 1
+                if ma in O_NHAP:  # o go them, cung hang voi nut
+                    ttk.Label(k, text=O_NHAP[ma], style="Mo.TLabel").grid(row=r - 1, column=3, sticky="e")
+                    ttk.Entry(k, textvariable=self.o_nhap[ma], width=9).grid(row=r - 1, column=4, padx=(4, 0))
+                if ma == "dung":
+                    ttk.Checkbutton(k, text="dựng lại hết", variable=self.lai,
+                                    style="The.TCheckbutton").grid(row=r - 1, column=5, padx=(8, 0))
 
         # --- phai: nhat ky
         hang = ttk.Frame(phai, style="The.TFrame")
@@ -292,7 +349,7 @@ class Menu:
         self.dung_nut = ttk.Button(hang, text="■ Dừng", command=self.dung, state="disabled")
         self.dung_nut.pack(side="right")
         ttk.Button(hang, text="Mở video", command=self.mo_video).pack(side="right", padx=6)
-        ttk.Checkbutton(hang, text="Chạy thử (chỉ in sẽ làm gì)", variable=self.xem,
+        ttk.Checkbutton(hang, text="Chạy thử", variable=self.xem,
                         style="The.TCheckbutton").pack(side="right", padx=6)
         khung_log = tk.Frame(phai, bg="white")
         khung_log.pack(fill="both", expand=True)
@@ -346,6 +403,8 @@ class Menu:
         for ma, bt in self.nut_ma.items():
             if ma != "tat-ca":
                 bt.configure(style="Tiep.TButton" if ma == tiep else "TButton")
+        if self.cua_soi is not None:
+            self.cua_soi.ve()
         if not tt:
             self.tom.configure(text="")
         elif tiep is None and tt.get("xuat", (None,))[0]:
@@ -369,6 +428,20 @@ class Menu:
             self.cua_sua = menu_sua.ChinhSua(self, Path(da))
         except Exception as e:  # noqa: BLE001 -- bao loi tieng Viet thay vi dong cua so
             self.viet(f"LỖI: không mở được Chỉnh sửa: {e}\n")
+
+    def mo_soi(self):
+        """Mo cua so Soi canh (anh + tung loi, nut Sua / Giu)."""
+        import menu_phu
+        if self.cua_soi is None:
+            self.cua_soi = menu_phu.CuaSoSoi(self, Path(self.du_an.get().strip()))
+        else:
+            self.cua_soi.ve()
+        self.cua_soi.w.lift()
+
+    @staticmethod
+    def mo_tep(p: Path):
+        if p.exists():
+            mo(p)
 
     def chay(self, viec: str, o: str = "", sau=None):
         """Chay mot viec voi o nhap rieng; sau(rc, cac_dong) goi khi xong (cua so Chinh sua dung)."""
@@ -422,14 +495,16 @@ class Menu:
             return
         try:
             if o is None:
-                o = self.o_khung.get() if viec == "khung" else self.o_dung.get() if viec == "dung" else ""
+                o = self.o_nhap[viec].get() if viec in O_NHAP else ""
             c = lenh(viec, du_an, o, self.xem.get(), self.lai.get())
         except ValueError as e:
             self.viet(f"{e}\n")
             self._sau = None
             return
-        ten = dict((m, n) for m, n, _ in VIEC).get(viec, "Xem trước cảnh " + (o or ""))
+        ten = dict((m, n) for m, n, _ in VIEC).get(viec, "Xem thử thẻ" if viec == "the-anh" else "Xem trước cảnh " + (o or ""))
         self.viet(f"\n=== {ten.strip('▶ ')} ===\n")
+        if viec == "tat-ca" and self.tt.get("nghe-thu", (None,))[0] is False:
+            self.viet("Nhắc: chưa nghe thử giọng này. Nên bấm Dừng, rồi 4. Nghe thử giọng để khỏi phải làm lại.\n")
         self._ra = []
         self._bat(False)
         t = threading.Thread(target=self._chay, args=(c, viec, du_an), daemon=True)
@@ -462,6 +537,13 @@ class Menu:
                     _, viec, rc, du_an = x
                     self.viet("XONG.\n" if rc == 0 else f"CÓ LỖI (mã {rc}). Đọc dòng LỖI ở trên, làm theo rồi bấm lại.\n")
                     self._bat(True)
+                    if not self.xem.get():
+                        if viec == "soi" or (rc and any("KHÔNG DỰNG" in s or s.startswith("SOI: CHƯA") for s in self._ra)):
+                            self.mo_soi()
+                        elif viec == "kiem-video":
+                            self.mo_tep(Path(du_an) / "thu" / "bang-video.jpg")
+                        elif viec == "nghe-thu" and rc == 0:
+                            self.mo_tep(Path(du_an) / "thu" / "nghe-thu.wav")
                     if rc == 0 and not self.xem.get():
                         if viec == "khung":
                             self._mo_tm("thu")

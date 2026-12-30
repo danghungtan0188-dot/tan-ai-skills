@@ -500,7 +500,10 @@ def _khung_muc(m):
     if lo == "s":
         src = doc_clip(m["clip"], m["vao"], 1.0, n, "deshake=rx=32:ry=32,crop=iw*0.94:ih*0.94,scale=1920:1080" if m.get("on_dinh") else "")
     elif lo == "t":
-        clip, vao, toc = m["nen"]; src = doc_clip(clip, vao, toc, n)
+        if m.get("the_3d"):  # the may ve kin khung: khong can clip nen
+            src = (np.zeros((H, W, 3), np.uint8) for _ in range(n))
+        else:
+            clip, vao, toc = m["nen"]; src = doc_clip(clip, vao, toc, n)
     else:
         src = nguon_canh(m, n)
     movs = ban = the_mov = None
@@ -513,7 +516,7 @@ def _khung_muc(m):
     mo_vao, mo_ra = m.get("mo_vao", 0), m.get("mo_ra", 0)
     for i, g in enumerate(src):
         t = i / DA.FPS
-        f = nen_the(g, t) if lo == "t" else g.astype(np.float32)
+        f = nen_the(g, t) if lo == "t" and not m.get("the_3d") else g.astype(np.float32)
         if lo == "t":
             if the_mov is not None:
                 fr = next(the_mov, None)
@@ -554,7 +557,7 @@ def render(m):
         if k == 0:
             raise RuntimeError(f"Cảnh {m['id']}: không đọc được khung nào (thiếu clip, thẻ mở/kết hoặc sai đường dẫn trong trang Chung)")
         if enc.returncode != 0:
-            raise RuntimeError(f"Cảnh {m['id']}: ffmpeg dừng giữa chừng (mã {enc.returncode}) -> bấm lại 8. Dựng cảnh")
+            raise RuntimeError(f"Cảnh {m['id']}: ffmpeg dừng giữa chừng (mã {enc.returncode}) -> bấm lại Dựng cảnh")
         tam.replace(out)
         xong = True
     finally:

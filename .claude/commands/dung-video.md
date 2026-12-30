@@ -121,6 +121,8 @@ Kiểm trước khi đưa: chữ không che mặt, không nằm ở vùng nút b
 đủ dấu tiếng Việt. Rồi **dừng lượt** để người dùng duyệt. Sửa → sửa đúng khung được góp ý, chụp lại.
 
 Bỏ qua bước này khi: video chỉ cắt ghép giữ nguyên hình (không thêm chữ/đồ hoạ), hoặc gợi ý nói "không cần duyệt".
+**Lỗi cũ phải tránh (dự án trong `kenh/du-an/`):** `nhan` in sẵn các lỗi của video trước. Ghi cách tránh **cụ thể cho video này** từng lỗi bằng
+`phieu_chot.py bai-hoc kenh/du-an/<ten> <số> "<cách tránh>"` và đưa vào kế hoạch cho người dùng xem. Thiếu một lỗi là máy không cho dựng.
 **Dự án trong `kenh/du-an/`:** gửi gói mẫu (`phieu_chot.py mau`: giọng 10–30 s, tiêu đề, thẻ, banner, bảng cảnh), chờ người dùng
 nghe và xem, rồi `phieu_chot.py duyet-mau` bằng nguyên văn lời họ. Chưa có thì máy không cho dựng, kể cả khi bỏ qua bước này.
 Gộp chung với cổng 1 trong **một lượt** được nếu chụp khung nhẹ (không render nặng) — đỡ phải dừng hai lần.
@@ -195,6 +197,9 @@ FAIL → sửa → render lại → kiểm lại, **tối đa 2 lần**; vẫn F
 Kèm **3 phương án caption** và **3 tiêu đề ảnh bìa**: chỉ dùng sự thật có trong tư liệu/kịch bản, không câu giật tít,
 không hứa điều video không có.
 
+**Người khác kiểm (dự án trong `kenh/du-an/`):** gọi agent `video-reviewer` trên bản cuối, **không đưa điểm tự chấm**.
+Agent ghi báo cáo bằng `phieu_chot.py tham-dinh`; dưới 9 hoặc có mục FAIL thì sửa rồi kiểm lại, chưa đưa người dùng xem.
+
 ## ■ CỔNG DUYỆT 2
 
 Đưa đường dẫn video + kết quả QA + [phiếu thẩm mỹ](evaluations/phieu-tham-my.md) (AI tự xem, không có điểm tổng,
@@ -210,6 +215,7 @@ Góp ý chung (không gắn mốc, đổi cả video) → thêm vào `must_have`
 bước 3 (kế hoạch mới lại qua cổng 1 nếu đổi độ dài, cắt bỏ đoạn dài hoặc đổi cửa vào). Chấp nhận → `gate_final: "chap_nhan"`.
 
 Dự án trong `kenh/du-an/` giao bằng `phieu_chot.py xuat kenh/du-an/<ten>` (kèm biên bản giao), không tự chép ra Desktop.
+Sau khi giao, người dùng thấy lỗi nào thì ghi ngay `phieu_chot.py loi-lot kenh/du-an/<ten> "<lỗi>"` rồi sửa **chốt** đáng lẽ bắt được nó.
 
 ## 5. Rút kinh nghiệm
 

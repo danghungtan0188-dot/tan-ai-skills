@@ -93,6 +93,8 @@ def van_tay(m: dict, L: dict, da, bo: tuple = ("t0", "dong")) -> str:
     if m.get("bochu"):
         files.append(hinh.tep_bo_chu(m))
     files += [bang.file_giong(da.goc, n, L.get("chung", {})) for n in m.get("cau", [])]
+    if m.get("the_3d"):
+        files.append(da.duong(m["the"]))
     if (da.goc / "the_rieng.py").exists() and m.get("the"):
         files.append(da.goc / "the_rieng.py")
     nhan = bang.nhan_giong_ai(L.get("chung", {}), L.get("pd", {})) if m["loai"] == "l" else ""

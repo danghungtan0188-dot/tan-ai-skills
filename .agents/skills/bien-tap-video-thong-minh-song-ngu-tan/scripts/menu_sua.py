@@ -44,7 +44,7 @@ def nhan_canh(dong: list[dict], g: list[int], pd: dict) -> list[str]:
     if d.get("cau") not in (None, ""):
         n = str(d["cau"]).split(";")[0]
         mo_ta = pd.get(int(float(n)), "") if n.strip().replace(".", "").isdigit() else ""
-    mo_ta = mo_ta or d.get("k_lon") or d.get("ban_chu") or d.get("clip") or ""
+    mo_ta = mo_ta or d.get("k_lon") or d.get("ban_chu") or d.get("the") or d.get("clip") or ""
     ra = [f"{d.get('id') or '?':<5} {TEN_LOAI.get(lo, lo):<10} {str(mo_ta)[:38]}"]
     ra += [f"        ↳ clip {dong[i].get('clip') or '?'}" for i in g[1:]]
     return ra
@@ -152,6 +152,8 @@ class ChinhSua:
         ttk.Button(h1, text="＋ Thêm cảnh", command=self.them_canh).pack(side="left")
         ttk.Combobox(h1, textvariable=self.loai_moi, values=LOAI, width=11, state="readonly").pack(side="left", padx=4)
         ttk.Button(h1, text="＋ Thêm clip vào cảnh", command=self.them_clip).pack(side="left")
+        tk.Button(nut, text="🎴  Thẻ đồ họa 3D (chọn mẫu, gõ chữ)", command=self.the_3d, bg="#FFE9C7", fg="#7A3E00", relief="flat",
+                  font=(F, 10, "bold"), pady=3, cursor="hand2").pack(fill="x", pady=(6, 0))
         h2 = tk.Frame(nut, bg="white")
         h2.pack(fill="x", pady=(6, 0))
         for t, c in (("⧉ Nhân đôi", self.nhan_doi), ("▲ Lên", lambda: self.doi_cho(-1)), ("▼ Xuống", lambda: self.doi_cho(1)),
@@ -303,6 +305,26 @@ class ChinhSua:
         self.dong, k = sua.them_canh(self.dong, c, self.loai_moi.get())
         self._sau_doi(k)
         self.bao("Đã thêm cảnh. Điền Clip / Câu rồi bấm 💾 Lưu.", CAM)
+
+    def the_3d(self):
+        """Cua so chon mau the 3D; canh dang chon la the thi sua the do, khong thi them canh the moi ngay sau."""
+        import menu_phu
+        if not self.ghi_o():
+            return
+        d = self.dong[self.nhom[self.chon[0]][0]] if self.chon else {}
+        self.cua_the = menu_phu.TheMau(self, str(d.get("the") or "") if d.get("loai") == "the" else "")
+
+    def dat_the(self, the: str) -> bool:
+        if not self.ghi_o():
+            return False
+        c = self.chon[0] if self.chon else None
+        moi = c is None or self.dong[self.nhom[c][0]].get("loai") != "the"
+        if moi:
+            self.dong, c = sua.them_canh(self.dong, c, "the")
+        self.dong[sua.nhom(self.dong)[c][0]]["the"] = the
+        self._sau_doi(c)
+        self.bao("Đã đặt thẻ. " + ("Điền ô Câu (thẻ này đi với câu đọc nào), rồi bấm 💾 Lưu." if moi else "Bấm 💾 Lưu."), CAM)
+        return True
 
     def them_clip(self):
         if not self.chon or not self.ghi_o():

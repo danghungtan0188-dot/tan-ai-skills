@@ -25,12 +25,15 @@ Luật chung: [rules/video.md](../rules/video.md).
 |---|---|---|
 | 1–2 | `phieu_chot.py nhan <dự án> "<lời giao>" --kich-ban <file>` | Đã xem hết clip; mọi mục phiếu có giá trị và nguồn |
 | 3 | `khuon.py kiem`, `lich`, `soi`, `khung` | Mỗi câu có cảnh đúng ý; `SOI: ĐẠT`; đã mở bảng ảnh xem mắt |
+| 3 | `phieu_chot.py bai-hoc <dự án> <số> "<cách tránh>"` | Mỗi lỗi cũ liên quan đều có cách tránh cho video này |
 | ◆ 1 | ghi `duyet` bằng nguyên văn lời người duyệt | `phieu_chot.py kiem` báo ĐƯỢC DỰNG |
 | ◆ 1b | `phieu_chot.py mau` (giọng, tiêu đề, thẻ, banner, bảng cảnh), gửi, rồi `duyet-mau "<nguyên văn>"` | Người duyệt đã nghe và xem mẫu; đổi giọng hay mẫu thì duyệt lại |
 | 4 | `khuon.py giong`, nghe chép lại, rồi `tat-ca` | Mọi câu khớp lời; dựng một lần, ghép một lần |
 | ◆ 2 | `phieu_chot.py nhap <dự án> <video>` | Người duyệt đã xem, góp ý ghi vào `ban_nhap` |
 | 5 | `phieu_chot.py do <dự án> <video>`, chấm tay, `giao` | Báo ĐƯỢC GIAO |
-| Giao | `phieu_chot.py xuat <dự án>` | File ra khớp bản đã chấm, có biên bản |
+| 5 | `phieu_chot.py tham-dinh <dự án> <báo cáo.json>` do `video-reviewer` làm | Người kiểm riêng cho đạt, điểm ≥ 9, đúng file đó |
+| Giao | `phieu_chot.py xuat <dự án>` | File ra khớp bản đã chấm, có biên bản; tự ghi `so-theo-doi.csv` |
+| Sau giao | `phieu_chot.py loi-lot <dự án> "<lỗi>"` | Lỗi vào sổ, sửa chốt để lọt |
 | 6 | `/rut-kinh-nghiem` | Mỗi bài học có số đo và chỗ neo |
 
 **Chốt nào máy chặn, chốt nào còn dựa vào người**
@@ -40,7 +43,8 @@ Luật chung: [rules/video.md](../rules/video.md).
 | Đề bài | Phiếu còn ô trống thì không cho dựng | Đề bài có đúng ý không |
 | Kế hoạch, gói mẫu | Thiếu mẫu, thiếu lời duyệt, đổi giọng hay mẫu sau khi duyệt | Lời duyệt có thật không; mẫu có hay không |
 | Từng khâu | Cảnh lặp, rung, clip hết sớm, thẻ ngắn, thiếu banner | Giọng có cảm xúc không; cảnh có đúng ý câu không |
-| Thẩm định | Thiếu số đo, điểm dưới 9, file đổi sau khi chấm | Điểm chấm tay có trung thực không |
+| Lỗi cũ | Chưa ghi cách tránh từng lỗi liên quan | Cách tránh có làm thật không |
+| Thẩm định | Thiếu số đo, điểm dưới 9, file đổi sau khi chấm, chưa có báo cáo của người kiểm riêng | Báo cáo có trung thực không; máy không biết ai thật sự viết |
 
 ## 2. Tiêu chuẩn
 
@@ -79,7 +83,7 @@ Bản phát sóng truyền hình dùng chuẩn riêng của đài (độ to −2
 6. **Góp ý chỗ nào sửa chỗ đó.** Thay cảnh thì không đọc lại giọng.
 7. **Sửa một chỗ 2 lần vẫn lỗi thì dừng:** nêu nguyên nhân, đưa lựa chọn, người duyệt quyết. Máy đếm bằng `phieu_chot.py sua`.
 8. **Dừng hỏi ngay** khi thiếu dữ liệu, vượt quyền được giao, hoặc kế hoạch đã duyệt không còn đúng.
-9. **Render lại là chấm lại.** Kết quả chấm gắn với đúng một file.
+9. **Người dựng không tự chấm bản cuối.** Báo cáo kiểm riêng là bắt buộc. **Render lại là chấm lại.** Kết quả chấm gắn với đúng một file.
 10. **Mỗi lúc một việc nặng.** Hỏi người dùng trước khi chạy việc nặng khi máy có dấu hiệu tắt ngang.
 11. **Không ghi đè** file gốc và file đã giao.
 
@@ -91,6 +95,7 @@ Bản phát sóng truyền hình dùng chuẩn riêng của đài (độ to −2
 | **Biên bản giao** | `ra/bien-ban-giao.md` trong dự án: dấu vân tay file, từng mục chấm kèm số đo, điểm, chỗ sửa nhiều lần, **chỗ chưa kiểm được** |
 | Phiếu chốt | `chot.json`: lời duyệt nguyên văn của từng cổng |
 | Nguồn nhạc, tiếng | `nguon-am-thanh.md`, khi có dùng nhạc hoặc tiếng không tự làm |
+| Sổ theo dõi | `kenh/du-an/so-theo-doi.csv`: mỗi video một dòng, số lần làm lại, hai điểm, lỗi lọt |
 | Bài học | một dòng trong nhật ký bản tin |
 
 Biên bản ghi rõ mục nào là **máy đo**, mục nào là **người dựng xem hoặc nghe**. `chua_kiem` trong phiếu phải điền:

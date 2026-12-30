@@ -47,9 +47,19 @@ def phieu_dat(goc: Path) -> dict:
     ])
     nhap = goc / "ra" / "nhap.mp4"
     nhap.write_bytes(b"ban nhap")
+    p["bai_hoc"] = [{"chu_de": "giọng", "ngay": "2026-12-28", "bai": "đọc lại 24 câu", "cach_tranh": "duyệt mẫu trước"}]
+    p["tham_dinh"] = bao_cao(p)
     p["ban_nhap"] = {"file": "ra/nhap.mp4", "nguoi_dung_duyet": True, "gop_y": "ok, làm bản đẹp"}
     goi_mau(goc, p)
     return p
+
+
+def bao_cao(p: dict, **sua) -> dict:
+    """Bao cao dat cua nguoi kiem rieng, gan dung file dang cham."""
+    td = phieu_chot.de_tham_dinh(p)
+    for m in td["muc"].values():
+        m.update(ket_qua="PASS", bang_chung="xem 0:05, 1:12")
+    return {**td, "nguoi_kiem": "video-reviewer", "diem": 9.0, "yeu_nhat": "1:12 chữ hơi nhỏ", **sua}
 
 
 def ghi_wav(tep: Path, giay: float) -> None:
@@ -141,6 +151,110 @@ class TestPhieuChotDau(unittest.TestCase):
     def test_chua_duyet(self):
         self.p["duyet"]["loi_duyet"] = ""
         self.assertTrue(any(x.startswith("duyet") for x in phieu_chot.kiem_phieu(self.p, self.goc)))
+
+
+class TestBaiHocCu(unittest.TestCase):
+    """Bai hoc co ghi ma khong ap dung: nhan viec la phai hien ra, chua ghi cach tranh thi khong dung."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.goc = Path(self._tmp.name) / "du-an"
+        self.goc.mkdir()
+        self.nk = Path(self._tmp.name) / "nhat-ky.md"
+        self.nk.write_text(
+            "| 2026-10-01 | A | 1:00 | giọng cũ, phải đọc lại giọng | `x` |\n"
+            "| 2026-12-01 | B | 2:00 | giọng mới, đọc lại hai lần | `x` |\n"
+            "| 2026-12-02 | công cụ | — | giọng giọng giọng của công cụ | `x` |\n"
+            "| 2026-11-01 | C | 1:30 | bảng thông báo triều cường bị mờ | `x` |\n", encoding="utf-8")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_lay_bai_moi_nhat_cua_chu_de_va_bai_giong_viec(self):
+        bai = [x["bai"] for x in phieu_chot.bai_hoc_lien_quan("tin triều cường", self.nk)]
+        self.assertEqual(bai, ["giọng mới, đọc lại hai lần", "bảng thông báo triều cường bị mờ"])
+
+    def test_nhat_ky_that_ra_du_chu_de(self):
+        ds = phieu_chot.bai_hoc_lien_quan("dựng bản tin")
+        self.assertEqual([x["chu_de"] for x in ds][:len(phieu_chot.CHU_DE_BAI_HOC)], list(phieu_chot.CHU_DE_BAI_HOC))
+        self.assertLessEqual(len(ds), phieu_chot.SO_BAI_HOC)
+
+    def test_chua_ghi_cach_tranh_thi_chua_duoc_dung(self):
+        p = phieu_dat(self.goc)
+        p["bai_hoc"] = None
+        self.assertEqual(len(phieu_chot.kiem_phieu(p, self.goc)), 1)
+        phieu_chot.ghi_phieu(self.goc, p)
+        self.assertEqual(phieu_chot.main(["bai-hoc", str(self.goc)]), 1)
+        n = len(phieu_chot.doc_phieu(self.goc)["bai_hoc"])
+        self.assertEqual(phieu_chot.main(["bai-hoc", str(self.goc), str(n + 1), "sai số"]), 1)
+        for i in range(1, n + 1):
+            ma = phieu_chot.main(["bai-hoc", str(self.goc), str(i), "duyệt mẫu trước khi dựng"])
+        self.assertEqual(ma, 0)
+        self.assertEqual(phieu_chot.kiem_phieu(phieu_chot.doc_phieu(self.goc), self.goc), [])
+
+
+class TestNguoiKhacKiem(unittest.TestCase):
+    """Luat 'nguoi dung khong tu cham' phai la chot: thieu bao cao rieng dung file nay thi khong giao."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.goc = Path(self._tmp.name)
+        self.p = phieu_dat(self.goc)
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def loi(self, **sua):
+        self.p["tham_dinh"] = bao_cao(self.p, **sua)
+        return phieu_chot.kiem_giao(self.p, self.goc)
+
+    def test_du_bao_cao_thi_qua(self):
+        self.assertEqual(self.loi(), [])
+        self.assertEqual(self.loi(nguoi_kiem="người: Anh Tư"), [])
+
+    def test_chua_co_bao_cao_thi_chan(self):
+        self.p["tham_dinh"] = {}
+        self.assertEqual(len(phieu_chot.kiem_giao(self.p, self.goc)), 1)
+
+    def test_nguoi_dung_tu_kiem_ban_khac_diem_thap_thieu_yeu_nhat_deu_chan(self):
+        for sua in ({"nguoi_kiem": "video-editor"}, {"nguoi_kiem": ""}, {"dau_van": "1:khac"}, {"diem": 8.9},
+                    {"diem": None}, {"diem": True}, {"yeu_nhat": ""}):
+            self.assertEqual(len(self.loi(**sua)), 1, sua)
+
+    def test_tung_muc_phai_dat_va_co_moc_giay(self):
+        for kq, bc in (("FAIL", "0:42 mặt bị cắt"), ("", ""), ("PASS", "ổn cả"), ("NOT RUN", "")):
+            td = bao_cao(self.p)
+            td["muc"]["hinh_khop_loi"] = {"ket_qua": kq, "bang_chung": bc}
+            self.p["tham_dinh"] = td
+            self.assertEqual(len(phieu_chot.kiem_giao(self.p, self.goc)), 1, kq)
+
+    def test_giong_chua_nghe_duoc_thi_phai_khai(self):
+        td = bao_cao(self.p)
+        td["muc"]["giong"] = {"ket_qua": "NOT RUN", "bang_chung": ""}
+        self.p["tham_dinh"] = td
+        self.assertEqual(len(phieu_chot.kiem_giao(self.p, self.goc)), 1)
+        td["chua_kiem"] = ["giọng: máy không nghe được cảm xúc"]
+        self.assertEqual(phieu_chot.kiem_giao(self.p, self.goc), [])
+
+    def test_de_kiem_khong_lo_diem_tu_cham(self):
+        self.p["cham"]["diem"] = 9.7
+        self.assertNotIn("9.7", json.dumps(phieu_chot.de_tham_dinh(self.p)))
+
+    def test_lenh_ghi_bao_cao_va_render_lai_thi_het_hieu_luc(self):
+        td = bao_cao(self.p)
+        self.p["tham_dinh"] = {}
+        phieu_chot.ghi_phieu(self.goc, self.p)
+        f = self.goc / "bao-cao.json"
+        f.write_text(json.dumps(td, ensure_ascii=False), encoding="utf-8")
+        self.assertEqual(phieu_chot.main(["tham-dinh", str(self.goc), str(f), "--xem"]), 0)
+        self.assertEqual(phieu_chot.doc_phieu(self.goc)["tham_dinh"], {})
+        self.assertEqual(phieu_chot.main(["tham-dinh", str(self.goc), str(f)]), 0)
+        p = phieu_chot.doc_phieu(self.goc)
+        ban = self.goc / "ra" / "ban.mp4"
+        ban.write_bytes(b"ban dung 2")
+        phieu_chot.gan_file(p, ban)
+        self.assertEqual(phieu_chot.kiem_giao(p, self.goc),
+                         ["tham_dinh: báo cáo của bản khác (đã render lại) -> cho kiểm lại bản này"])
 
 
 class TestDuyetMau(unittest.TestCase):
@@ -509,6 +623,22 @@ class TestXuat(unittest.TestCase):
             self.assertIn(f"| {m} | PASS |", bb)
         for chu in ("giây 40–52: chưa nghe lại", "Làm luôn", "ok, làm bản đẹp", "v5: 1 lần", self.p["cham"]["file"]["dau_van"]):
             self.assertIn(chu, bb)
+
+    def test_giao_thi_tu_ghi_so_va_loi_lot_vao_cung_dong(self):
+        import csv
+        phieu_chot.ghi_sua(self.p, "v5", "rung")
+        phieu_chot.ghi_phieu(self.goc, self.p)
+        so = self.goc.parent / phieu_chot.SO_THEO_DOI
+        self.assertEqual(phieu_chot.xuat(self.goc, self.ban, xem=True), 0)
+        self.assertFalse(so.exists())
+        so.write_text("video,loi_lot\nvideo-khac,3\n", encoding="utf-8-sig")
+        self.assertEqual(phieu_chot.xuat(self.goc, self.ban), 0)
+        self.assertEqual(phieu_chot.main(["loi-lot", str(self.goc), "cảnh 1:20 lặp"]), 0)
+        with so.open(encoding="utf-8-sig", newline="") as f:
+            r = list(csv.DictReader(f))
+        self.assertEqual([x["video"] for x in r], ["video-khac", "du-an-thu"])
+        self.assertEqual((r[0]["loi_lot"], r[1]["loi_lot"], r[1]["loi_lot_la_gi"]), ("3", "1", "cảnh 1:20 lặp"))
+        self.assertEqual((r[1]["lan_giao"], r[1]["diem_nguoi_kiem"], r[1]["lan_bao_loi"], r[1]["lan_gui_mau"]), ("1", "9.0", "1", "1"))
 
     def test_bo_trong_chua_kiem_thi_khong_giao(self):
         self.p["chua_kiem"] = None

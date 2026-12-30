@@ -195,7 +195,7 @@ def soi(du_an: Path, cho_qua: list[str] = (), do_clip=None, anh=True) -> int:
         print(("  (anh đã cho qua) " if ma in qua else "  LỖI ") + chu + f"   [{ma}]")
     for chu in nhac:
         print("  nhắc: " + chu)
-    p.write_text(json.dumps(dict(dau_van=dau_van(lich), dat=not con, loi=[c for _, c in con], nhac=nhac, cho_qua=qua),
+    p.write_text(json.dumps(dict(dau_van=dau_van(lich), dat=not con, loi=[c for _, c in con], loi_ma=[list(x) for x in con], nhac=nhac, cho_qua=qua),
                             ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"SOI: {'ĐẠT' if not con else 'CHƯA ĐẠT'} · {len(ks)} khúc · {len(con)} lỗi · {len(nhac)} nhắc")
     return 1 if con else 0

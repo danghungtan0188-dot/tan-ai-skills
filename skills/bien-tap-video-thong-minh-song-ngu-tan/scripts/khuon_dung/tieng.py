@@ -158,9 +158,9 @@ def ghep(goc: Path, ra_file: Path | None = None, xem=False) -> Path | None:
     ds = [goc / "ra" / "doan" / f"{m['id']}.mp4" for m in L["muc"]]
     thieu = [d.name for d in ds if not d.exists()]
     if thieu:
-        raise RuntimeError("Thiếu cảnh đã dựng: " + ", ".join(thieu) + " -> bấm 8. Dựng cảnh trước")
+        raise RuntimeError("Thiếu cảnh đã dựng: " + ", ".join(thieu) + " -> bấm Dựng cảnh trước")
     if not (goc / "ra" / "tieng.wav").exists():
-        raise RuntimeError("Chưa trộn tiếng -> bấm 9. Trộn tiếng trước")
+        raise RuntimeError("Chưa trộn tiếng -> bấm Xuất ra Desktop")
     lst = goc / "ra" / "ds.txt"
     lst.write_text("".join(f"file '{d.as_posix()}'\n" for d in ds), encoding="utf-8")
     cmd = ["ffmpeg", "-v", "error", "-y", "-threads", "2", "-f", "concat", "-safe", "0", "-i", str(lst), "-i", str(goc / "ra" / "tieng.wav"),

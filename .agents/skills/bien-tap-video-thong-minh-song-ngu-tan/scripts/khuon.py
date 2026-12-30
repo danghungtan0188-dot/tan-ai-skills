@@ -3,6 +3,10 @@
     python khuon.py tao     kenh/du-an/<ten> [--xem]  # tao thu muc + du-an.xlsx mau (dien Excel roi chay tiep)
     python khuon.py kiem    kenh/du-an/<ten>          # kiem Excel: thieu clip, thieu giong, sai loai... (khong ghi gi)
     python khuon.py giong   kenh/du-an/<ten> [--xem]  # doc giong cau nao chua co (media/giong/doan-XX.wav)
+    python khuon.py giong   kenh/du-an/<ten> 3 5      # doc lai cau 3 va 5 (nghe chua ung)
+    python khuon.py nghe-thu kenh/du-an/<ten>         # doc vai cau dau 10-30 s bang giong dang chon -> thu/nghe-thu.wav
+    python khuon.py nghe-lai kenh/du-an/<ten> [3 5]   # may nghe chep lai giong, chi ra cho khac kich ban
+    python khuon.py kiem-video kenh/du-an/<ten> [--ra file.mp4]   # soi video da xuat: am luong, tieng cam, lap, giat + bang anh
     python khuon.py lich    kenh/du-an/<ten>          # tinh giay tung canh -> lich.json, in bang
     python khuon.py soi     kenh/du-an/<ten> [--cho-qua v35:C0555]   # do canh lap, rung, het clip + bang anh; CHUA DAT thi khong dung
     python khuon.py do-hoa  kenh/du-an/<ten> [--xem]  # ve chu khoa, banner ten, bo chu CapCut chua co
@@ -22,6 +26,7 @@ Exit 0 = dat; 1 = co loi.
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 import time
@@ -76,12 +81,18 @@ def chuan_loi_doc(du_an: Path, pd: dict, cau: list) -> dict | None:
     return None if loi else dict(zip(cau, ra))
 
 
-def giong(du_an: Path, xem=False) -> int:
+def giong(du_an: Path, xem=False, chi: list[int] | None = None, lai=False) -> int:
+    """Doc cau can doc. chi = chi cac cau nay; lai = doc lai ca khi da co (nghe chua ung)."""
     cfg = bang.doc(du_an / TEN_EXCEL)
     sy = bang_tim("skills") / "tan-giong-doc-ban-tin" / "scripts" / "synthesize.py"
     ten_giong = cfg["chung"].get("giong") or "hung-tan-chan-that"
     them = (cfg["chung"].get("giong_them") or "").split()
+    la = [n for n in chi or [] if n not in cfg["pd"]]
+    if la:
+        print(f"Không có câu {', '.join(map(str, la))} trong trang Lời đọc"); return 1
     can = doi.cau_can_doc(cfg, du_an)
+    if chi:
+        can = [(n, "đọc lại") for n in chi] if lai else [x for x in can if x[0] in chi]
     thieu = [n for n, _ in can]
     print(f"Giọng {ten_giong}: {len(thieu)} câu cần đọc" + "".join(f"\n  câu {n}: {ly_do}" for n, ly_do in can))
     loi_doc = chuan_loi_doc(du_an, cfg["pd"], thieu) if thieu else {}
@@ -106,6 +117,83 @@ def giong(du_an: Path, xem=False) -> int:
         print(f"  xong câu {n} -> {f.name}", flush=True)
         time.sleep(3)
     return 0
+
+
+def nghe_thu(du_an: Path, xem=False) -> int:
+    """Doc vai cau dau (uoc 12 s tro len) bang giong dang chon roi noi lai de nghe duyet TRUOC khi doc ca bai.
+    Cau da doc duoc dung luon, khong phi. Bai hoc 28/12/2026: dung xong ca phim moi biet giong chua ung."""
+    cfg = bang.doc(du_an / TEN_EXCEL)
+    if not cfg["pd"]:
+        print("Trang Lời đọc chưa có câu nào"); return 1
+    chon, uoc = [], 0.0
+    for n in sorted(cfg["pd"]):
+        chon.append(n)
+        uoc += len(cfg["pd"][n].split()) / 3.67
+        if uoc >= 12:
+            break
+    print(f"Nghe thử giọng {ten_giong(cfg)}: câu {', '.join(map(str, chon))} (khoảng {uoc:.0f} giây)")
+    if xem:
+        return 0
+    if giong(du_an, chi=chon):
+        return 1
+    ra = du_an / "thu" / "nghe-thu.wav"
+    ra.parent.mkdir(exist_ok=True)
+    vao = [x for n in chon for x in ("-i", str(bang.file_giong(du_an, n, cfg["chung"])))]
+    loc = "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=mono,apad=pad_dur=0.35[a{i}];" for i in range(len(chon)))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *vao, "-filter_complex",
+                    loc + "".join(f"[a{i}]" for i in range(len(chon))) + f"concat=n={len(chon)}:v=0:a=1[o]", "-map", "[o]", str(ra)], check=True)
+    ra.with_suffix(".txt").write_text(ten_giong(cfg), encoding="utf-8")
+    print(f"NGHE: {ra}")
+    return 0
+
+
+def ten_giong(cfg: dict) -> str:
+    c = cfg["chung"]
+    return f"{c.get('giong') or 'hung-tan-chan-that'} {c.get('giong_them') or ''}".strip()
+
+
+def kiem_video(du_an: Path, video: Path | None = None, xem=False) -> int:
+    """Soi ban da xuat: chay lan luot 4 bo kiem may + bang anh de xem mat. Khong sua gi trong video."""
+    v = video or du_an / "ra" / (bang.doc(du_an / TEN_EXCEL)["chung"].get("file_ra") or "video.mp4")
+    if not v.exists():
+        print(f"Chưa có video {v} -> bấm Xuất video trước"); return 1
+    goc = Path(__file__).resolve().parent
+    py = [sys.executable, "-X", "utf8"]
+    qa = next(g / "scripts" / "video_qa.py" for g in goc.parents if (g / "scripts" / "video_qa.py").exists())
+    viec = [("Âm lượng, khung hình", [*py, str(qa), str(v), "--strict", "--audio"]),
+            ("Tiếng bị câm", [*py, str(goc / "kiem_tieng_cam.py"), str(v)]),
+            ("Cảnh lặp", [*py, str(goc / "kiem_lap_canh.py"), str(v)]),
+            ("Giật hình", [*py, str(goc / "kiem_giat_hinh.py"), str(v)])]
+    if xem:
+        print("Sẽ kiểm " + v.name + ": " + ", ".join(t for t, _ in viec) + ", rồi xuất bảng ảnh"); return 0
+    hong = 0
+    for ten, c in viec:
+        r = subprocess.run(c, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        hong += r.returncode != 0
+        print(f"  {'ĐẠT ' if r.returncode == 0 else 'LỖI '} {ten}", flush=True)
+        if r.returncode:
+            print("       " + "\n       ".join([x for x in (r.stdout + r.stderr).splitlines() if x.strip()][-4:]), flush=True)
+            if ten == "Giật hình":
+                print("       Thường do cảnh làm chậm (Tốc độ dưới 1): đặt Tốc độ = 1 cho cảnh ở giây đó rồi làm lại.", flush=True)
+    d, b = _do_dai(v), du_an / "thu" / "bang-video.jpg"
+    b.parent.mkdir(exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-threads", "2", "-i", str(v), "-vf", f"fps={31.9 / d:.5f},scale=400:-2,tile=8x4:padding=4",
+                    "-frames:v", "1", str(b)], check=True)
+    (du_an / "thu" / "kiem-video.json").write_text(json.dumps({"tep": str(v), "luc": v.stat().st_mtime, "hong": hong}), encoding="utf-8")
+    print(f"ANH: {b}")
+    print(f"KIỂM VIDEO: {'ĐẠT' if not hong else f'{hong} mục cần xem'} · {v.name} · {d // 60:.0f} phút {d % 60:04.1f} giây. Vẫn nên xem hết một lượt bằng mắt và tai.")
+    return 1 if hong else 0
+
+
+def _lich_moi(du_an: Path) -> int:
+    """Excel hoac giong moi hon lich.json: tu tinh lai, nguoi bam khong phai nho buoc 'Tinh giay'."""
+    p = du_an / "lich.json"
+    cfg = bang.doc(du_an / TEN_EXCEL)
+    f = [du_an / TEN_EXCEL, *(bang.file_giong(du_an, n, cfg["chung"]) for n in cfg["pd"])]
+    if p.exists() and all(not x.exists() or x.stat().st_mtime <= p.stat().st_mtime + 1 for x in f):
+        return 0
+    print("Excel hoặc giọng vừa đổi: tính lại giây từng cảnh")
+    return lich(du_an, False)
 
 
 def bang_tim(ten: str) -> Path:
@@ -142,6 +230,8 @@ def cong_dung(du_an: Path, nguoi_bam=False, ra: Path | None = None) -> int:
     Bai hoc 26/12/2026: hook chi chan dung.py/tron.py/ghep.py nen dung bang khuon.py lot het cac cong."""
     import phieu_chot
     if not (du_an / phieu_chot.TEN_PHIEU).exists():
+        if nguoi_bam:  # nguoi tu lam bang nut thi khong co phieu: khong nhac bang tu ky thuat
+            return 0
         loi = ["chưa có phiếu chốt -> phieu_chot.py nhan <dự án> \"<lời anh>\" rồi đưa bảng cho anh duyệt"]
     else:
         try:
@@ -175,8 +265,8 @@ def _soi_truoc_khi_dung(du_an: Path, L: dict) -> int:
     print("Soi cảnh trước khi dựng (lặp, rung, hết clip)...", flush=True)
     if soi(du_an) == 0:
         return 0
-    print("KHÔNG DỰNG: đổi cảnh bị lỗi trong Excel rồi bấm lại. Cảnh nào anh đã xem và muốn giữ thì chạy: "
-          "khuon.py soi <dự án> --cho-qua <mã trong ngoặc vuông>")
+    print("KHÔNG DỰNG: bấm nút Soi cảnh để xem từng lỗi, rồi đổi cảnh hoặc bấm Giữ cảnh này. "
+          "(Lệnh: khuon.py soi <dự án> --cho-qua <mã trong ngoặc vuông>)")
     return 1
 
 
@@ -298,7 +388,7 @@ def _main(argv: list[str] | None = None) -> int:
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["tao", "kiem", "giong", "lich", "soi", "do-hoa", "dung", "khung", "xem", "tron", "ghep", "tat-ca"])
+    ap.add_argument("viec", choices=["tao", "kiem", "giong", "nghe-thu", "nghe-lai", "kiem-video", "lich", "soi", "do-hoa", "dung", "khung", "xem", "tron", "ghep", "xuat", "tat-ca"])
     ap.add_argument("du_an", type=Path)
     ap.add_argument("them", nargs="*", help="dung: ma canh; khung: v1:2.5,s1:1")
     ap.add_argument("--xem", action="store_true", help="chay kho: in se lam gi, khong ghi / khong render")
@@ -317,15 +407,28 @@ def _main(argv: list[str] | None = None) -> int:
     from khuon_dung import tieng
     if a.viec == "kiem":
         return kiem(du_an)
+    if a.viec in ("giong", "nghe-lai"):
+        if not all(x.isdigit() for x in a.them):
+            raise ValueError(f"Gõ số câu, ví dụ 3 5 (đang gõ '{' '.join(a.them)}')")
     if a.viec == "giong":
-        return giong(du_an, a.xem)
+        return giong(du_an, a.xem, [int(x) for x in a.them] or None, lai=bool(a.them))
+    if a.viec == "nghe-thu":
+        return nghe_thu(du_an, a.xem)
+    if a.viec == "nghe-lai":
+        import nghe_lai
+        return nghe_lai.main([str(du_an), *a.them, *(["--xem"] if a.xem else [])])
+    if a.viec == "kiem-video":
+        return kiem_video(du_an, a.ra, a.xem)
     if a.viec == "lich":
         return lich(du_an)
     if a.viec == "xem":
         return xem_canh(du_an, a.them)
-    if a.viec in ("soi", "do-hoa", "dung", "khung", "tron", "ghep") and not (du_an / "lich.json").exists():
-        print("Chưa tính giây -> bấm 5. Tính giây trước"); return 1
-    if a.viec in ("dung", "tron", "ghep", "tat-ca") and not a.xem and cong_dung(du_an, a.nguoi_bam, a.ra):
+    if a.viec in ("soi", "do-hoa", "dung", "khung", "tron", "ghep", "xuat"):
+        if a.xem and not (du_an / "lich.json").exists():
+            print("Chưa tính giây -> bấm Soi cảnh trước (máy tự tính)"); return 1
+        if not a.xem and _lich_moi(du_an):
+            return 1
+    if a.viec in ("dung", "tron", "ghep", "xuat", "tat-ca") and not a.xem and cong_dung(du_an, a.nguoi_bam, a.ra):
         return 1
     if a.viec == "soi":
         return soi(du_an, a.cho_qua)
@@ -339,7 +442,9 @@ def _main(argv: list[str] | None = None) -> int:
         out = tieng.tron(du_an, a.xem)
         print("->", out) if out else None
         return 0
-    if a.viec == "ghep":
+    if a.viec in ("ghep", "xuat"):
+        if a.viec == "xuat":  # nut Xuat: tron tieng roi ghep, mot lan bam
+            tieng.tron(du_an, a.xem)
         out = tieng.ghep(du_an, a.ra, a.xem)
         print("->", out) if out else None
         return 0

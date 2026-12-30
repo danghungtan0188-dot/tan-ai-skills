@@ -18,7 +18,7 @@ Lỗi cần sửa: **$ARGUMENTS**
 
 5. **Xác nhận.** Chạy lại chính lệnh ở bước 1 → hết lỗi. Chạy test ở bước 3 → xanh. Chạy toàn bộ test hiện có → **không có test nào từ xanh chuyển đỏ**.
 
-Với lỗi phức tạp đụng nhiều file, gọi agent `app-planner` trước bước 4.
+Với lỗi phức tạp đụng nhiều file, gọi agent `app-planner` trước bước 4, trình kế hoạch và **chờ người dùng duyệt** rồi mới sửa. Lỗi nhỏ, sửa một hai file thì làm luôn.
 
 Báo cáo:
 
