@@ -297,6 +297,99 @@ class TestHinh(unittest.TestCase):
                 hinh._xoa_tam(tam)  # het lan thu: im lang, khong nem loi
 
 
+def _clip_24(p: Path, giay: float = 2.0):
+    """Clip that 24 hinh/giay, hinh truot deu: lap khung la lo ngay."""
+    import subprocess
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s=320x180:r=24:d={giay + 1}",
+                    "-f", "lavfi", "-i", f"sine=440:d={giay + 1}", "-vf", "crop=240:135:x='n':y=20", "-t", str(giay),
+                    "-c:v", "libx264", "-preset", "ultrafast", "-c:a", "aac", str(p)], check=True)
+
+
+class TestLamCham(unittest.TestCase):
+    """30/12/2026: canh Toc do 0,7 lap khung deu nhip 3 khung (kiem_giat_hinh.py KHONG DAT)."""
+
+    def test_chi_noi_khi_thieu_khung(self):
+        from khuon_dung.noi_khung import can_noi
+        self.assertTrue(can_noi(24, 0.7, 25))
+        self.assertFalse(can_noi(50, 0.5, 25))   # du khung that: giu nguyen goc
+        self.assertFalse(can_noi(24, 1.0, 25))   # toc do goc: khong dong toi
+
+    def test_du_khung_het_nguon_va_cat_canh(self):
+        import numpy as np
+        from khuon_dung import noi_khung
+        den, trang = np.zeros((90, 160, 3), np.uint8), np.full((90, 160, 3), 255, np.uint8)
+        ra = list(noi_khung.noi([den, trang], 24, 0.5, 25, 10))
+        self.assertEqual(len(ra), 10)
+        self.assertEqual({int(f.mean()) for f in ra}, {0, 255})  # cat canh: khong hoa hai canh vao nhau
+        self.assertEqual(list(noi_khung.noi([], 24, 0.5, 25, 5)), [])
+
+    def test_doc_clip_that_khong_con_khung_lap(self):
+        import json
+        import numpy as np
+        from khuon_dung import hinh
+        with tempfile.TemporaryDirectory() as d:
+            goc = Path(d)
+            (goc / "clip").mkdir()
+            _clip_24(goc / "clip" / "a.mp4")
+            (goc / "lich.json").write_text(json.dumps({"fps": 25, "tong": 2, "muc": [], "pd": {}, "chung": {
+                "thu_muc_clip": "clip", "clip_goc": "a"}}), encoding="utf-8")
+            hinh.nap(goc)
+            ks = [f[::8, ::8].astype(np.int16) for f in hinh.doc_clip("a", 0.2, 0.7, 30)]
+        self.assertEqual(len(ks), 30)
+        lech = [float(np.abs(a - b).mean()) for a, b in zip(ks, ks[1:])]
+        self.assertGreater(min(lech), 0.25 * float(np.median(lech)))
+
+
+class TestBanNhap(unittest.TestCase):
+    """Ban nhap ghep thang clip tho: phai dung giay cua ban that, khong dung toi canh da dung."""
+
+    MUC = [dict(id="h1", loai="h", dai=1.0, t0=0.0, canh=[["a", 0, 1, 1, 1, .5, .5], ["anh", "a", 1.0, 1, 1, .5, .5]]),
+           dict(id="mo", loai="i", dai=0.4, t0=1.0),
+           dict(id="t1", loai="t", dai=0.4, t0=1.4, cau=[1], the="dh/the/t1.mov", the_3d="so-lieu|Kết quả|15/15"),
+           dict(id="s1", loai="s", dai=0.6, t0=1.8, clip="a", vao=0.5),
+           dict(id="v1", loai="v", dai=1.0, t0=2.4, cau=[1], canh=[["a", 1.5, 0.7, 1, 1, .5, .5]])]
+
+    def _du_an(self, goc: Path):
+        import json
+        (goc / "clip").mkdir()
+        _clip_24(goc / "clip" / "a.mp4")
+        (goc / "lich.json").write_text(json.dumps({"fps": 25, "tong": 3.4, "muc": self.MUC, "pd": {"1": "Câu đọc thử có dấu."},
+                                                   "chung": {"thu_muc_clip": "clip"}}), encoding="utf-8")
+
+    def test_nhan_chi_ro_canh_clip_va_the(self):
+        from khuon_dung import nhap
+        tren, giua = nhap.nhan(self.MUC[4], nhap.phan_hinh(self.MUC[4], 25))
+        self.assertIn("v1", tren)
+        self.assertIn("a 1.5s x0.7", tren)
+        self.assertEqual(giua, "")
+        self.assertIn("15/15", nhap.nhan(self.MUC[2], nhap.phan_hinh(self.MUC[2], 25))[1])
+        self.assertEqual(sum(x["khung"] for x in nhap.phan_hinh(self.MUC[0], 25)), 25)
+
+    def test_lam_that_dung_do_dai_co_tieng_don_file_tam(self):
+        import subprocess
+        from khuon_dung import nhap
+        with tempfile.TemporaryDirectory() as d:
+            goc = Path(d)
+            self._du_an(goc)
+            self.assertIsNone(nhap.lam(goc, xem=True))
+            self.assertFalse((goc / "ra").exists())
+            ra = nhap.lam(goc)
+            o = subprocess.check_output(["ffprobe", "-v", "error", "-count_frames", "-show_entries",
+                                         "stream=codec_type,nb_read_frames,width", "-of", "csv=p=0", str(ra)], text=True)
+            self.assertIn("video,640,85", o)  # 3,4 giay x 25
+            self.assertIn("audio", o)
+            self.assertEqual([p.name for p in (goc / "ra").iterdir()], ["nhap.mp4"])
+
+    def test_clip_mat_thi_bao_ten(self):
+        from khuon_dung import nhap
+        with tempfile.TemporaryDirectory() as d:
+            goc = Path(d)
+            self._du_an(goc)
+            (goc / "clip" / "a.mp4").unlink()
+            with self.assertRaisesRegex(FileNotFoundError, "clip a"):
+                nhap.lam(goc)
+
+
 class TestNhanGiongAI(unittest.TestCase):
     """28/12/2026: giong doc AI phai co nhan (Nghi dinh 142/2026, Dieu 18). Mac dinh co, tat phai ghi ro."""
 

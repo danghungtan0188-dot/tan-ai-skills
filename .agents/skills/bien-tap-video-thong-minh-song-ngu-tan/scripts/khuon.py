@@ -9,6 +9,7 @@
     python khuon.py kiem-video kenh/du-an/<ten> [--ra file.mp4]   # soi video da xuat: am luong, tieng cam, lap, giat + bang anh
     python khuon.py lich    kenh/du-an/<ten>          # tinh giay tung canh -> lich.json, in bang
     python khuon.py soi     kenh/du-an/<ten> [--cho-qua v35:C0555]   # do canh lap, rung, het clip + bang anh; CHUA DAT thi khong dung
+    python khuon.py nhap    kenh/du-an/<ten> [--xem]  # ban nhap ghep thang clip tho + giong -> ra/nhap.mp4 (doi canh truoc khi dung)
     python khuon.py do-hoa  kenh/du-an/<ten> [--xem]  # ve chu khoa, banner ten, bo chu CapCut chua co
     python khuon.py dung    kenh/du-an/<ten> [v1 s1] [--xem] [--lai]   # dung canh chua co (hoac canh chi ten)
     python khuon.py khung   kenh/du-an/<ten> v1:2.5,s1:1    # xuat anh 1 khung de xem truoc (thu/khung-v1-2.5.jpg)
@@ -257,6 +258,23 @@ def soi(du_an: Path, cho_qua: list[str] = ()) -> int:
     return soi_lich.soi(du_an, list(cho_qua))
 
 
+def ban_nhap(du_an: Path, xem=False) -> int:
+    """Ghep nhap tu clip tho. Khong doi phieu duyet: day la thu de nguoi dung xem ROI moi duyet."""
+    from khuon_dung import nhap
+    t0 = time.time()
+    ra = nhap.lam(du_an, xem)
+    if not ra:
+        return 0
+    import phieu_chot
+    if (du_an / phieu_chot.TEN_PHIEU).exists():  # ban nhap moi thi loi duyet ban cu het hieu luc
+        phieu = phieu_chot.doc_phieu(du_an)
+        phieu["ban_nhap"] = {"file": ra.relative_to(du_an).as_posix(), "nguoi_dung_duyet": False, "gop_y": ""}
+        phieu_chot.ghi_phieu(du_an, phieu)
+    print(f"BẢN NHÁP: {ra} ({time.time() - t0:.0f} giây)\n"
+          "Xem cả phim, ghi mã cảnh cần đổi (chữ vàng góc trên), sửa trong Chỉnh sửa hoặc Excel rồi làm nháp lại.")
+    return 0
+
+
 def _soi_truoc_khi_dung(du_an: Path, L: dict) -> int:
     """Lich chua soi hoac canh da doi: tu soi. Con loi thi khong dung."""
     import soi_lich
@@ -388,7 +406,7 @@ def _main(argv: list[str] | None = None) -> int:
         except (AttributeError, ValueError):
             pass
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("viec", choices=["tao", "kiem", "giong", "nghe-thu", "nghe-lai", "kiem-video", "lich", "soi", "do-hoa", "dung", "khung", "xem", "tron", "ghep", "xuat", "tat-ca"])
+    ap.add_argument("viec", choices=["tao", "kiem", "giong", "nghe-thu", "nghe-lai", "kiem-video", "lich", "soi", "nhap", "do-hoa", "dung", "khung", "xem", "tron", "ghep", "xuat", "tat-ca"])
     ap.add_argument("du_an", type=Path)
     ap.add_argument("them", nargs="*", help="dung: ma canh; khung: v1:2.5,s1:1")
     ap.add_argument("--xem", action="store_true", help="chay kho: in se lam gi, khong ghi / khong render")
@@ -423,7 +441,7 @@ def _main(argv: list[str] | None = None) -> int:
         return lich(du_an)
     if a.viec == "xem":
         return xem_canh(du_an, a.them)
-    if a.viec in ("soi", "do-hoa", "dung", "khung", "tron", "ghep", "xuat"):
+    if a.viec in ("soi", "nhap", "do-hoa", "dung", "khung", "tron", "ghep", "xuat"):
         if a.xem and not (du_an / "lich.json").exists():
             print("Chưa tính giây -> bấm Soi cảnh trước (máy tự tính)"); return 1
         if not a.xem and _lich_moi(du_an):
@@ -432,6 +450,8 @@ def _main(argv: list[str] | None = None) -> int:
         return 1
     if a.viec == "soi":
         return soi(du_an, a.cho_qua)
+    if a.viec == "nhap":
+        return ban_nhap(du_an, a.xem)
     if a.viec == "do-hoa":
         return do_hoa(du_an, a.xem)
     if a.viec == "dung":

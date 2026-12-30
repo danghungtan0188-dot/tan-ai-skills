@@ -155,7 +155,8 @@ python "C:/Users/DANG HUNG TAN/Documents/GitHub/tan-ai-skills/scripts/kiem_chop_
 ```
 
 Làm tiếp các bước còn lại của cửa vào (ghép → màu → đồ hoạ → âm thanh → phụ đề) nhưng **render bản nháp nhẹ**
-trước (540p, preset nhanh, `-threads 2`), chưa render bản cuối.
+trước (540p, preset nhanh, `-threads 2`), chưa render bản cuối. Dự án dùng khuôn Excel: chạy `khuon.py nhap <dự án>` **trước khi dựng**,
+gửi người dùng xem và đổi cảnh ở bước này, rồi mới dựng.
 
 ### ■ Chấm như người xem khó tính — đạt ≥ 9/10 mới render bản cuối
 
