@@ -93,8 +93,9 @@
     <li>Bấm <span class="nut">4. Nghe thử giọng</span>. Máy đọc vài câu đầu rồi tự mở file cho bạn nghe. Chưa ưng thì đổi giọng ở <span class="nut" style="background:#1F3A5F;color:#fff">✎ CHỈNH SỬA</span> → <b>⚙ Chung</b> → <b>Giọng đọc</b>, bấm nghe thử lại. <b>Chốt giọng ở bước này</b>: đổi giọng sau khi dựng là phải làm lại gần hết.</li>
     <li>Bấm <span class="nut">5. Đọc hết lời</span>, rồi <span class="nut">6. Nghe lại giọng</span>. Máy tự nghe lại từng câu và chỉ ra câu khác kịch bản. Câu nào sai: sửa chữ câu đó, hoặc gõ số câu vào ô <b>đọc lại câu</b> (ví dụ <code>3 5</code>) rồi bấm lại nút 5.</li>
     <li>Bấm <span class="nut">7. Soi cảnh</span>. Máy dò cảnh lặp, rung, clip hết sớm và mở bảng ảnh (xem <a href="#soi">Soi cảnh</a>). Sửa xong hết ở đây rồi mới dựng.</li>
+    <li>Bấm <span class="nut">8. Bản nháp</span>. Máy ghép nhanh cả phim từ clip thô và giọng đọc, hình nhỏ, rồi tự mở cho bạn xem (xem <a href="#nhap">Bản nháp</a>). Cảnh nào chưa ưng thì đổi ngay ở bước này.</li>
     <li>Bấm <span class="nut do">▶ LÀM HẾT</span>. Máy làm nốt mọi bước còn lại rồi xuất video ra <b>Desktop</b>, tên trùng tên thư mục dự án (ví dụ <code>le-hoi-xa.mp4</code>).</li>
-    <li>Bấm <span class="nut">12. Kiểm video</span>: máy soi bản đã xuất và mở bảng ảnh. Sau đó bấm <span class="nut">Mở video</span>, xem hết một lượt. Muốn sửa thì xem mục <a href="#sua">4. Sửa video</a>.</li>
+    <li>Bấm <span class="nut">13. Kiểm video</span>: máy soi bản đã xuất và mở bảng ảnh. Sau đó bấm <span class="nut">Mở video</span>, xem hết một lượt. Muốn sửa thì xem mục <a href="#sua">4. Sửa video</a>.</li>
   </ol>
   <div class="meo">Video 29 giây, 6 cảnh: LÀM HẾT lần đầu mất khoảng 4 phút 30 giây trên máy này (đo ngày 25/12/2026). Video dài hơn thì lâu hơn.</div>
 </section>
@@ -210,11 +211,19 @@
     <li><b>✓ Giữ cảnh này</b>: bạn đã xem và vẫn muốn dùng. Máy nhớ, lần sau không báo nữa.</li>
     <li>Còn chỗ chưa sửa hoặc chưa giữ thì máy <b>không dựng</b>, để khỏi dựng xong mới thấy lỗi.</li>
   </ul>
+  <h3 id="nhap">Bản nháp: xem cả phim trước khi dựng</h3>
+  <img src="anh/ban-nhap.png" alt="Bốn khung của bản nháp">
+  <div class="chu-anh">Chữ vàng góc trên là mã cảnh, tên clip và giây lấy. Thẻ, mở và kết chỉ là ô giữ chỗ.</div>
+  <ul>
+    <li>Xem hết một lượt, ghi mã các cảnh muốn đổi (ví dụ <code>v3</code>), sửa trong <b>✎ CHỈNH SỬA</b>, rồi bấm lại <b>8. Bản nháp</b>.</li>
+    <li>Bản nháp <b>chưa có</b> màu, logo, zoom, nhạc, chữ chạy. Cảnh làm chậm trong bản nháp hơi khựng, bản dựng thật thì mượt.</li>
+    <li>Bản nháp 38 giây, 6 cảnh làm mất 5 giây trên máy này (đo ngày 30/12/2026).</li>
+  </ul>
   <h3>Xem trước một khung, không cần dựng</h3>
-  <p>Gõ <code>v1:2.5</code> (cảnh v1, giây thứ 2,5) vào ô <b>cảnh:giây</b> cạnh nút <span class="nut">9. Xem 1 khung</span> rồi bấm. Máy mở ảnh khung đó trong thư mục <code>thu</code>. Xem nhiều khung: <code>v1:2.5 s1:1</code>.</p>
+  <p>Gõ <code>v1:2.5</code> (cảnh v1, giây thứ 2,5) vào ô <b>cảnh:giây</b> cạnh nút <span class="nut">10. Xem 1 khung</span> rồi bấm. Máy mở ảnh khung đó trong thư mục <code>thu</code>. Xem nhiều khung: <code>v1:2.5 s1:1</code>.</p>
   <h3>Dựng lại một cảnh dù không sửa gì</h3>
-  <p>Gõ mã cảnh vào ô <b>chỉ cảnh</b> cạnh nút <span class="nut">10. Dựng cảnh</span> (ví dụ <code>v1 s3</code>) rồi bấm. Muốn dựng lại tất cả: tick <b>dựng lại hết</b> rồi bấm nút 10.</p>
-  <div class="meo"><b>Thay file clip mà giữ nguyên tên</b> (ví dụ chép đè C0505.mp4 bằng bản khác): máy <b>không</b> tự nhận ra. Gõ mã các cảnh dùng clip đó vào ô nút 10 rồi bấm, sau đó bấm LÀM HẾT.</div>
+  <p>Gõ mã cảnh vào ô <b>chỉ cảnh</b> cạnh nút <span class="nut">11. Dựng cảnh</span> (ví dụ <code>v1 s3</code>) rồi bấm. Muốn dựng lại tất cả: tick <b>dựng lại hết</b> rồi bấm nút 11.</p>
+  <div class="meo"><b>Thay file clip mà giữ nguyên tên</b> (ví dụ chép đè C0505.mp4 bằng bản khác): máy <b>không</b> tự nhận ra. Gõ mã các cảnh dùng clip đó vào ô nút 11 rồi bấm, sau đó bấm LÀM HẾT.</div>
   <h3>Chạy thử</h3>
   <p>Tick <b>Chạy thử</b> ở bên phải rồi bấm nút: máy chỉ in ra sẽ làm gì, không ghi file, không dựng.</p>
 </section>
@@ -231,11 +240,12 @@
     <tr><td><span class="nut">5. Đọc hết lời</span></td><td>Đọc câu chưa có giọng hoặc vừa sửa chữ. Gõ số câu vào ô <b>đọc lại câu</b> để đọc lại câu nghe chưa ưng.</td></tr>
     <tr><td><span class="nut">6. Nghe lại giọng</span></td><td>Máy nghe chép lại từng câu, so với kịch bản. Máy cũng có lúc nghe nhầm, nên câu nào được nhắc thì bạn nghe lại bằng tai.</td></tr>
     <tr><td><span class="nut">7. Soi cảnh</span></td><td>Dò cảnh lặp, rung, clip hết sớm; mở bảng ảnh để sửa hoặc giữ.</td></tr>
-    <tr><td><span class="nut">8. Vẽ thẻ và chữ</span></td><td>Vẽ thẻ 3D, chữ khóa, banner tên, bộ chữ.</td></tr>
-    <tr><td><span class="nut">9. Xem 1 khung</span></td><td>Ảnh một giây bất kỳ để xem nhanh.</td></tr>
-    <tr><td><span class="nut">10. Dựng cảnh</span></td><td>Dựng cảnh chưa có hoặc đã sửa; hoặc cảnh gõ trong ô.</td></tr>
-    <tr><td><span class="nut">11. Xuất ra Desktop</span></td><td>Trộn giọng, tiếng thật, nhạc (chuẩn −14 LUFS) rồi ghép thành video.</td></tr>
-    <tr><td><span class="nut">12. Kiểm video</span></td><td>Soi bản đã xuất: âm lượng, chỗ mất tiếng, cảnh lặp, giật hình; mở bảng ảnh cả phim. Không sửa gì trong video.</td></tr>
+    <tr><td><span class="nut">8. Bản nháp</span></td><td>Ghép nhanh cả phim từ clip thô và giọng đọc, để đổi cảnh trước khi dựng thật.</td></tr>
+    <tr><td><span class="nut">9. Vẽ thẻ và chữ</span></td><td>Vẽ thẻ 3D, chữ khóa, banner tên, bộ chữ.</td></tr>
+    <tr><td><span class="nut">10. Xem 1 khung</span></td><td>Ảnh một giây bất kỳ để xem nhanh.</td></tr>
+    <tr><td><span class="nut">11. Dựng cảnh</span></td><td>Dựng cảnh chưa có hoặc đã sửa; hoặc cảnh gõ trong ô.</td></tr>
+    <tr><td><span class="nut">12. Xuất ra Desktop</span></td><td>Trộn giọng, tiếng thật, nhạc (chuẩn −14 LUFS) rồi ghép thành video.</td></tr>
+    <tr><td><span class="nut">13. Kiểm video</span></td><td>Soi bản đã xuất: âm lượng, chỗ mất tiếng, cảnh lặp, giật hình; mở bảng ảnh cả phim. Không sửa gì trong video.</td></tr>
     <tr><td><span class="nut">■ Dừng</span></td><td>Dừng việc đang chạy. Bấm lại nút đó thì máy làm tiếp phần còn thiếu.</td></tr>
     <tr><td><span class="nut">✎ CHỈNH SỬA</span></td><td>Sửa cảnh và lời đọc bằng ô và nút, xem trước, hoàn tác.</td></tr>
     <tr><td><span class="nut">📖 Sổ tay</span></td><td>Mở trang này.</td></tr>
@@ -266,9 +276,9 @@
     <tr><td>tâm ngang/dọc phải trong 0..1</td><td>Tâm từ 0 (mép trái/trên) đến 1 (mép phải/dưới).</td></tr>
     <tr><td>Chưa có du-an.xlsx trong …</td><td>Chọn đúng thư mục dự án, hoặc bấm 1. Tạo dự án mới.</td></tr>
     <tr><td>Chưa tính giây</td><td>Bấm 7. Soi cảnh (hoặc LÀM HẾT), máy tự tính giây.</td></tr>
-    <tr><td>Thiếu cảnh đã dựng → bấm Dựng cảnh trước</td><td>Bấm 10. Dựng cảnh (hoặc LÀM HẾT).</td></tr>
-    <tr><td>Chưa trộn tiếng → bấm Xuất ra Desktop</td><td>Bấm 11. Xuất ra Desktop (hoặc LÀM HẾT).</td></tr>
-    <tr><td>Không có cảnh … (xem cột Mã trong trang Cảnh)</td><td>Mã gõ trong ô nút 9/10 không có trong Excel. Gõ đúng mã.</td></tr>
+    <tr><td>Thiếu cảnh đã dựng → bấm Dựng cảnh trước</td><td>Bấm 11. Dựng cảnh (hoặc LÀM HẾT).</td></tr>
+    <tr><td>Chưa trộn tiếng → bấm Xuất ra Desktop</td><td>Bấm 12. Xuất ra Desktop (hoặc LÀM HẾT).</td></tr>
+    <tr><td>Không có cảnh … (xem cột Mã trong trang Cảnh)</td><td>Mã gõ trong ô nút 10/11 không có trong Excel. Gõ đúng mã.</td></tr>
     <tr><td>Xem khung: gõ cảnh:giây, ví dụ v1:2.5</td><td>Gõ đúng dạng <code>v1:2.5</code>.</td></tr>
     <tr><td>không đọc được khung nào (thiếu clip, thẻ mở/kết hoặc sai đường dẫn trong trang Chung)</td><td>Kiểm tên clip và các đường dẫn ở trang Chung.</td></tr>
     <tr><td>CHƯA ĐỌC GIỌNG / còn chữ số / chữ viết tắt / ký hiệu / vế dài</td><td>Lời đọc còn chỗ máy dễ đọc sai. Sửa câu đó ở trang <b>Lời đọc</b> (ví dụ <code>15/15</code> thành “mười lăm trên mười lăm”), hoặc tạo file <code>cach-doc.txt</code> trong thư mục dự án, mỗi dòng một từ: <code>OCOP = ô cốp</code>. Số, ngày, phần trăm và chữ viết tắt quen thuộc thì máy tự đổi.</td></tr>
@@ -277,15 +287,17 @@
     <tr><td>chữ quá dài, không vừa khung</td><td>Thẻ 3D đã tự thu nhỏ chữ mà vẫn không vừa. Viết ngắn lại.</td></tr>
     <tr><td>Gõ số câu, ví dụ 3 5</td><td>Ô <b>đọc lại câu</b> chỉ nhận số câu, cách nhau bằng khoảng trắng.</td></tr>
     <tr><td>Không có câu … trong trang Lời đọc</td><td>Số câu gõ trong ô không có trong trang Lời đọc. Gõ đúng số.</td></tr>
-    <tr><td>chưa có banner / chưa có thẻ …</td><td>Bấm 8. Vẽ thẻ và chữ (hoặc LÀM HẾT).</td></tr>
-    <tr><td>LỖI Giật hình (khi Kiểm video)</td><td>Thường do cảnh làm chậm (Tốc độ dưới 1). Xem giây máy báo, đặt Tốc độ = 1 cho cảnh đó rồi bấm LÀM HẾT.</td></tr>
+    <tr><td>chưa có banner / chưa có thẻ …</td><td>Bấm 9. Vẽ thẻ và chữ (hoặc LÀM HẾT).</td></tr>
+    <tr><td>LỖI Giật hình (khi Kiểm video)</td><td>Cảnh làm chậm (Tốc độ dưới 1) dựng trước ngày 30/12/2026 bị lặp khung. Xem giây máy báo, gõ mã cảnh đó vào ô nút 11 rồi bấm để dựng lại, sau đó bấm LÀM HẾT. Vẫn còn giật thì đặt Tốc độ = 1.</td></tr>
     <tr><td>Chung: không thấy Logo / Thẻ mở / Chữ thẻ mở / Thẻ kết / Nhạc nền</td><td>Ô đó ở trang <b>Chung</b> trỏ tới file không có. Khi bấm <b>1. Tạo dự án mới</b>, máy tự điền đường dẫn tới logo, thẻ mở/kết, nhạc của dự án gần nhất cùng thư mục (không chép file). Dự án đầu tiên hoặc dự án trước đã bị xóa: dán đường dẫn đầy đủ, ví dụ <code>D:\GitHub\att-news\kenh\du-an\tri-an-thuong-binh-vingroup\dh\kl\mo-laser2</code>, hoặc chép thư mục <code>dh</code> của dự án cũ sang.</td></tr>
     <tr><td>Gõ cảnh:giây vào ô bên phải, ví dụ v1:2.5</td><td>Nút Xem khung cần biết cảnh nào, giây thứ mấy: gõ như <code>v1:2.5</code> vào ô cạnh nút rồi bấm lại.</td></tr>
     <tr><td>File du-an.xlsx đang mở trong Excel/WPS -> lưu và đóng file đó rồi bấm Lưu lại</td><td>Cửa sổ Chỉnh sửa và Excel không ghi cùng lúc được. Lưu, đóng file trong Excel/WPS, rồi bấm Lưu lại.</td></tr>
     <tr><td>phải là số / phải là số nguyên</td><td>Ô đó chỉ nhận số (ví dụ 1.5 hoặc 1,5). Sửa ô có ⚠ rồi bấm Lưu.</td></tr>
     <tr><td>Câu: gõ số câu, nhiều câu ngăn bằng dấu ;</td><td>Ô Câu chỉ nhận số câu, ví dụ <code>3</code> hoặc <code>7;8</code>.</td></tr>
     <tr><td>Chọn cảnh cần xem trước</td><td>Bấm vào một cảnh ở danh sách rồi bấm Xem trước.</td></tr>
-    <tr><td>ffmpeg dừng giữa chừng</td><td>Bấm lại 10. Dựng cảnh. Lặp lại nhiều lần thì xem ổ đĩa còn trống không.</td></tr>
+    <tr><td>Bản nháp cũ đang mở trong trình xem video</td><td>Đóng cửa sổ đang chiếu bản nháp rồi bấm lại 8. Bản nháp.</td></tr>
+    <tr><td>Bản nháp chưa làm được cảnh …</td><td>Clip của cảnh đó hỏng hoặc giây Vào vượt quá độ dài clip. Mở cảnh đó trong ✎ CHỈNH SỬA để đổi clip hoặc giây Vào.</td></tr>
+    <tr><td>ffmpeg dừng giữa chừng</td><td>Bấm lại 11. Dựng cảnh. Lặp lại nhiều lần thì xem ổ đĩa còn trống không.</td></tr>
     <tr><td>thiếu font … (chữ khóa sẽ sai dấu tiếng Việt)</td><td>Bộ font tiếng Việt của dự án thiếu. Xóa file <code>dh\font-face.css</code> của dự án để máy dùng bộ font chung.</td></tr>
     <tr><td>Font trỏ tới file không có</td><td>File font bị xóa hoặc di chuyển. Lấy lại repo (thư mục <code>fonts</code>) hoặc xóa <code>dh\font-face.css</code>.</td></tr>
     <tr><td>công cụ … dừng giữa chừng</td><td>Một công cụ bên trong (ffmpeg, giọng đọc…) báo lỗi. Đọc vài dòng ngay phía trên. Thường do máy hết dung lượng ổ đĩa hoặc file đang mở ở chương trình khác.</td></tr>

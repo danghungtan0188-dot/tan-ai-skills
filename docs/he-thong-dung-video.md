@@ -13,9 +13,9 @@ Luật chung: [rules/video.md](../rules/video.md).
 3. KẾ HOẠCH     Lời đọc đã chuẩn hóa · bảng câu ↔ cảnh · 3 khung mẫu · giờ dự kiến
    ◆ DUYỆT 1: kế hoạch            chưa duyệt → máy không cho dựng
    ◆ DUYỆT 1b: gói mẫu            giọng, tiêu đề, thẻ, banner, bảng cảnh; chưa duyệt → máy không cho dựng
-4. THỰC HIỆN    Giọng đạt → soi cảnh đạt → dựng → ghép → bản nháp
+4. THỰC HIỆN    Giọng đạt → soi cảnh đạt → bản nháp từ clip thô (`khuon.py nhap`)
    ◆ DUYỆT 2: bản nháp            người duyệt xem cả phim, góp ý một lượt
-   Sửa đúng chỗ được góp → bản cuối
+   Đổi cảnh được góp → dựng một lần → ghép → bản cuối
 5. ĐẦU RA       Đo trên file cuối · chấm từng cảnh · ghi chỗ chưa kiểm được
    ◆ DUYỆT 3: thẩm định           Đạt → dùng · Chưa đạt → về đúng khâu gây lỗi · Loại bỏ → xem lại đề bài
 6. RÚT KINH NGHIỆM (cả ba trường hợp) → test, luật, phiếu mẫu cho lần sau
@@ -29,7 +29,7 @@ Luật chung: [rules/video.md](../rules/video.md).
 | ◆ 1 | ghi `duyet` bằng nguyên văn lời người duyệt | `phieu_chot.py kiem` báo ĐƯỢC DỰNG |
 | ◆ 1b | `phieu_chot.py mau` (giọng, tiêu đề, thẻ, banner, bảng cảnh), gửi, rồi `duyet-mau "<nguyên văn>"` | Người duyệt đã nghe và xem mẫu; đổi giọng hay mẫu thì duyệt lại |
 | 4 | `khuon.py giong`, nghe chép lại, rồi `tat-ca` | Mọi câu khớp lời; dựng một lần, ghép một lần |
-| ◆ 2 | `phieu_chot.py nhap <dự án> <video>` | Người duyệt đã xem, góp ý ghi vào `ban_nhap` |
+| ◆ 2 | `khuon.py nhap <dự án>` **trước khi dựng** (clip thô + giọng); dự án không dùng khuôn: `phieu_chot.py nhap <dự án> <video>` | Người duyệt đã xem, góp ý ghi vào `ban_nhap` |
 | 5 | `phieu_chot.py do <dự án> <video>`, chấm tay, `giao` | Báo ĐƯỢC GIAO |
 | 5 | `phieu_chot.py tham-dinh <dự án> <báo cáo.json>` do `video-reviewer` làm | Người kiểm riêng cho đạt, điểm ≥ 9, đúng file đó |
 | Giao | `phieu_chot.py xuat <dự án>` | File ra khớp bản đã chấm, có biên bản; tự ghi `so-theo-doi.csv` |
@@ -103,7 +103,7 @@ không có gì sót thì ghi `[]`, bỏ trống thì máy không cho giao.
 
 ## 5. Giới hạn đang biết
 
-- Bản nháp hiện lấy từ bản đã dựng rồi thu nhỏ, nên góp ý đổi cảnh vẫn phải dựng lại cảnh đó. Muốn rẻ hơn cần bản nháp ghép thẳng từ clip thô (chưa làm).
+- Bản nháp ghép thẳng từ clip thô (`khuon.py nhap`) không có màu, chữ chạy, thẻ, nhạc: chỉ duyệt được cảnh và nhịp. Dự án không dùng khuôn Excel vẫn phải dựng rồi mới có nháp.
 - Máy không biết cảnh đẹp hay đúng ý; các mục **Mắt / tai** phụ thuộc người dựng làm thật.
 - Dò rung có thể báo nhầm trên flycam: xem khúc đó rồi hỏi người duyệt.
 - Người dùng tự bấm nút trong cửa sổ thì máy chỉ nhắc, không chặn.

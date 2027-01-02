@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from . import bang
+from . import bang, noi_khung
 
 cv2.setNumThreads(1)
 W, H = 1920, 1080
@@ -155,18 +155,45 @@ def loc(clip, extra=""):
     return f + ("," + extra if extra else "")
 
 
+_fps = {}
+
+
+def fps_goc(clip) -> float:
+    f = DA.clip(clip)
+    if f not in _fps:
+        o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate",
+                            "-of", "default=nw=1:nk=1", f], capture_output=True, text=True).stdout.strip()
+        a, _, b = (o.splitlines() or ["0"])[0].partition("/")
+        _fps[f] = float(a or 0) / float(b or 1) if float(b or 1) else 0.0
+    return _fps[f]
+
+
 def doc_clip(clip, vao, toc, n, extra=""):
-    """n khung tu clip, toc do toc (0.6 = cham 0.6x), da chinh mau"""
+    """n khung tu clip, toc do toc (0.6 = cham 0.6x), da chinh mau. Lam cham thieu khung thi them khung moi (noi_khung)."""
+    fg = fps_goc(clip) if toc < 1 else 0
+    if fg and noi_khung.can_noi(fg, toc, DA.FPS):
+        k = math.ceil(n * fg * toc / DA.FPS) + 2
+        nguon = _khung_clip(clip, vao, f"fps={fg:.5f}", k, extra)
+        try:
+            yield from noi_khung.noi(nguon, fg, toc, DA.FPS, n)
+        finally:
+            nguon.close()  # dung som thi van tat ffmpeg ngay
+        return
+    yield from _khung_clip(clip, vao, f"setpts=(PTS-STARTPTS)/{toc},fps={DA.FPS},tpad=stop_mode=clone:stop_duration=30", n, extra)
+
+
+def _khung_clip(clip, vao, nhip, n, extra=""):
     cmd = ["ffmpeg", "-v", "error", "-threads", "2", "-ss", f"{vao:.3f}", "-i", DA.clip(clip), "-an",
-           "-vf", f"setpts=(PTS-STARTPTS)/{toc},fps={DA.FPS},tpad=stop_mode=clone:stop_duration=30,"
-                  f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{loc(clip, extra)}",
+           "-vf", f"{nhip},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},{loc(clip, extra)}",
            "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "bgr24", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=THAP)  # dong som -> ffmpeg keu "broken pipe", vo hai
-    for _ in range(n):
-        b = p.stdout.read(W * H * 3)
-        if len(b) < W * H * 3: break
-        yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
-    p.stdout.close(); p.wait()
+    try:
+        for _ in range(n):
+            b = p.stdout.read(W * H * 3)
+            if len(b) < W * H * 3: break
+            yield np.frombuffer(b, np.uint8).reshape(H, W, 3)
+    finally:
+        p.stdout.close(); p.wait()
 
 
 def doc_anh(clip, t):
@@ -184,16 +211,19 @@ def zoom(img, z, cx, cy):
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
 
-def nguon_canh(m, n):
-    """khung goc (uint8) cho muc v/h: noi cac canh, chia deu thoi luong, zoom muot"""
-    cs = m["canh"]
+def chia_khung(cs, n, fps):
+    """So khung cua tung canh nho trong mot muc dai n khung."""
     # canh co "ra" (phan tu thu 8): so khung co dinh = (ra - vao) / toc; cac canh con lai chia deu phan con lai
-    co_dinh = {i: max(1, round((c[7] - c[1]) / c[2] * DA.FPS)) for i, c in enumerate(cs) if c[0] not in ("anh", "the") and len(c) > 7}
+    co_dinh = {i: max(1, round((c[7] - c[1]) / c[2] * fps)) for i, c in enumerate(cs) if c[0] not in ("anh", "the") and len(c) > 7}
     con = n - sum(co_dinh.values()); tu_do = [i for i in range(len(cs)) if i not in co_dinh]; k = max(1, len(tu_do))
     if con < 0 or (con > 0 and not tu_do):  # khong du cho: quay ve chia deu
         co_dinh = {}; con = n; tu_do = list(range(len(cs))); k = len(cs)
-    per = [co_dinh[i] if i in co_dinh else con // k + (1 if tu_do.index(i) < con % k else 0) for i in range(len(cs))]
-    for c, nn in zip(cs, per):
+    return [co_dinh[i] if i in co_dinh else con // k + (1 if tu_do.index(i) < con % k else 0) for i in range(len(cs))]
+
+
+def nguon_canh(m, n):
+    """khung goc (uint8) cho muc v/h: noi cac canh, chia deu thoi luong, zoom muot"""
+    for c, nn in zip(m["canh"], chia_khung(m["canh"], n, DA.FPS)):
         if c[0] == "the":  # ("the", tep.mov, clip nen, vao): the do hoa tren nen mo, chen giua cac canh
             the = doc_mov(DA.duong(c[1]), nn)
             for i, g in enumerate(doc_clip(c[2], c[3], 1.0, nn)):

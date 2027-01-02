@@ -97,7 +97,7 @@ class TestSoTay(unittest.TestCase):
 
     def test_moi_loi_khi_chay_co_cach_sua(self):
         cau = []
-        for f in ("khuon.py", "khuon_dung/tieng.py", "khuon_dung/hinh.py", "khuon_dung/do_hoa.py", "khuon_dung/sua.py",
+        for f in ("khuon.py", "khuon_dung/tieng.py", "khuon_dung/hinh.py", "khuon_dung/do_hoa.py", "khuon_dung/sua.py", "khuon_dung/nhap.py",
                   "menu_khuon.py"):
             cau += self._cau_loi(f, r'raise (?:ValueError|RuntimeError)\(f?"([^"]+)"')
         cau += ["Chưa có du-an.xlsx", "Chưa tính giây", "dừng giữa chừng", "Font trỏ tới file không có"]
@@ -187,6 +187,15 @@ class TestBamNutThat(unittest.TestCase):
         self.m.bam(viec, cho=True)
         self.m._doc_q()
         return self.m.log.get("1.0", "end")
+
+    def test_nut_cuoi_khong_bi_cat(self):
+        """30/12/2026: them nut thu 13 thi Kiem video roi ra ngoai mep duoi cua so."""
+        self.m.tom.config(text="Còn việc: 7. Soi cảnh — 2 chỗ cần xem, bấm để sửa")  # dong dai, xuong 2 hang
+        self.root.update_idletasks()
+        cao = int(self.root.geometry().split("x")[1].split("+")[0]) if self.root.winfo_viewable() else self.root.minsize()[1]
+        ty = max(1.0, self.root.winfo_fpixels("1i") / 96)
+        cao = max(cao, min(int(740 * ty), self.root.winfo_screenheight() - int(70 * ty)))
+        self.assertLessEqual(self.root.winfo_reqheight(), cao)
 
     def test_tao_roi_kiem(self):
         log = self._bam("tao")

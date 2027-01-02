@@ -14,7 +14,7 @@ File `ATT-NEWS.bat` nằm ở thư mục gốc repo. Bấm đúp vào nó, cửa
 3. Video mới: **2. Mở Excel** → điền → **3. Kiểm Excel** (đến khi ĐẠT) → **▶ LÀM HẾT**.
 4. **Sửa video: sửa Excel → lưu → ▶ LÀM HẾT.** Máy tự nhận phần đã sửa (`khuon_dung/doi.py`): câu lời đọc đổi chữ/giọng
    → đọc lại đúng câu đó; dòng cảnh đổi → dựng lại đúng cảnh đó; chữ khóa/banner/bộ chữ đổi → vẽ lại đúng hình đó.
-   Thay file clip mà **giữ nguyên tên** thì máy không nhận ra: gõ mã cảnh vào ô cạnh **8. Dựng cảnh** rồi bấm.
+   Thay file clip mà **giữ nguyên tên** thì máy không nhận ra: gõ mã cảnh vào ô cạnh **11. Dựng cảnh** rồi bấm.
    **Không muốn mở Excel:** bấm **✎ CHỈNH SỬA** (`menu_sua.py` + `khuon_dung/sua.py`). Chọn cảnh, sửa ô ở 4 thẻ
    Hình/Chữ/Banner tên/Hiệu ứng hoặc bấm nút sửa nhanh (zoom, tốc độ, mờ vào ra, ảnh tĩnh, chống rung, tắt phụ đề);
    thêm/nhân đôi/xóa/đưa lên xuống cảnh, thêm clip nối; thẻ Lời đọc sửa từng câu. **💾 Lưu** chỉ ghi giá trị ô (giữ màu,
@@ -49,13 +49,14 @@ python khuon.py khung   ..\..\..\kenh\du-an\<ten> v1:2.5   # xem trước 1 khun
 python khuon.py dung    ..\..\..\kenh\du-an\<ten>      # dựng cảnh chưa có (thêm --lai để dựng lại hết)
 python khuon.py tron    ..\..\..\kenh\du-an\<ten>      # trộn tiếng -14 LUFS
 python khuon.py ghep    ..\..\..\kenh\du-an\<ten>      # ra/<File ra>.mp4
+python khuon.py nhap    ..\..\..\kenh\du-an\<ten>      # bản nháp từ clip thô: xem và đổi cảnh TRƯỚC khi dựng
 python khuon.py tat-ca  ..\..\..\kenh\du-an\<ten>      # chạy hết các bước trên
 ```
 
 Thêm `--xem` vào lệnh nào cũng được: in ra sẽ làm gì mà không ghi, không render. Sửa một cảnh thì chạy
 `dung <du_an> v3 --lai`, rồi `tron` (nếu đổi lời hoặc giây) và `ghep`.
 
-Bước `dung` (và nút 8. Dựng cảnh) tự soi cảnh trước (`khuon.py soi <dự án>`): còn cảnh lặp, rung hoặc hết clip thì
+Bước `dung` (và nút 11. Dựng cảnh) tự soi cảnh trước (`khuon.py soi <dự án>`): còn cảnh lặp, rung hoặc hết clip thì
 **không dựng**. Cách làm kỹ từng khâu: [quy-trinh-ky-tung-khau.md](quy-trinh-ky-tung-khau.md).
 
 ## Trang Chung
@@ -106,8 +107,12 @@ Mỗi câu một dòng. Phụ đề hiện **đúng chữ này**; giọng đọc
 | 5. Đọc hết lời (ô: đọc lại câu) | `khuon.py giong [3 5]` | `media/giong/` |
 | 6. Nghe lại giọng | `khuon.py nghe-lai [3 5]` | `thu/nghe-lai.json` |
 | 7. Soi cảnh (cửa sổ Sửa / Giữ cảnh này) | `khuon.py soi [--cho-qua MA:CLIP]` | `soi.json`, `thu/soi-canh.jpg` |
-| 11. Xuất ra Desktop | `khuon.py xuat` (= tron + ghep) | mp4 |
-| 12. Kiểm video | `khuon.py kiem-video [--ra file.mp4]` | `thu/bang-video.jpg`, `thu/kiem-video.json` |
+| 8. Bản nháp | `khuon.py nhap` | `ra/nhap.mp4` (640x360, clip thô + giọng, chưa cần phiếu duyệt) |
+| 12. Xuất ra Desktop | `khuon.py xuat` (= tron + ghep) | mp4 |
+| 13. Kiểm video | `khuon.py kiem-video [--ra file.mp4]` | `thu/bang-video.jpg`, `thu/kiem-video.json` |
+
+**Làm chậm (Tốc độ < 1):** clip không đủ khung thì `khuon_dung/noi_khung.py` vẽ thêm khung ở giữa, không lặp khung cũ. Đo
+30/12/2026 trên 5 giây clip 24 hình/giây ở tốc độ 0,7: cách cũ 39 khung lặp, cách mới 0; dựng lâu hơn (13 giây thay vì 2,4).
 
 Không còn nút Tính giây: Excel hoặc giọng mới hơn `lich.json` thì các lệnh sau tự tính lại.
 Đo trên dự án tập dượt (38 s): thẻ 3D 10,4 s vẽ 78 s, dựng 2 cảnh 51 s, xuất 13 s, kiểm video 10 s.

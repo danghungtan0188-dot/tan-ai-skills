@@ -30,15 +30,16 @@ VIEC = [
     ("giong", "5. Đọc hết lời", "Đọc câu chưa có giọng hoặc vừa sửa chữ"),
     ("nghe-lai", "6. Nghe lại giọng", "Máy nghe từng câu, chỉ ra câu đọc sai"),
     ("soi", "7. Soi cảnh", "Tìm cảnh lặp, rung, hết clip; sửa hoặc giữ"),
-    ("do-hoa", "8. Vẽ thẻ và chữ", "Thẻ 3D, chữ khóa, banner tên, bộ chữ"),
-    ("khung", "9. Xem 1 khung", "Xem ảnh một giây bất kỳ"),
-    ("dung", "10. Dựng cảnh", "Dựng cảnh chưa có hoặc đã sửa"),
-    ("xuat", "11. Xuất ra Desktop", "Trộn tiếng, nhạc rồi ghép thành video"),
-    ("kiem-video", "12. Kiểm video", "Soi bản đã xuất: âm lượng, lặp, giật, mất tiếng"),
+    ("nhap", "8. Bản nháp", "Ghép nhanh clip thô + giọng để đổi cảnh trước"),
+    ("do-hoa", "9. Vẽ thẻ và chữ", "Thẻ 3D, chữ khóa, banner tên, bộ chữ"),
+    ("khung", "10. Xem 1 khung", "Xem ảnh một giây bất kỳ"),
+    ("dung", "11. Dựng cảnh", "Dựng cảnh chưa có hoặc đã sửa"),
+    ("xuat", "12. Xuất ra Desktop", "Trộn tiếng, nhạc rồi ghép thành video"),
+    ("kiem-video", "13. Kiểm video", "Soi bản đã xuất: âm lượng, lặp, giật, mất tiếng"),
     ("tat-ca", "▶  Làm hết", "Chạy từ Đọc giọng đến Xuất, tự làm lại đúng phần đã sửa"),
 ]
 NHOM_NUT = [("①  CHUẨN BỊ", "điền nội dung", DO, ("tao", "excel", "kiem")),
-            ("②  NGHE VÀ XEM THỬ", "nhanh, chưa dựng video", CAM, ("nghe-thu", "giong", "nghe-lai", "soi", "do-hoa", "khung")),
+            ("②  NGHE VÀ XEM THỬ", "nhanh, chưa dựng video", CAM, ("nghe-thu", "giong", "nghe-lai", "soi", "nhap", "do-hoa", "khung")),
             ("③  DỰNG VÀ XUẤT", "lâu hơn, máy tự chạy", XANH_LA, ("dung", "xuat", "kiem-video"))]
 O_NHAP = {"giong": "đọc lại câu", "khung": "cảnh:giây", "dung": "chỉ cảnh"}  # nut co o go them (nhan canh o)
 THE_3D = DAY.parents[1] / "motion-graphics-tan" / "scripts" / "the_3d.py"
@@ -94,6 +95,8 @@ def trang_thai(du_an: Path) -> dict[str, tuple[bool | None, str]]:
         cu = json.loads((du_an / soi_lich.TEN).read_text(encoding="utf-8")) if (du_an / soi_lich.TEN).exists() else {}
         moi = "loi_ma" in cu and cu.get("dau_van") == soi_lich.dau_van(L)
         tt["soi"] = (False, f"{len(doc_soi(du_an))} chỗ cần xem, bấm để sửa" if moi else "cảnh vừa đổi, cần soi" if cu else "chưa soi")
+    nhap = du_an / "ra" / "nhap.mp4"  # khong bat buoc: chi nhac, khong giu nut Lam het lai
+    tt["nhap"] = (True, "đã có, khớp bản đang sửa") if _moi(nhap, lich) else (None, "cảnh đã đổi, nên làm lại" if nhap.exists() else "nên xem trước khi dựng")
     try:
         from khuon_dung import do_hoa, hinh
         da = hinh.nap(du_an)
@@ -227,7 +230,7 @@ class Menu:
         self.tk, self.root = tk, root
         root.title("ATT NEWS – Dựng video từ Excel")
         ty = max(1.0, root.winfo_fpixels("1i") / 96)  # man hinh 125% -> cua so to theo, chu net
-        rong, cao = int(1260 * ty), int(720 * ty)
+        rong, cao = int(1260 * ty), int(740 * ty)
         cao = min(cao, root.winfo_screenheight() - int(70 * ty))  # chua cho thanh tac vu
         root.geometry(f"{rong}x{cao}+{int(20 * ty)}+{int(8 * ty)}")
         root.minsize(int(1100 * ty), min(int(620 * ty), cao))
@@ -256,7 +259,7 @@ class Menu:
         st.configure("Nhom.TLabel", background="white", foreground=XANH_DAM, font=(F, 11, "bold"))
         st.configure("Mo.TLabel", background="white", foreground=XAM, font=(F, 9))
         st.configure("The.TCheckbutton", background="white")
-        st.configure("TButton", padding=(10, 5))
+        st.configure("TButton", padding=(10, 2))  # 13 nut: thap hon mot chut de nut cuoi khong bi cat
         st.configure("Tiep.TButton", background="#FFE9C7", foreground="#7A3E00", font=(F, 10, "bold"))
         st.map("Tiep.TButton", background=[("active", "#FFD99A")])
 
@@ -315,7 +318,7 @@ class Menu:
         for tieu_de, phu, mau, ma_s in NHOM_NUT:
             vo = tk.Frame(trai, bg=mau)  # vach mau ben trai: moi nhom mot mau
             vo.pack(fill="x", pady=(0, 6))
-            k = ttk.Frame(vo, style="The.TFrame", padding=(10, 4))
+            k = ttk.Frame(vo, style="The.TFrame", padding=(10, 2))  # 13 nut vua man hinh cao 768 (CI, laptop nho)
             k.pack(fill="x", padx=(5, 0))
             k.columnconfigure(0, minsize=int(158 * ty))  # nut to dam khong day lech cot
             hd = ttk.Frame(k, style="The.TFrame")
@@ -326,7 +329,7 @@ class Menu:
             for ma in ma_s:
                 nhan, gt = ten[ma]
                 bt = ttk.Button(k, text=nhan, width=19, command=lambda m=ma: self.bam(m))
-                bt.grid(row=r, column=0, sticky="we", pady=1)
+                bt.grid(row=r, column=0, sticky="we")
                 self.nut.append(bt)
                 self.nut_ma[ma] = bt
                 d = tk.Label(k, text="•", fg=XAM, bg="white", font=(F, 12, "bold"), width=2)
@@ -542,6 +545,8 @@ class Menu:
                             self.mo_soi()
                         elif viec == "kiem-video":
                             self.mo_tep(Path(du_an) / "thu" / "bang-video.jpg")
+                        elif viec == "nhap" and rc == 0:
+                            self.mo_tep(Path(du_an) / "ra" / "nhap.mp4")
                         elif viec == "nghe-thu" and rc == 0:
                             self.mo_tep(Path(du_an) / "thu" / "nghe-thu.wav")
                     if rc == 0 and not self.xem.get():

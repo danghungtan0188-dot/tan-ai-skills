@@ -15,7 +15,7 @@ soi kỹ cảnh lặp, rung... rồi mới dựng, và nghiêm túc thực hiệ
 | 4. Giọng | Đọc từng câu, nghe chép lại (whisper) so kịch bản; câu nào sai sửa câu đó. Nghe lại trên bản trộn nhạc | Mọi câu khớp lời |
 | 5. **Soi cảnh** | `khuon.py soi <dự án>`: lặp, rung, hết clip. Rồi **mở `thu/soi-canh.jpg` xem mắt từng khúc**: mặt bị cắt, người phía sau làm điều kỳ, phụ đề cũ, cảnh xấu | Máy ra `SOI: ĐẠT` và đã xem bảng ảnh |
 | 6. Xem khung | `khuon.py khung` mỗi cảnh một khung: chữ không che mặt, không đè nhau, giữ khung gốc | Đã xem hết khung |
-| 7. Duyệt nháp | `phieu_chot.py nhap`: người dùng xem cả phim bản nháp, gom góp ý **một lượt** | Người dùng đồng ý |
+| 7. Duyệt nháp | `khuon.py nhap` (ghép thẳng clip thô, trước khi dựng; dự án không dùng khuôn: `phieu_chot.py nhap`): người dùng xem cả phim bản nháp, gom góp ý **một lượt** | Người dùng đồng ý |
 | 8. Dựng, ghép | Dựng một lần, ghép một lần | Giải mã trọn, không lỗi |
 | 9. Kiểm bản thật | Lặp, rung, đứng hình, tiếng lạ trên file đã ghép, **trước** khi gửi | Có số đo từng mục |
 

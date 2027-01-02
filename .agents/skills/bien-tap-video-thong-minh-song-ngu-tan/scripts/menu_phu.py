@@ -105,7 +105,7 @@ class CuaSoSoi:
             self.ds.window_create("end", window=h)
             self.ds.insert("end", "\n\n")
         if not loi:
-            self.ds.insert("end", "Không thấy cảnh lặp, rung hay clip hết sớm.\n\nBấm 8. Vẽ thẻ và chữ để làm tiếp, hoặc LÀM HẾT.", "cach")
+            self.ds.insert("end", "Không thấy cảnh lặp, rung hay clip hết sớm.\n\nBấm 9. Vẽ thẻ và chữ để làm tiếp, hoặc LÀM HẾT.", "cach")
         self.ds.configure(state="disabled")
 
     def giu(self, ma: str):
