@@ -10,6 +10,17 @@
   `python skills/bien-tap-video-thong-minh-song-ngu-tan/scripts/kiem_lap_canh.py <video> --bo 0:<hết intro đài>`.
   Còn dòng `LAP` → **chưa được giao**, kể cả khi mọi kiểm khác đã PASS.
 
+## 0b. CẢNH ĐÃ DUYỆT LÀ KHÓA, LÀM MỘT LẦN CHO ĐÚNG
+
+Người dùng (02/01/2027): *"làm là phải hỏi tôi"*, *"tránh sửa đi sửa lại nhiều lần"*. Mọi video, kể cả khi bị giục nhanh:
+
+1. Có phiếu `chot.json` (`phieu_chot.py nhan`) và người dùng duyệt **trước** khi dựng.
+2. Chữ, hiệu ứng, banner còn phân vân: gửi **2–4 kiểu trên khung hình thật** trong một lượt, chọn xong mới làm cả phim.
+3. Người dùng duyệt bản nháp thì `duyet-nhap`. Sau đó **chỉ đổi đúng cảnh họ nói**; cảnh khác phải gửi ảnh cũ/mới và chờ gật (`doi-canh`).
+4. Trước khi giao: `so_ban_duyet.py` không còn khúc khác. Giao chỉ bằng `phieu_chot.py xuat`.
+
+Chi tiết: `skills/bien-tap-video-thong-minh-song-ngu-tan/references/quy-trinh-lam-mot-lan.md`.
+
 ## 1. Chuẩn đầu ra mặc định
 
 Trừ khi người dùng yêu cầu khác:

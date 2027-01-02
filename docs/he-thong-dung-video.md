@@ -27,9 +27,10 @@ Luật chung: [rules/video.md](../rules/video.md).
 | 3 | `khuon.py kiem`, `lich`, `soi`, `khung` | Mỗi câu có cảnh đúng ý; `SOI: ĐẠT`; đã mở bảng ảnh xem mắt |
 | 3 | `phieu_chot.py bai-hoc <dự án> <số> "<cách tránh>"` | Mỗi lỗi cũ liên quan đều có cách tránh cho video này |
 | ◆ 1 | ghi `duyet` bằng nguyên văn lời người duyệt | `phieu_chot.py kiem` báo ĐƯỢC DỰNG |
-| ◆ 1b | `phieu_chot.py mau` (giọng, tiêu đề, thẻ, banner, bảng cảnh), gửi, rồi `duyet-mau "<nguyên văn>"` | Người duyệt đã nghe và xem mẫu; đổi giọng hay mẫu thì duyệt lại |
+| ◆ 1b | `phieu_chot.py mau` (giọng, tiêu đề, thẻ, banner, hiệu ứng 2–4 kiểu, bảng cảnh), gửi, rồi `duyet-mau "<nguyên văn>"` | Người duyệt đã nghe và xem mẫu; đổi giọng hay mẫu thì duyệt lại |
 | 4 | `khuon.py giong`, nghe chép lại, rồi `tat-ca` | Mọi câu khớp lời; dựng một lần, ghép một lần |
 | ◆ 2 | `khuon.py nhap <dự án>` **trước khi dựng** (clip thô + giọng); dự án không dùng khuôn: `phieu_chot.py nhap <dự án> <video>` | Người duyệt đã xem, góp ý ghi vào `ban_nhap` |
+| ◆ 2 | `phieu_chot.py duyet-nhap <dự án> "<nguyên văn>"` | Khóa bảng cảnh; đổi cảnh nào cần `doi-canh <dự án> <cảnh> "<nguyên văn>"` |
 | 5 | `phieu_chot.py do <dự án> <video>`, chấm tay, `giao` | Báo ĐƯỢC GIAO |
 | 5 | `phieu_chot.py tham-dinh <dự án> <báo cáo.json>` do `video-reviewer` làm | Người kiểm riêng cho đạt, điểm ≥ 9, đúng file đó |
 | Giao | `phieu_chot.py xuat <dự án>` | File ra khớp bản đã chấm, có biên bản; tự ghi `so-theo-doi.csv` |
@@ -60,6 +61,7 @@ nghe thật rồi ghi mốc giây; chưa xem thì ghi `NOT RUN`, không được
 | Cảnh | Mỗi khúc dùng một lần: cùng clip cách ≥ 1 s, hình giống < 0,80 | `khuon.py soi` | Chặn |
 | Cảnh | Rung < 1,5 px ở khung rộng 320; clip đủ dài | `khuon.py soi` | Chặn |
 | Cảnh | Đúng ý câu, sáng rõ, không cắt mặt, nền không có việc lạ | bảng ảnh `thu/soi-canh.jpg` | Mắt |
+| Hình cuối | Không cảnh nào khác bản đã duyệt, trừ cảnh người duyệt cho đổi (giống ≥ 0,75, khác ≥ 1,5 s là báo) | `so_ban_duyet.py` | Chặn |
 | Hình cuối | Không lặp: giống ≥ 0,95 liên tục ≥ 1,5 s, cách ≥ 8 s là lặp | `kiem_lap_canh.py` | Đo |
 | Hình cuối | Không giật, không khung lặp hay rớt đều nhịp | `kiem_giat_hinh.py` | Đo |
 | Nhãn giọng AI | Giọng đọc AI thì mô tả bài đăng có dòng “Giọng đọc trong video được tạo bằng AI.”; thẻ kết tự có nhãn | `kiem_caption.py --giong-ai`, biên bản giao nhắc | Đo |
@@ -80,7 +82,7 @@ Bản phát sóng truyền hình dùng chuẩn riêng của đài (độ to −2
 3. **Không lặp cảnh.** Thiếu cảnh thì làm đồ họa hoặc hỏi, không lấp bằng cảnh không liên quan.
 4. **Tôn trọng tư liệu gốc:** phim để động, tốc độ thường; flycam giữ như gốc; clip có phụ đề cũ thì xóa phụ đề, giữ khung.
 5. **Không bịa** tên, chức danh, số liệu. Không dùng nhạc, hình không rõ giấy phép.
-6. **Góp ý chỗ nào sửa chỗ đó.** Thay cảnh thì không đọc lại giọng.
+6. **Góp ý chỗ nào sửa chỗ đó.** Cảnh đã duyệt là khóa: muốn đổi thì gửi ảnh cũ/mới và chờ gật. Thay cảnh thì không đọc lại giọng.
 7. **Sửa một chỗ 2 lần vẫn lỗi thì dừng:** nêu nguyên nhân, đưa lựa chọn, người duyệt quyết. Máy đếm bằng `phieu_chot.py sua`.
 8. **Dừng hỏi ngay** khi thiếu dữ liệu, vượt quyền được giao, hoặc kế hoạch đã duyệt không còn đúng.
 9. **Người dựng không tự chấm bản cuối.** Báo cáo kiểm riêng là bắt buộc. **Render lại là chấm lại.** Kết quả chấm gắn với đúng một file.
@@ -107,4 +109,5 @@ không có gì sót thì ghi `[]`, bỏ trống thì máy không cho giao.
 - Máy không biết cảnh đẹp hay đúng ý; các mục **Mắt / tai** phụ thuộc người dựng làm thật.
 - Dò rung có thể báo nhầm trên flycam: xem khúc đó rồi hỏi người duyệt.
 - Người dùng tự bấm nút trong cửa sổ thì máy chỉ nhắc, không chặn.
+- Hook đọc được lệnh trong `.sh/.ps1/.bat`, chưa đọc bên trong `.py`.
 - Cổng nằm trong `khuon.py` và `phieu_chot.py`. Tự chép file bằng lệnh khác thì chỉ hook của att-news bắt được, khi phiên mở tại thư mục att-news.

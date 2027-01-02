@@ -17,6 +17,7 @@ export const ketLaserSchema = coBan.extend({
   qrTrai: z.string().default(""), // ảnh QR trong public dir; trống = không hiện
   qrPhai: z.string().default(""),
   tieuDe: z.string().default(""), // "dong 1|dong 2" (xuong dong bang ky tu xuong dong): tieu de lon tia laser ve sau logo (dung lam intro); trong = outro thuong
+  caoLogo: z.number().default(0.3), // mep tren logo theo phan chieu cao khung (khi khong co tieu de); ha xuong ~0.1 de chua cho phia duoi
   coTieuDe: z.number().default(104), // co chu tieu de (px o 1080p); tieu de dai nhieu dong thi ha xuong ~70
   nen: z.enum(["navy", "xanh-la", "tuoi"]).default("navy"), // xanh-la: nen xanh la sang + chum sang cheo troi ngang (kieu ket dai truyen hinh); tuoi: xanh ngoc -> xanh bien, chu tieu de vang nang
 });
@@ -73,7 +74,7 @@ const ChumSang: React.FC<{ W: number; H: number; t: number }> = ({ W, H, t }) =>
   </svg>
 );
 
-export const KetLaser: React.FC<z.infer<typeof ketLaserSchema>> = ({ font, donVi, loiMoi, qrTrai, qrPhai, nen, tieuDe, coTieuDe }) => {
+export const KetLaser: React.FC<z.infer<typeof ketLaserSchema>> = ({ font, donVi, loiMoi, qrTrai, qrPhai, nen, tieuDe, coTieuDe, caoLogo }) => {
   const frame = useCurrentFrame();
   const { width: W, height: H, durationInFrames } = useVideoConfig();
   const t = frame / FPS;
@@ -86,7 +87,7 @@ export const KetLaser: React.FC<z.infer<typeof ketLaserSchema>> = ({ font, donVi
   // logo ATT NEWS vẽ lại bằng vector theo tỉ lệ file gốc 268×78 (ô ATT nền sáng + ô NEWS navy)
   const coTD = tieuDe.trim() !== "";
   const lw = (coTD ? 640 : 1000) * s, lh = lw * 78 / 268;
-  const lx = (W - lw) / 2, ly = H * (coTD ? 0.13 : 0.3);
+  const lx = (W - lw) / 2, ly = H * (coTD ? 0.13 : caoLogo);
   // tieu de lon: laser ve vien chu (1,25-2,35 s) roi chu hien trang
   const dongTD = coTD ? tieuDe.split(String.fromCharCode(10)) : [];
   const fsTD = coTieuDe * s, cachTD = coTieuDe * 1.19 * s, yTD = ly + lh + (50 + coTieuDe) * s;
