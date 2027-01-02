@@ -123,8 +123,9 @@ Kiểm trước khi đưa: chữ không che mặt, không nằm ở vùng nút b
 Bỏ qua bước này khi: video chỉ cắt ghép giữ nguyên hình (không thêm chữ/đồ hoạ), hoặc gợi ý nói "không cần duyệt".
 **Lỗi cũ phải tránh (dự án trong `kenh/du-an/`):** `nhan` in sẵn các lỗi của video trước. Ghi cách tránh **cụ thể cho video này** từng lỗi bằng
 `phieu_chot.py bai-hoc kenh/du-an/<ten> <số> "<cách tránh>"` và đưa vào kế hoạch cho người dùng xem. Thiếu một lỗi là máy không cho dựng.
-**Dự án trong `kenh/du-an/`:** gửi gói mẫu (`phieu_chot.py mau`: giọng 10–30 s, tiêu đề, thẻ, banner, bảng cảnh), chờ người dùng
+**Dự án trong `kenh/du-an/`:** gửi gói mẫu (`phieu_chot.py mau`: giọng 10–30 s, tiêu đề, thẻ, banner, hiệu ứng 2–4 kiểu, bảng cảnh), chờ người dùng
 nghe và xem, rồi `phieu_chot.py duyet-mau` bằng nguyên văn lời họ. Chưa có thì máy không cho dựng, kể cả khi bỏ qua bước này.
+Họ xem xong bản nháp: `phieu_chot.py duyet-nhap` bằng nguyên văn lời họ. Từ đó chỉ đổi cảnh họ gật (`doi-canh`).
 Gộp chung với cổng 1 trong **một lượt** được nếu chụp khung nhẹ (không render nặng) — đỡ phải dừng hai lần.
 
 ## 4. Dựng + kiểm tự động

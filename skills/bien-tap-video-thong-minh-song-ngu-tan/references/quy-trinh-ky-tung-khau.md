@@ -28,7 +28,7 @@ Từ nay máy chặn ngay trong lệnh, mở phiên ở thư mục nào cũng v�
 - **Cổng duyệt mẫu** (28/12/2026): `khuon.py dung | tron | ghep | tat-ca` cũng không chạy khi người dùng chưa duyệt gói mẫu.
   Video gia cố đê dựng xong cả phim mới đưa nghe giọng, phải đọc lại 24 câu và dựng lại 20 cảnh.
   1. Làm mẫu: giọng 10–30 s đọc từ **chính kịch bản này**; tiêu đề, thẻ, banner đặt trên **khung hình thật**; bảng cảnh đã chọn.
-  2. `phieu_chot.py mau <dự án> --giong … --tieu-de … --the … --banner … --bang-canh … --diem 9 --yeu "<chỗ yếu nhất>"`
+  2. `phieu_chot.py mau <dự án> --giong … --tieu-de … --the … --banner … --hieu-ung … --bang-canh … --diem 9 --yeu "<chỗ yếu nhất>"`
      (video không có tiêu đề, thẻ hay banner thì ghi `khong`), rồi gửi người dùng và **chờ**.
   3. `phieu_chot.py duyet-mau <dự án> "<nguyên văn lời họ>"`. Lời kiểu "giữ giọng đó" khi chưa nghe mẫu **không** tính là duyệt.
   4. Đổi giọng (cả trong Excel), kiểu chữ, banner, hoặc sửa file mẫu thì lời duyệt hết hiệu lực, phải gửi lại.

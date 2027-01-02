@@ -237,7 +237,7 @@ def cong_dung(du_an: Path, nguoi_bam=False, ra: Path | None = None) -> int:
     else:
         try:
             phieu = phieu_chot.doc_phieu(du_an)
-            loi = phieu_chot.kiem_phieu(phieu, du_an) + phieu_chot.kiem_so_lan_sua(phieu)
+            loi = phieu_chot.kiem_truoc_khi_dung(phieu, du_an)
         except ValueError as e:
             loi = [f"không đọc được {phieu_chot.TEN_PHIEU}: {e}"]
     if ra and not ra.resolve().is_relative_to(du_an.resolve()):
@@ -269,6 +269,7 @@ def ban_nhap(du_an: Path, xem=False) -> int:
     if (du_an / phieu_chot.TEN_PHIEU).exists():  # ban nhap moi thi loi duyet ban cu het hieu luc
         phieu = phieu_chot.doc_phieu(du_an)
         phieu["ban_nhap"] = {"file": ra.relative_to(du_an).as_posix(), "nguoi_dung_duyet": False, "gop_y": ""}
+        phieu["khoa"] = {}
         phieu_chot.ghi_phieu(du_an, phieu)
     print(f"BẢN NHÁP: {ra} ({time.time() - t0:.0f} giây)\n"
           "Xem cả phim, ghi mã cảnh cần đổi (chữ vàng góc trên), sửa trong Chỉnh sửa hoặc Excel rồi làm nháp lại.")
