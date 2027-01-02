@@ -318,7 +318,7 @@ class Menu:
         for tieu_de, phu, mau, ma_s in NHOM_NUT:
             vo = tk.Frame(trai, bg=mau)  # vach mau ben trai: moi nhom mot mau
             vo.pack(fill="x", pady=(0, 6))
-            k = ttk.Frame(vo, style="The.TFrame", padding=(10, 4))
+            k = ttk.Frame(vo, style="The.TFrame", padding=(10, 2))  # 13 nut vua man hinh cao 768 (CI, laptop nho)
             k.pack(fill="x", padx=(5, 0))
             k.columnconfigure(0, minsize=int(158 * ty))  # nut to dam khong day lech cot
             hd = ttk.Frame(k, style="The.TFrame")
@@ -329,7 +329,7 @@ class Menu:
             for ma in ma_s:
                 nhan, gt = ten[ma]
                 bt = ttk.Button(k, text=nhan, width=19, command=lambda m=ma: self.bam(m))
-                bt.grid(row=r, column=0, sticky="we", pady=1)
+                bt.grid(row=r, column=0, sticky="we")
                 self.nut.append(bt)
                 self.nut_ma[ma] = bt
                 d = tk.Label(k, text="•", fg=XAM, bg="white", font=(F, 12, "bold"), width=2)
